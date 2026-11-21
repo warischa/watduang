@@ -184,6 +184,14 @@ export const EXPECT = {
   F: ['pre', 'win', 'ph-wait', 'ph-safe', 'ph-out', 'ph-odd'],
 };
 
+// This board's own decisions: the one pick map. '' = unpicked; 'A' or 'B' once picked. Drives every
+// status cell and every "default" / "picked" word about these decisions below.
+const BOARD_PICKS = { 'G331-D4': 'A', 'G331-D5': 'A', 'G331-D6': 'A' };
+const ownStatus = (id) => (BOARD_PICKS[id] ? `PICKED ${BOARD_PICKS[id]} · orchestrator pick under owner delegation, 2026-11-21 (gh#325)` : 'AWAITING OWNER');
+const ownTag = (id, opt, open = ' (', close = ')') => {
+  const word = BOARD_PICKS[id] ? (BOARD_PICKS[id] === opt ? 'picked' : '') : opt === 'A' ? 'default' : '';
+  return word ? open + word + close : '';
+};
 const D4 = { A: 'THE LETTER ALONE', B: 'THE LETTER WITH ITS ALPHABET WORD' };
 const D5 = { A: 'THE LETTER MARKED INSIDE THE NAME', B: 'THE LETTER BESIDE THE NAME' };
 const D6 = { A: 'A SILENT REDRAW', B: 'A SHOWN REDRAW' };
@@ -202,19 +210,19 @@ export function build() {
   const out1 = NAMES.length - IN1.length; const oddCount = ODD.length;
   const rows = [
     decisionsRow([
-      ['<b>G331-D4</b> the drawn-letter card on the main screen', 'THIS GAME · gh#331', `<b>A ${D4.A}</b>: the letter alone, 360px on the white card, the polarity pill under it (default)`, `<b>B ${D4.B}</b>: the letter plus the word a Thai child learns for it (ก ไก่), 360px and 96px, the pill under it`, 'awaiting the owner'],
-      ['<b>G331-D5</b> how a match shows on a name (the 200-name wall and the late rounds)', 'THIS GAME · gh#331', `<b>A ${D5.A}</b>: the cluster that holds the letter gets a gold mark inside the name (default); the whole cell is struck when the name is out`, `<b>B ${D5.B}</b>: the name stays plain; the kit word column beside it carries the letter, with × and a count when it appears more than once`, 'awaiting the owner'],
-      ['<b>G331-D6</b> a redraw (the rule would leave nobody, everybody or fewer than the winners)', 'THIS GAME · gh#331', `<b>A ${D6.A}</b>: the card turns straight to the final letter; the skipped letter is never drawn (default)`, `<b>B ${D6.B}</b>: one line above the card says which letter was skipped and why, then the card shows the next one`, 'awaiting the owner'],
+      ['<b>G331-D4</b> the drawn-letter card on the main screen', 'THIS GAME · gh#331', `<b>A ${D4.A}</b>: the letter alone, 360px on the white card, the polarity pill under it${ownTag('G331-D4', 'A')}`, `<b>B ${D4.B}</b>: the letter plus the word a Thai child learns for it (ก ไก่), 360px and 96px, the pill under it`, ownStatus('G331-D4')],
+      ['<b>G331-D5</b> how a match shows on a name (the 200-name wall and the late rounds)', 'THIS GAME · gh#331', `<b>A ${D5.A}</b>: the cluster that holds the letter gets a gold mark inside the name${ownTag('G331-D5', 'A')}; the whole cell is struck when the name is out`, `<b>B ${D5.B}</b>: the name stays plain; the kit word column beside it carries the letter, with × and a count when it appears more than once`, ownStatus('G331-D5')],
+      ['<b>G331-D6</b> a redraw (the rule would leave nobody, everybody or fewer than the winners)', 'THIS GAME · gh#331', `<b>A ${D6.A}</b>: the card turns straight to the final letter; the skipped letter is never drawn${ownTag('G331-D6', 'A')}`, `<b>B ${D6.B}</b>: one line above the card says which letter was skipped and why, then the card shows the next one`, ownStatus('G331-D6')],
       ['<b>D1</b> glyph floor on the densest projector screen', 'SHARED (kit) · decided on Gh326PickRule', 'not redrawn here', 'not redrawn here', pickNote('D1')],
       ['<b>D3</b> grouping of the 14-digit round code', 'SHARED (kit) · not shown', 'this page has no round code (a mini-event has no event round)', 'this page has no round code', 'n/a'],
     ]),
     sec('G331-D4 · THE DRAWN LETTER · the main screen, 1920x1080 at scale 1', `The MC draws the letter; the white card from the rule-card pattern (gh#303 picked) shows it over the veiled name wall, with the polarity under it. Round 1 of a mini-event with ${NAMES.length} names; the letter is ${esc(LETTER)}. B adds the word a Thai child learns for the letter. Not offered in B: a Latin letter has no such word, so a Latin round would draw A. If B is picked, the obsolete letters ฃ and ฅ must leave the draw pool (the word of ฃ is a bottle, and the join key folds both letters into ข and ค).`,
-      cands([cand(tag('A', D4.A, ' (default)'), frames.letterA), cand(tag('B', D4.B, ''), frames.letterB)], true)),
+      cands([cand(tag('A', D4.A, `${ownTag('G331-D4', 'A')}`), frames.letterA), cand(tag('B', D4.B, `${ownTag('G331-D4', 'B')}`), frames.letterB)], true)),
     sec('G331-D5 · A MATCH ON A NAME · the wall after the draw, and a late round', `The wall is the kit dense field read at the shared D1 (${pickNote('D1')}), names only. Polarity drawn: a name that holds ${esc(LETTER)} is out (${out1} of ${NAMES.length}), ${IN1.length} stay. The names include ${oddCount} odd ones that a real join admits (a bare ${esc(LETTER)}, twelve of it, an apostrophe and digits, mixed scripts, Thai digits, stacked marks) beside the kit's three worst NAME FIT cases. A marks the cluster, a consonant with its own marks, so a mark never leaves its consonant: the cluster turns gold, bold and underlined, and an inline block keeps the strike of an out name from running through it; B keeps the name plain and uses the word column. The late frames are round 6 of the same event, nine survivors at ${esc(L2)}: the name 12 x ${esc(L2)} is marked end to end, and two of the kit's worst-case names stay in.`,
-      cands([cand(tag('A', D5.A, ' (default), the wall'), frames.wallA), cand(tag('B', D5.B, ', the wall'), frames.wallB)], true)
+      cands([cand(tag('A', D5.A, `${ownTag('G331-D5', 'A')}, the wall`), frames.wallA), cand(tag('B', D5.B, `${ownTag('G331-D5', 'B')}, the wall`), frames.wallB)], true)
       + cands([cand(tag('A', D5.A, ', a late round'), frames.lateA), cand(tag('B', D5.B, ', a late round'), frames.lateB)], true)),
     sec('G331-D6 · A REDRAW · the rule would leave nobody, everybody or fewer than the winners', `Drawn: the first letter was ${esc(SKIP)}, which nobody in this event has, so the draw would leave all ${NAMES.length} in (the redraw rule rejects it: ${esc((() => { try { assertRedraw(SKIP, NAMES, WINNERS); return ''; } catch (e) { return e.message; } })())}). The redraw is automatic (gh#311). A shows the room only the final card; B says what was skipped. The line in B names one reason; the three reasons (nobody, everybody, fewer than the winner count) each need a line, listed in the copy table.`,
-      cands([cand(tag('A', D6.A, ' (default)'), stub), cand(tag('B', D6.B, ''), frames.redraw)], true)),
+      cands([cand(tag('A', D6.A, `${ownTag('G331-D6', 'A')}`), stub), cand(tag('B', D6.B, `${ownTag('G331-D6', 'B')}`), frames.redraw)], true)),
     sec('SHARED · THE MINI-EVENT PAGE · the names are typed at the join; nothing is picked', `Players join by QR and type their name (gh#308); the rule is a letter, so there is no pick screen and no pick timer on this page, and a name cannot change once joined. The screens: the wall before the draw, the winners after the last round, and the phone's four states. The winners frame is round 7 of the same event: ${WINNERS} of the six survivors, one of them a worst-case name. Phones are real pixels at 320px; the marked cluster sits in the name card, never in a message line.`,
       cands([cand(tag('F', 'BEFORE THE DRAW', ' the names that joined'), frames.pre), cand(tag('F', 'WINNERS', ''), frames.win)], true)
       + cands([cand(tag('F', 'PHONE · JOINED', ''), frames.wait), cand(tag('F', 'PHONE · PASSED', ''), frames.safe), cand(tag('F', 'PHONE · DID NOT PASS', ' a name with two marks'), frames.out), cand(tag('F', 'PHONE · AN ODD NAME', ' mixed scripts, 12 clusters'), frames.odd)])),

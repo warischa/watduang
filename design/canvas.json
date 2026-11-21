@@ -62,7 +62,7 @@
     },
     {
       "id": "page-16",
-      "name": "gh#325 · prize draw phase-3 letter and word games · kit + seven proposal boards (AWAITING OWNER 2026-11-20)"
+      "name": "gh#325 · prize draw phase-3 letter and word games · kit + seven proposal boards (DRAWN TO THE PICKS 2026-11-21)"
     }
   ],
   "artboards": [
@@ -617,7 +617,7 @@
     },
     {
       "file": "Gh326PickRule.dc.html",
-      "title": "gh#326 เลือกคำ ลุ้นกติกา pilot + gh#325 kit · AWAITING OWNER: D1 glyph floor, D2 vowel-form label, D3 code grouping",
+      "title": "gh#326 เลือกคำ ลุ้นกติกา pilot + gh#325 kit · PICKED: D1 A, D3 A (owner) · D2 B (orchestrator, owner-delegated) · copy still PROPOSED",
       "page": "page-16",
       "x": 0,
       "y": 0,
@@ -626,7 +626,7 @@
     },
     {
       "file": "Gh327LetterHand.dc.html",
-      "title": "gh#327 ตัวอักษรในมือ · AWAITING OWNER: G327-D4 mark tile, D5 script labels, D6 hidden word, D7 phone pace, D8 pick grid (D1/D3 kit values)",
+      "title": "gh#327 ตัวอักษรในมือ · PICKED (orchestrator, owner-delegated): G327-D4 B, D5 B, D6 A, D7 B, D8 B · copy still PROPOSED",
       "page": "page-16",
       "x": 2080,
       "y": 0,
@@ -635,7 +635,7 @@
     },
     {
       "file": "Gh328LetterBingo.dc.html",
-      "title": "gh#328 บิงโกอักษร on the gh#325 kit · AWAITING OWNER: G328-D4 draw visual, G328-D5 admin field, G328-D6 mini-event pick",
+      "title": "gh#328 บิงโกอักษร · PICKED (orchestrator, owner-delegated): G328-D4 A, D5 A, D6 A (rule: pick 1 of up to 16 cards) · copy still PROPOSED",
       "page": "page-16",
       "x": 4160,
       "y": 0,
@@ -644,7 +644,7 @@
     },
     {
       "file": "Gh329WordChain.dc.html",
-      "title": "gh#329 คำต่อคำ · AWAITING OWNER: G329-D4 unheld chain word, G329-D5 link letter, G329-D6 rule tap (D1/D3 kit)",
+      "title": "gh#329 คำต่อคำ · PICKED (orchestrator, owner-delegated): G329-D4 A, D5 B, D6 A · copy still PROPOSED",
       "page": "page-16",
       "x": 6240,
       "y": 0,
@@ -653,7 +653,7 @@
     },
     {
       "file": "Gh330ThreeGroups.dc.html",
-      "title": "gh#330 สามกลุ่มอักษร · AWAITING OWNER: G330-D4 group mark, D5 third class, D6 drawn word, D7 phone pick cards (D1, D3 shared, see Gh326PickRule)",
+      "title": "gh#330 สามกลุ่มอักษร · PICKED (orchestrator, owner-delegated): G330-D4 A, D5 A, D6 B, D7 A · copy still PROPOSED",
       "page": "page-16",
       "x": 8320,
       "y": 0,
@@ -662,7 +662,7 @@
     },
     {
       "file": "Gh331NameLetter.dc.html",
-      "title": "gh#331 ชื่อใครมีตัวนี้ · AWAITING OWNER: G331-D4 letter card, G331-D5 match on a name, G331-D6 redraw; D1 per Gh326PickRule",
+      "title": "gh#331 ชื่อใครมีตัวนี้ · PICKED (orchestrator, owner-delegated): G331-D4 A, D5 A, D6 A · copy still PROPOSED",
       "page": "page-16",
       "x": 10400,
       "y": 0,
@@ -671,7 +671,7 @@
     },
     {
       "file": "Gh332SyllableCount.dc.html",
-      "title": "gh#332 นับพยางค์ · AWAITING OWNER: D4 number face, D5 count reveal, D6 live tally",
+      "title": "gh#332 นับพยางค์ · PICKED (orchestrator, owner-delegated): G332-D4 A, D5 A, D6 A · copy still PROPOSED",
       "page": "page-16",
       "x": 12480,
       "y": 0,

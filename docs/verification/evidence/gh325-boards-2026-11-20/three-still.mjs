@@ -19,6 +19,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KIT_VALUE, KIT_OPT } from './kit.mjs';
+import { BOARD_PICKS, SPELL } from './board-pickrule.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../../..');
@@ -31,7 +32,8 @@ const mitr = readFileSync(path.join(repo, 'public/fonts/mitr-semibold-subset.wof
 const FLOOR = KIT_VALUE('D1').floor;
 const K = MODE === 'floor' ? 1.06 : 0.75;
 const WORDS = ['ทุเรียน', 'ไข่เจียว', 'ข้าวเกรียบ'];
-const RULE = 'มีรูปสระ “เ-ีย”';
+// the rule card spells the vowel form the way the pilot's D2 pick does (the board module owns the pick)
+const RULE = `มีรูปสระ “${SPELL[BOARD_PICKS.D2]('เ-ีย')}”`;
 
 const page = async (P) => {
   const bytes = Uint8Array.from(atob(P.mitr), (c) => c.charCodeAt(0));
@@ -108,6 +110,6 @@ if (v) {
   execFileSync('magick', [png, '-strip', '-quality', '88', path.join(here, shot)]);
 }
 await fetch(`http://127.0.0.1:${PORT}/json/close/${t.id}`); ws.close();
-console.log(JSON.stringify({ mode: MODE, three: THREE_PKG, D1: `${KIT_OPT('D1')} ${FLOOR}px`, K, context: v?.ctx, cardPx: v?.cardPx, cards: v?.cards, shot, problems }, null, 1));
+console.log(JSON.stringify({ mode: MODE, three: THREE_PKG, D1: `${KIT_OPT('D1')} ${FLOOR}px`, D2: BOARD_PICKS.D2, rule: RULE, K, context: v?.ctx, cardPx: v?.cardPx, cards: v?.cards, shot, problems }, null, 1));
 console.error(`${problems.length ? 'FAIL' : 'ok'} three-still ${MODE}: ${problems.length} problems`);
 process.exitCode = problems.length ? 1 : 0;

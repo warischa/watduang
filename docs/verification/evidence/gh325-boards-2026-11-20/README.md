@@ -1,8 +1,18 @@
-# gh#325 canvas kit + gh#326 pilot board (2026-11-20), AWAITING OWNER
+# gh#325 canvas kit + gh#326 pilot board (2026-11-20), DRAWN TO THE PICKS 2026-11-21
 
 The shared canvas kit for the seven letter and word games of the prize draw (gh#325), and the pilot board for
 game 1, เลือกคำ ลุ้นกติกา (gh#326, the template): `design/Gh326PickRule.dc.html`. Order (ADR-0033): owner
-picks, canvas, code. Nothing here is approved; every new Thai string on the board is PROPOSED copy.
+picks, canvas, code. Every new Thai string on the boards is still PROPOSED copy: a pick does not approve copy.
+
+## Picks (2026-11-21)
+
+D1 = A, D3 = A: owner ruling, gh#325 comment 2026-11-20T08:41:02Z. Every per-board pick is the orchestrator's,
+under the owner's delegation of 2026-11-21; reasons per pick are on gh#325 (comment of 2026-11-21). D2 B ·
+G327-D4 B, D5 B, D6 A, D7 B, D8 B · G328-D4 A, D5 A, D6 A (a game rule: a mini-event player picks one of up to 16
+printed cards) · G329-D4 A, D5 B, D6 A · G330-D4 A, D5 A, D6 B, D7 A · G331-D4 A, D5 A, D6 A · G332-D4 A, D5 A,
+D6 A. `kit.mjs` holds D1/D3 in `PICKS`; each board module holds its own picks in `BOARD_PICKS`, which drives its
+status cells and the option its shared frames draw. The boards stay option sheets (both options drawn), and
+`data-pick` stays empty so the render keeps checking every option's frames.
 
 Cite the phase-3 tickets by gh number: each one's TITLE number is one lower than its gh number.
 
@@ -141,12 +151,32 @@ artboards 2080px apart (boards are 1990px wide).
 
 | Board | Module | gh | Own decisions | Slices | Must-red (plants / controls / n/a) |
 |---|---|---|---|---|---|
-| `Gh327LetterHand` | `board-letterhand.mjs` | #327 game 2 | D4 mark tile · D5 script labels · D6 hidden word · D7 phone pace · D8 pick grid | 20 | 32 / 4 / 0 |
-| `Gh328LetterBingo` | `board-letterbingo.mjs` | #328 game 3 | D4 draw visual · D5 admin field · D6 mini-event pick (a rule, not only a look) | 19 | 33 / 5 / 0 |
-| `Gh329WordChain` | `board-wordchain.mjs` | #329 game 4 | D4 unheld chain word · D5 link letter · D6 rule tap | 18 | 28 / 4 / 0 |
-| `Gh330ThreeGroups` | `board-threegroups.mjs` | #330 game 5 | D4 group mark · D5 third class · D6 drawn word · D7 phone pick | 19 | 35 / 5 / 0 |
-| `Gh331NameLetter` | `board-nameletter.mjs` | #331 game 6 (mini-event only) | D4 letter card · D5 match on a name · D6 redraw | 13 | 32 / 5 / 3 |
-| `Gh332SyllableCount` | `board-syllables.mjs` | #332 game 7 | D4 number face · D5 count reveal · D6 live tally | 16 | 36 / 5 / 0 |
+| `Gh327LetterHand` | `board-letterhand.mjs` | #327 game 2 | D4 mark tile · D5 script labels · D6 hidden word · D7 phone pace · D8 pick grid | 20 | 46 / 5 / 0 |
+| `Gh328LetterBingo` | `board-letterbingo.mjs` | #328 game 3 | D4 draw visual · D5 admin field · D6 mini-event pick (a rule, not only a look) | 19 | 47 / 6 / 0 |
+| `Gh329WordChain` | `board-wordchain.mjs` | #329 game 4 | D4 unheld chain word · D5 link letter · D6 rule tap | 18 | 42 / 5 / 0 |
+| `Gh330ThreeGroups` | `board-threegroups.mjs` | #330 game 5 | D4 group mark · D5 third class · D6 drawn word · D7 phone pick | 19 | 49 / 6 / 0 |
+| `Gh331NameLetter` | `board-nameletter.mjs` | #331 game 6 (mini-event only) | D4 letter card · D5 match on a name · D6 redraw | 13 | 46 / 6 / 3 |
+| `Gh332SyllableCount` | `board-syllables.mjs` | #332 game 7 | D4 number face · D5 count reveal · D6 live tally | 16 | 50 / 6 / 0 |
+
+Must-red counts above are the 2026-11-21 run (after the picks and the banned-scan widening); the 2026-11-20
+counts were 32/4, 33/5, 28/4, 35/5, 32/5/3 and 36/5.
+
+**2026-11-21 run (picks applied, n=1 per command):** `render-boards.mjs` 0 problems on all seven (pilot 24
+frames / 16 slices; the rest as the table), the one inherited error being `design/support.js`; `mustred.mjs` 0
+unexpected on all seven (pilot 43 plants / 6 controls); `three-still.mjs` floor exit 0 (ink 16 / 12 / 12px
+against 15.51 / 11.58 / 11.58px), below exit 1, both stills opened: the rule card reads “เอีย” with the mark on อ
+(D2 B); `banned-scan.mjs` 0 hits on all seven, positive control `design/Gh318Cards.dc.html` 76 hits (exit 1);
+`thai-scan.mjs` exit 0. `banned-scan.mjs` now also bars ball, cage, drum, dauber, cash, coin and stamp (plurals
+included, whole word); `mustred.mjs` plants each as a bare word and a class name (14 plants), and a near-miss
+control (timestamp, timeStamp, stamped, football, coincide) stays green. A first render of Gh330 passed all
+checks yet slice 13 (`mn-result`, D6 B) showed the remaining-count label under the result panels; the render
+has no label-against-panel overlap check. Fixed (`panels()` tight form): panel bottom to label top 94.8px,
+HEAD 84.8px, broken −25.2px, measured in the DOM; slice reopened. REFUTE round 1 (codex) then found 5 spot-fixes
+(stale "awaits" prose in `rolesRow` and on Gh332, `ownTag` leaving "()" on a B pick, `BOARD_STATUS` reading a
+missing key as picked, an accented-word false positive fixed with a Latin-script boundary); all applied, and the
+whole set above re-ran on the final files with the same counts. Recorded, not fixed (both as before this run):
+the scan does not catch a camelCase identifier such as `drawBall`, and the gh#329 phone step frame shows the held
+hand without link tiles.
 
 Findings the builders raised, for the owner or the build tickets:
 - **gh#328 engine:** `bingo.ts` can deal one card holding ห, ว and ย, so a row can spell the barred lottery word (U+0E2B U+0E27 U+0E22);

@@ -45,6 +45,12 @@ const src = readFileSync(board, 'utf8');
   const r2 = run(['banned-scan.mjs', f]); record(r2.rc === 1 && /"chips"/.test(r2.txt), 'banned-scan plant (a .chips class)', `rc=${r2.rc}; ${r2.txt.trim().split('\n')[0].slice(0, 120)}`, false);
   const f2 = path.join(dir, `${BOARD.name}-th.dc.html`); writeFileSync(f2, src.replace('</x-dc>', '<p>\u0e40\u0e14\u0e34\u0e21\u0e1e\u0e31\u0e19</p></x-dc>'));
   const r3 = run(['banned-scan.mjs', f2]); record(r3.rc === 1 && /: 1 hits/.test(r3.txt), 'banned-scan plant (a barred Thai word, held as escapes here)', `rc=${r3.rc}; ${r3.txt.trim().split('\n').pop().slice(0, 120)}`, false);
+  for (const w of ['ball', 'cage', 'drum', 'dauber', 'cash', 'coin', 'stamp']) for (const [shape, markup] of [['bare word', `<p>${w}</p>`], ['class name', `<i class="${w}"></i>`]]) {
+    const fw = path.join(dir, `${BOARD.name}-${w}-${shape.replace(' ', '')}.dc.html`); writeFileSync(fw, src.replace('</x-dc>', `${markup}</x-dc>`));
+    const rw = run(['banned-scan.mjs', fw]); record(rw.rc === 1 && rw.txt.includes(`"${w}"`) && /: 1 hits/.test(rw.txt), `banned-scan plant (${shape}: ${w})`, `rc=${rw.rc}; ${rw.txt.trim().split('\n').pop().slice(0, 120)}`, false);
+  }
+  const fn = path.join(dir, `${BOARD.name}-near.dc.html`); writeFileSync(fn, src.replace('</x-dc>', '<p>timestamp timeStamp stamped football coincide d\u00e9ball\u00e9</p></x-dc>'));
+  const rn = run(['banned-scan.mjs', fn]); record(rn.rc === 0 && /: 0 hits/.test(rn.txt), 'banned-scan near-misses (timestamp timeStamp stamped football coincide, an accented deballe)', `rc=${rn.rc}; ${rn.txt.trim().split('\n').pop()}`, true);
 }
 
 // ---- board side: one planted fault per scratch copy, the render in CHECK_ONLY mode ----

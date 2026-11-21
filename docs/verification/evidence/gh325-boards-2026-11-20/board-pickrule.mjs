@@ -33,8 +33,12 @@ const CODE = wordCode(1, { seed: '48215', cut: WORD_ROUND.keep, revision: 1, kin
 
 // ---- D2 (pilot): how a vowel form is spelled in the condition label. The stored form (src/prize-words schema
 // VOWEL_FORMS) writes only what is written, a hyphen for the consonant slot.
-const SPELL = { A: (f) => f, B: (f) => f.replaceAll('-', 'อ') };
+export const SPELL = { A: (f) => f, B: (f) => f.replaceAll('-', 'อ') };
 const D2 = { A: 'HYPHEN SLOT, AS STORED', B: 'อ IN THE SLOT' };
+// This board's own picks: one map drives the status cells, the prose that names them, and the option every shared
+// frame draws. A pick does not approve copy: picked copy keeps its PROPOSED provenance.
+export const BOARD_PICKS = { D2: 'B' };
+const picked = (d) => `PICKED ${BOARD_PICKS[d]} · orchestrator pick under owner delegation, 2026-11-21 (gh#325)`;
 const cond = (opt, f) => th(`มีรูปสระ “${SPELL[opt](f)}”`, `condition label, vowel family (${opt})`, opt === 'A' ? 'cond' : 'new');
 const POL = () => [th('ตรงกติกา รอด', 'polarity: match = survive'), th('ตรงกติกา ตก', 'polarity: match = out')];
 
@@ -57,7 +61,7 @@ const ruleFrame = (opt) => stage('rule', opt, `${topBar(1)}${denseField(cells(()
 const tapFrame = (opt) => phone('ph-tap', opt, `${phoneHead(th('แตะกติกาที่ขึ้นบนจอ', 'phone: rule tap heading'))}${ruleTap(th('กติกาบนจอ', 'phone: rule tap, which rule'), FORM.map((f) => cond(opt, f)), 0, th('บนจอขึ้นว่า', 'phone: rule tap, which polarity'), POL(), 0)}${goButton(th('ดูผล', 'phone: see the result'))}`);
 const KIT_D1 = () => KIT_OPT('D1');
 const KIT_D3 = () => KIT_VALUE('D3').groups;
-const condK = (f) => cond('A', f); // shared frames draw D2's default A until it is picked
+const condK = (f) => cond(BOARD_PICKS.D2, f); // shared frames draw D2's picked option
 
 function flipFrame() {
   const o = OPTIONS.D1[KIT_D1()]; const front = o.cols * 14;
@@ -114,7 +118,7 @@ export function build() {
   const rows = [
     decisionsRow([
       ['<b>D1</b> glyph floor on the densest projector screen (admin mode, 200 heads, a word beside every name)', 'SHARED (kit) · all seven boards', `<b>A ${d1.A.label}</b>: words and names at ${d1.A.floor}px = ${(d1.A.floor / 10.8).toFixed(2)}% of the screen height, all 200 cells on one screen (${d1.A.cols} columns)`, `<b>B ${d1.B.label}</b>: ${d1.B.floor}px = ${(d1.B.floor / 10.8).toFixed(2)}% of the screen height, 100 cells per screen, two screens in turn (${d1.B.cols} columns)`, pickNote('D1')],
-      ['<b>D2</b> vowel-form spelling in the condition label (conditions.ts <code>มีรูปสระ “x”</code>)', 'PILOT · gh#326', `<b>A ${D2.A}</b>: the stored written-only form, a hyphen for the consonant slot: “${esc(SPELL.A('เ-ีย'))}”, “${esc(SPELL.A('-ัว'))}”, “${esc(SPELL.A('-ิ'))}” (default)`, `<b>B ${D2.B}</b>: the same written-only marks with อ in the consonant slot: “${esc(SPELL.B('เ-ีย'))}”, “${esc(SPELL.B('-ัว'))}”, “${esc(SPELL.B('-ิ'))}”`, 'awaiting the owner'],
+      ['<b>D2</b> vowel-form spelling in the condition label (conditions.ts <code>มีรูปสระ “x”</code>)', 'PILOT · gh#326', `<b>A ${D2.A}</b>: the stored written-only form, a hyphen for the consonant slot: “${esc(SPELL.A('เ-ีย'))}”, “${esc(SPELL.A('-ัว'))}”, “${esc(SPELL.A('-ิ'))}” (default)`, `<b>B ${D2.B}</b>: the same written-only marks with อ in the consonant slot: “${esc(SPELL.B('เ-ีย'))}”, “${esc(SPELL.B('-ัว'))}”, “${esc(SPELL.B('-ิ'))}”`, picked('D2')],
       ['<b>D3</b> grouping of the 14-digit round code (ADR-0080 decision 2)', 'SHARED (kit) · all seven boards', `<b>A ${d3.A.label}</b>: the picked 12-digit 4-4-4 grouping plus a pair`, `<b>B ${d3.B.label}</b>: three groups, as the 12-digit code has`, pickNote('D3')],
     ]),
     sec('D1 · GLYPH FLOOR · the densest projector screen, 1920x1080 at scale 1', `Admin mode at the setup cap (MAX_HEADS = 200), round 1 of a half-cut word round (200 to 100, ADR-0080): every name with its dealt word beside it. Drawn at real projector pixels, no transform, so the floor is read off the frame as the room sees it. The word column holds the widest bank word (${esc(WIDEST_WORD.text)}, ${WIDEST_WORD.em} em in Mitr 600, measured over all 923 bank words) at the floor: ${wordCol(d1.A.floor)}px in A, ${wordCol(d1.B.floor)}px in B. The widest name (${esc(WIDE_LATIN)}) sits beside the widest food word in one cell. A Thai consonant body is 0.54 em in Mitr 600 (measured): ${(d1.A.floor * 0.54).toFixed(1)}px in A, ${(d1.B.floor * 0.54).toFixed(1)}px in B. Not offered: 30px (the board's own text floor) needs four screens of 50.`,
@@ -125,7 +129,7 @@ export function build() {
       + `<table class="tbl"><tr><th>stored form</th>${['-ิ', '-ั', '-ำ', 'เ-็', '-ัว', 'เ-ีย', 'แ-', '-อ', 'เ-ือ'].map((f) => `<td class="thbig">${esc(f)}</td>`).join('')}</tr><tr><th>A as stored</th>${['-ิ', '-ั', '-ำ', 'เ-็', '-ัว', 'เ-ีย', 'แ-', '-อ', 'เ-ือ'].map((f) => `<td class="thbig">${esc(SPELL.A(f))}</td>`).join('')}</tr><tr><th>B อ in the slot</th>${['-ิ', '-ั', '-ำ', 'เ-็', '-ัว', 'เ-ีย', 'แ-', '-อ', 'เ-ือ'].map((f) => `<td class="thbig">${esc(SPELL.B(f))}</td>`).join('')}</tr></table>`),
     sec('D3 · ROUND CODE GROUPING · QR mode, the 14-digit code over a veil', `The code is real: ${CODE.length} digits, seed 48215, cut ${WORD_ROUND.keep}, bank revision 1, kind 8 (game 1, Thai, vowels), pool food, format 0, Damm check over the round number and the payload (copied from round-code.ts / round.ts; the render re-checks the digits on the frame). 112px Mitr 700 in the gh#302 / gh#303 1500px code card.`,
       cands([cand(tag('A', d3.A.label, ''), codeFrame('A')), cand(tag('B', d3.B.label, ''), codeFrame('B'))], true)),
-    sec('SHARED · THE REVEAL · 2D stills of the 3D intent, and the never-blank 2D frame (ADR-0051)', `Drawn with the kit defaults (${pickNote('D1')}; D2 A). The flip: cells turn row by row from the top; the turning row carries a gold edge (the 3D turn itself is motion, beat table). The result: passed cells gold with ink type, the rest dimmed and struck through, in words on the legend (never colour alone). The never-blank frame (WebGL unavailable, ADR-0051) draws the same judged field flat on the night ground, without the receding stage floor; reduced motion reaches the same frame by 200ms fades.`,
+    sec('SHARED · THE REVEAL · 2D stills of the 3D intent, and the never-blank 2D frame (ADR-0051)', `Drawn with the picks (${pickNote('D1')}; D2 ${BOARD_PICKS.D2}, ${D2[BOARD_PICKS.D2]}). The flip: cells turn row by row from the top; the turning row carries a gold edge (the 3D turn itself is motion, beat table). The result: passed cells gold with ink type, the rest dimmed and struck through, in words on the legend (never colour alone). The never-blank frame (WebGL unavailable, ADR-0051) draws the same judged field flat on the night ground, without the receding stage floor; reduced motion reaches the same frame by 200ms fades.`,
       cands([cand(tag('F', 'FLIP', ' mid-wave, 3D intent'), flipFrame()), cand(tag('F', 'RESULT', ' 3D intent'), resultFrame('result', true)), cand(tag('F', 'NEVER-BLANK 2D', ' ADR-0051; also the reduced-motion end state'), resultFrame('fallback', false))], true)),
     sec('SHARED · THE PHONE · engine 2a (games 1, 5, 7) and the kit preview of engine 2b (games 2-4)', 'QR mode. The phone rebuilds its own hand from the 14-digit code before the rule (no server call at reveal, gh#299 decision 5); which rule was drawn, and the polarity, reach it only by the rule tap (round.ts RuleTap). Engine 2b: one hand of letters or words, two candidate scripts plus the same tap (ADR-0080 decision 1), so no phone holds the ending before the reveal. Real pixels at 320px, the site floor.',
       cands([cand(tag('F', 'CODE', ''), phCode()), cand(tag('F', 'HAND', ' theatre choice: all three share one fate'), phHand()), cand(tag('F', 'PASSED', ''), phIn()), cand(tag('F', 'DID NOT PASS', ''), phOut())])
@@ -136,7 +140,7 @@ export function build() {
     `
   <div class="brow">
     <h2>3D STILL · a real three.js frame of a browser-drawn Thai word texture (pilot only)</h2>
-    <p class="why">three 0.170.0 (the pinned package), headless Chrome with a live WebGL context asserted in the page. The hand of three words is drawn by the browser into a 2D canvas and applied as a texture on three tilted cards, sized so the untilted on-screen font is 1.06 x the D1 default floor (14px); the check reads the rendered ink of each word against the same word's 2D ink at the floor. Left, at the floor: 16 / 12 / 12px of ink against 15.51 / 11.58 / 11.58px (passes). Right, the must-red still at 0.75 x the floor: 12 / 9 / 9px (fails on every card). 1920x1080 at scale 1; open the files at full size.</p>
+    <p class="why">three 0.170.0 (the pinned package), headless Chrome with a live WebGL context asserted in the page. The hand of three words is drawn by the browser into a 2D canvas and applied as a texture on three tilted cards, sized so the untilted on-screen font is 1.06 x the D1 A floor (14px); the check reads the rendered ink of each word against the same word's 2D ink at the floor. Left, at the floor: 16 / 12 / 12px of ink against 15.51 / 11.58 / 11.58px (passes). Right, the must-red still at 0.75 x the floor: 12 / 9 / 9px (fails on every card). 1920x1080 at scale 1; open the files at full size.</p>
     <div class="cands"><img src="../docs/verification/evidence/gh325-boards-2026-11-20/Gh326PickRule-3d-floor.jpg" width="900" alt=""><img src="../docs/verification/evidence/gh325-boards-2026-11-20/Gh326PickRule-3d-below-floor.jpg" width="900" alt=""></div>
   </div>`,
     sec('VALUES · kit values and their sources', 'Every frame value is a literal from tokens.css, a gh#302 / gh#303 pick, or a PROPOSAL named here.', valuesTable(KIT_VALUES) + contrastTable(KIT_PAIRS)),

@@ -64,9 +64,15 @@ function marked(w, first, last) {
 }
 for (const c of CHAINS) for (let i = 0; i + 1 < c.length; i++) if (lastChar(c[i]) !== firstConsonant(c[i + 1])) throw new Error(`no link ${c[i]} -> ${c[i + 1]}`);
 
+// The owner-delegated picks for this board (gh#325, 2026-11-21): the one map that drives the decision table, the
+// prose naming the picks, and which option the shared flow frames draw.
+const BOARD_PICKS = { 'G329-D4': 'A', 'G329-D5': 'B', 'G329-D6': 'A' };
+const boardStatus = (d) => `PICKED ${BOARD_PICKS[d]} · orchestrator pick under owner delegation, 2026-11-21 (gh#325)`;
+
 // The chain: one .st per word (so data-expect counts words), a link mark before every word but the first.
-// opts: counts (holders per word), mark 'A' (letter in the word) | 'B' (letter tile), showCounts (G329-D4 A).
-function chain(words, { counts, mark = 'A', showCounts = true, sm = false }) {
+// opts: counts (holders per word), mark 'A' (letter in the word) | 'B' (letter tile), showCounts (G329-D4 A);
+// mark and showCounts default to the picks, so every shared flow frame draws the picked options.
+function chain(words, { counts, mark = BOARD_PICKS['G329-D5'], showCounts = BOARD_PICKS['G329-D4'] === 'A', sm = false }) {
   const held = counts.filter((n) => n > 0).length;
   const steps = words.map((w, i) => {
     const link = i === 0 ? '' : mark === 'A' ? '<div class="ln"></div>' : `<div class="lb">${esc(lastChar(words[i - 1]))}</div>`;
@@ -198,9 +204,9 @@ function decisions() {
   const rows = [
     ['<b>D1</b> glyph floor on the densest projector screen', 'SHARED (kit) · drawn and picked on Gh326PickRule', `A ${d1.A.label}`, `B ${d1.B.label}`, pickNote('D1')],
     ['<b>D3</b> grouping of the 14-digit round code', 'SHARED (kit) · drawn and picked on Gh326PickRule', `A ${d3.A.label}`, `B ${d3.B.label}`, pickNote('D3')],
-    ['<b>G329-D4</b> a chain word nobody holds (the open call of gh#329)', 'gh#329', '<b>A SAID ON SCREEN</b>: every word carries its holder count; a word nobody holds lands in a dim ring with “ไม่มีใครถือคำนี้” (default)', '<b>B EVERY WORD THE SAME</b>: no count under any word; a word nobody holds lands like every other; only the running total moves', 'awaiting the owner'],
-    ['<b>G329-D5</b> how the link letter is shown', 'gh#329', '<b>A LETTER IN THE WORD</b>: the letter is white in a dark well in both words, its whole grapheme cluster, with a bar between the words (default)', '<b>B LETTER TILE</b>: the consonant alone on a gold tile between the two words; the words stay untouched', 'awaiting the owner'],
-    ['<b>G329-D6</b> how the phone names the drawn chain in the rule tap', 'gh#329', '<b>A TAP THE FIRST WORD</b>: the two candidate chains by their first words (default)', '<b>B TAP THE SET NAME</b>: “ชุด ก” / “ชุด ข”, which the main screen then shows above the chain', 'awaiting the owner'],
+    ['<b>G329-D4</b> a chain word nobody holds (the open call of gh#329)', 'gh#329', '<b>A SAID ON SCREEN</b>: every word carries its holder count; a word nobody holds lands in a dim ring with “ไม่มีใครถือคำนี้” (default)', '<b>B EVERY WORD THE SAME</b>: no count under any word; a word nobody holds lands like every other; only the running total moves', boardStatus('G329-D4')],
+    ['<b>G329-D5</b> how the link letter is shown', 'gh#329', '<b>A LETTER IN THE WORD</b>: the letter is white in a dark well in both words, its whole grapheme cluster, with a bar between the words (default)', '<b>B LETTER TILE</b>: the consonant alone on a gold tile between the two words; the words stay untouched', boardStatus('G329-D5')],
+    ['<b>G329-D6</b> how the phone names the drawn chain in the rule tap', 'gh#329', '<b>A TAP THE FIRST WORD</b>: the two candidate chains by their first words (default)', '<b>B TAP THE SET NAME</b>: “ชุด ก” / “ชุด ข”, which the main screen then shows above the chain', boardStatus('G329-D6')],
   ];
   return sec('DECISIONS FOR THE OWNER · one pick per row',
     'Shared rows (kit parameters) are drawn and picked on Gh326PickRule; a pick there regenerates this board. G329 rows bind gh#329 only. Already ruled, not re-asked: 3D on the main screen (gh#299 decision 11), the never-blank 2D fallback (ADR-0051), half-cut event rounds with two candidate scripts plus the rule tap, random switchable polarity, and the 14-digit code (ADR-0080), the Thai link-letter rule (owner ruling 2026-11-19, recorded on gh#329), picks changeable until the MC closes picking (gh#311, 2026-11-19).',
@@ -221,13 +227,13 @@ export function build() {
       `The link rule (owner ruling 2026-11-19, gh#329): a Thai word joins only when its last written character is a consonant of the 44-consonant table; the next word starts with that consonant, leading vowels skipped (${esc(CHAINS[1][2])} to ${esc(CHAINS[1][3])} links on อ, the leading แ skipped). A highlights the letter in both words; the highlight takes the whole grapheme cluster (${esc('น้ำ')} in ${esc(CHAINS[0][3])}, ${esc('ลู')} in ${esc(CHAINS[1][4])}), never a consonant split from its marks. B sets the consonant alone on a tile between the words and leaves the words untouched. Holders per word from the hash: ${H0.join(', ')} = ${WORD_ROUND.keep}. The chains are chain.ts's seeded pair for this round (food, seed 48215); the other candidate is ${CHAINS[1].map(esc).join(' · ')}.`,
       cands([cand(tag('A', 'LETTER IN THE WORD', ' (default)'), chainFrame('A')), cand(tag('B', 'LETTER TILE', ''), chainFrame('B'))], true)),
     sec('G329-D6 · THE RULE TAP · how the phone learns which chain the screen drew',
-      'The phone rebuilds both candidate chains and its own word from the 14-digit code; which chain the screen drew, and the polarity, reach it only by the tap (round.ts RuleTap, as the kit preview of engine 2b), then it follows every step on its own. A names each chain by its first word, the word the room has just seen land. B names them ชุด ก / ชุด ข, so the main screen must also show the set name above the chain (not drawn on the shared frames, which draw A). Real pixels at 320px.',
+      'The phone rebuilds both candidate chains and its own word from the 14-digit code; which chain the screen drew, and the polarity, reach it only by the tap (round.ts RuleTap, as the kit preview of engine 2b), then it follows every step on its own. A names each chain by its first word, the word the room has just seen land. B names them ชุด ก / ชุด ข, so the main screen must also show the set name above the chain (not drawn on the shared frames, which draw the picked ' + BOARD_PICKS['G329-D6'] + '). Real pixels at 320px.',
       cands([cand(tag('A', 'TAP THE FIRST WORD', ' (default)'), tapFrame('A')), cand(tag('B', 'TAP THE SET NAME', ''), tapFrame('B'))])),
     sec('SHARED · THE DEAL AND THE CODE · kit values (D1, D3)',
       `Admin mode, the deal: the gh#302 roster at the setup cap of 200, every name with its dealt chain word (10 words, 5 per candidate chain; ${pickNote('D1')}). QR mode, the code: ${CODE.length} digits, seed 48215, cut ${WORD_ROUND.keep}, bank revision 1, kind 54 (engine 2b, game 4, Thai), pool food, format 0, Damm check; the src parser reads it back as game 4, Thai, food (checked once, 2026-11-20); the render re-checks the digits on the frame (${pickNote('D3')}).`,
       cands([cand(tag('F', 'THE DEAL', ' admin mode'), dealFrame()), cand(tag('F', 'THE CODE', ' QR mode'), codeFrame())], true)),
     sec('SHARED · THE REVEAL · the chain grows one word per step (2D stills of the 3D intent)',
-      `Drawn with this board's defaults (G329-D4 A, G329-D5 A) and the kit's (${pickNote('D1')}). QR mode: the chain after its third word, holders counted under each word. Admin mode: each word lands over a veil, then the cells that hold it turn gold. The result: the drawn chain's holders gold, the rest dimmed and struck through, in words on the legend. Polarity: ADR-0080 decision 1 keeps it random and switchable for every letter and word event round, while the gh#329 body states only that linked words survive; drawn here “ต่อติด รอด”, the other value “ต่อติด ตก”.`,
+      `Drawn with this board's picks (G329-D4 ${BOARD_PICKS['G329-D4']}, G329-D5 ${BOARD_PICKS['G329-D5']}, G329-D6 ${BOARD_PICKS['G329-D6']}) and the kit's (${pickNote('D1')}). QR mode: the chain after its third word, holders counted under each word. Admin mode: each word lands over a veil, then the cells that hold it turn gold. The result: the drawn chain's holders gold, the rest dimmed and struck through, in words on the legend. Polarity: ADR-0080 decision 1 keeps it random and switchable for every letter and word event round, while the gh#329 body states only that linked words survive; drawn here “ต่อติด รอด”, the other value “ต่อติด ตก”.`,
       cands([cand(tag('F', 'QR MODE · STEP 3', ''), stepFrame()), cand(tag('F', 'ADMIN · THE WORD LANDS', ' step 3'), adWordFrame()), cand(tag('F', 'ADMIN · ITS HOLDERS LIGHT', ' after step 3'), adLitFrame()), cand(tag('F', 'RESULT', ' 3D intent'), resultFrame())], true)),
     sec('SHARED · THE PHONE · engine 2b: one word, the rule tap, every step on its own',
       `QR mode, real pixels at 320px. The reader (${esc(ME)}) holds ${esc(ME_WORD)}, the fourth word of the drawn chain; a holder of the other chain (${esc(HOLD.get(OUT_NAME))}) does not pass under “linked = survive”.`,

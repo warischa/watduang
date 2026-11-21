@@ -143,14 +143,18 @@ function panel(style, g, state, { n = null, status = true } = {}) {
   const st = status && STATUS[state] ? `<span class="grp-st">${STATUS[state]()}</span>` : '';
   return `<div class="grp ${g.tone}${state ? ' ' + state : ''}">${markEl(style, g, state, 140)}<span class="grp-nm">${gname(g)}</span>${row}${st}</div>`;
 }
-const panels = (items, { top, short = false, expect = '' } = {}) => `<div class="grps${short ? ' short' : ''}"${expect ? ` data-expect="${expect}"` : ''} style="top: ${top}px;">${items.join('')}</div>`;
+const panels = (items, { top, short = false, tight = false, expect = '' } = {}) => `<div class="grps${short ? ' short' : ''}${tight ? ' tight' : ''}"${expect ? ` data-expect="${expect}"` : ''} style="top: ${top}px;">${items.join('')}</div>`;
 const expectOf = (states) => `${states.length}/${states.filter((s) => s === 'in').length}`;
 
 const groupCard = (style, g) => `<div class="pgc ${g.tone}">${style === 'num' ? `<div class="gnum ${g.tone}">${g.n}</div>` : shape(g.tone, '', 96)}<span class="pgc-nm">${gname(g)}</span></div>`;
 const spaced = (key) => [...CLASS_LETTERS[key]].join(' ');
 const pickRow = (style, g, on, letters) => `<div class="pk tap${on ? ' on' : ''}">${style === 'num' ? `<div class="gnum ${g.tone}">${g.n}</div>` : shape(g.tone, on ? 'on' : '', 40)}<span class="pk-tx"><span class="pk-nm">${gname(g)}</span>${letters ? `<span class="pk-lt">${esc(spaced(g.key))}</span>` : ''}</span></div>`;
 
-const DEFAULT_MARK = 'shape';
+// The owner-delegated picks for this board (gh#325, 2026-11-21): the one map that drives the decision table, the
+// prose naming the picks, and which option the shared flow frames draw.
+const BOARD_PICKS = { 'G330-D4': 'A', 'G330-D5': 'A', 'G330-D6': 'B', 'G330-D7': 'A' };
+const boardStatus = (d) => `PICKED ${BOARD_PICKS[d]} · orchestrator pick under owner delegation, 2026-11-21 (gh#325)`;
+const DEFAULT_MARK = BOARD_PICKS['G330-D4'] === 'A' ? 'shape' : 'num'; // the picked group mark, drawn by every shared frame
 const KIT_D1 = () => KIT_OPT('D1');
 const KIT_D3 = () => KIT_VALUE('D3').groups;
 
@@ -184,8 +188,8 @@ function pairFrame(opt) {
 
 // D6: the draw. The strip names the word, why its group, and the polarity; the panels below take the verdict.
 const DR_TOP = 410;
-function drawStrip(opt, word, g, lang) {
-  const polarity = POL()[DRAWN.polarity === 'survive' ? 0 : 1];
+function drawStrip(opt, word, g, lang, polarityKey = DRAWN.polarity) {
+  const polarity = POL()[polarityKey === 'survive' ? 0 : 1];
   const wordBlock = `<div class="dr-col"><span class="dr-lab">${th('คำที่จับได้', 'draw: the drawn word label')}</span><span class="dr-word">${esc(word)}</span></div>`;
   let row;
   if (opt === 'A') {
@@ -240,7 +244,10 @@ function mnResult() {
   const states = TH_GROUPS.map((g) => ((g.key === MINI_OUT_KEY) === (MINI.polarity === 'survive') ? 'in' : 'out'));
   const items = TH_GROUPS.map((g, i) => panel(DEFAULT_MARK, g, states[i], { n: MINI.picks[g.key] }));
   const polarity = POL()[MINI.polarity === 'survive' ? 0 : 1];
-  return stage('mn-result', 'F', `${miniTop(1)}${hud(esc(MINI.word), `${th(CLASS_LINE(MINI_OUT_KEY), 'draw: the first consonant and its class', SRC_CLS)} · ${polarity}`)}${panels(items, { top: 300, expect: expectOf(states) })}${lowBand(`<div class="lk">${th('เหลือ', 'mini-event: still in')}</div>${count(MINI_LEFT, unitPeople(), 'sm')}`, '', `<div class="lk">${th('เล่นต่อจนเหลือผู้ชนะ 3 คน', 'mini-event: rounds repeat to the winner count')}</div>`)}`);
+  const pickA = BOARD_PICKS['G330-D6'] === 'A';
+  // The B strip is taller than the A hud, so its panels start lower and take the tight form (shorter, smaller mark) to end clear of the low band.
+  const strip = pickA ? hud(esc(MINI.word), `${th(CLASS_LINE(MINI_OUT_KEY), 'draw: the first consonant and its class', SRC_CLS)} · ${polarity}`) : drawStrip(BOARD_PICKS['G330-D6'], MINI.word, grp(TH_GROUPS, MINI_OUT_KEY), 'th', MINI.polarity);
+  return stage('mn-result', 'F', `${miniTop(1)}${strip}${panels(items, { top: pickA ? 300 : 402, tight: !pickA, expect: expectOf(states) })}${lowBand(`<div class="lk">${th('เหลือ', 'mini-event: still in')}</div>${count(MINI_LEFT, unitPeople(), 'sm')}`, '', `<div class="lk">${th('เล่นต่อจนเหลือผู้ชนะ 3 คน', 'mini-event: rounds repeat to the winner count')}</div>`)}`);
 }
 const mnWin = () => stage('mn-win', 'F', `${miniTop(3)}${hud(th('ผู้ชนะ', 'mini-event: winners heading'), th('3 คน', 'mini-event: winner count'))}${winners([ME, CAP_NAME, WIDE_AM])}`);
 const mnPhPick = (opt) => phone('mn-ph-pick', opt, `${phoneHead(th('เลือก 1 กลุ่ม', 'mini-event phone: pick heading'), th('เปลี่ยนกลุ่มได้จนกว่าพิธีกรจะปิดรับ', 'mini-event: picks change until close'), MINI_EV())}<div class="ptime"><span class="msg">${th('เหลือเวลา', 'mini-event phone: time left')}</span><span class="pt-n">0:24</span></div><div class="pks">${TH_GROUPS.map((g) => pickRow(DEFAULT_MARK, g, g.key === MINI.mine, opt === 'B')).join('')}</div>`);
@@ -258,6 +265,9 @@ const BOARD_CSS = `
     .pj .grps { position: absolute; left: 56px; right: 56px; display: flex; justify-content: center; gap: 40px; z-index: 1; }
     .pj .grp { box-sizing: border-box; flex: none; width: 576px; height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; border-radius: 24px; }
     .pj .grps.short .grp { height: 400px; }
+    .pj .grps.tight .grp { height: 408px; gap: 8px; padding: 16px 24px; }
+    .pj .grps.tight :is(.grp svg, .gnum) { width: 110px; height: 110px; }
+    .pj .grps.tight .gnum { font-size: 72px; }
     .pj .grp svg, .pj .grp .gnum { flex: none; }
     .pj .gnum { box-sizing: border-box; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font: 700 96px/1 'Mitr', sans-serif; }
     .pj .grp-nm { display: block; font: 700 56px/1.3 'Mitr', sans-serif; white-space: nowrap; overflow-x: clip; overflow-y: visible; }
@@ -387,21 +397,21 @@ export function build() {
     decisionsRow([
       ['<b>D1</b> glyph floor on the densest projector screen', 'SHARED (kit) · decided on Gh326PickRule · not redrawn here', `<b>A ${d1.A.label}</b>`, `<b>B ${d1.B.label}</b>`, pickNote('D1')],
       ['<b>D3</b> grouping of the 14-digit round code', 'SHARED (kit) · decided on Gh326PickRule · not redrawn here', `<b>A ${d3.A.label}</b>`, `<b>B ${d3.B.label}</b>`, pickNote('D3')],
-      [`<b>${D.D4}</b> how the groups are told apart beyond colour (projector panel, phone group card)`, 'THIS BOARD · gh#330', '<b>A SHAPE</b>: a circle, a square and a triangle in the group\'s tint, the Thai name beside it', '<b>B NUMBER</b>: 1, 2 and 3 on a round tint tile, the Thai name beside it', 'awaiting the owner'],
-      [`<b>${D.D5}</b> the class nobody holds in an event round (the deal deals two of the three)`, 'THIS BOARD · gh#330', '<b>A THREE PANELS</b>: the third panel stays, dimmed, dashed, "0 คน", labelled not dealt this round', '<b>B TWO PANELS</b>: only the two groups dealt are drawn', 'awaiting the owner'],
-      [`<b>${D.D6}</b> how the drawn word names the group that decides`, 'THIS BOARD · gh#330', '<b>A WORD + CLASS LINE</b>: the word, then one line "พยัญชนะตัวแรกเป็น…" (the conditions.ts template)', '<b>B CONSONANT CHAIN</b>: the word, its first consonant alone on a tile, the group mark and name', 'awaiting the owner'],
-      [`<b>${D.D7}</b> what the mini-event phone shows on each group to pick`, 'THIS BOARD · gh#330', '<b>A NAME ONLY</b>: mark and Thai name, three rows', '<b>B NAME + CLASS LETTERS</b>: the same plus the consonants of that class (11, 9, 24 letters)', 'awaiting the owner'],
+      [`<b>${D.D4}</b> how the groups are told apart beyond colour (projector panel, phone group card)`, 'THIS BOARD · gh#330', '<b>A SHAPE</b>: a circle, a square and a triangle in the group\'s tint, the Thai name beside it', '<b>B NUMBER</b>: 1, 2 and 3 on a round tint tile, the Thai name beside it', boardStatus(D.D4)],
+      [`<b>${D.D5}</b> the class nobody holds in an event round (the deal deals two of the three)`, 'THIS BOARD · gh#330', '<b>A THREE PANELS</b>: the third panel stays, dimmed, dashed, "0 คน", labelled not dealt this round', '<b>B TWO PANELS</b>: only the two groups dealt are drawn', boardStatus(D.D5)],
+      [`<b>${D.D6}</b> how the drawn word names the group that decides`, 'THIS BOARD · gh#330', '<b>A WORD + CLASS LINE</b>: the word, then one line "พยัญชนะตัวแรกเป็น…" (the conditions.ts template)', '<b>B CONSONANT CHAIN</b>: the word, its first consonant alone on a tile, the group mark and name', boardStatus(D.D6)],
+      [`<b>${D.D7}</b> what the mini-event phone shows on each group to pick`, 'THIS BOARD · gh#330', '<b>A NAME ONLY</b>: mark and Thai name, three rows', '<b>B NAME + CLASS LETTERS</b>: the same plus the consonants of that class (11, 9, 24 letters)', boardStatus(D.D7)],
     ]),
     sec(`${D.D4} · GROUP MARK · the three groups told apart, event round and mini-event`, `A person finds their group by name, by mark and by place; tint is the third cue, never the only one. The three tints are the gh#315 zone tints (punch, sky, lilac); punch and sky differ by only ${ratio('#ff3d7f', '#2b7bff').toFixed(2)}:1 in lightness (CONTRAST table), so two groups can look the same to a person who cannot tell the hues apart. A draws a circle, a square and a triangle; B draws 1, 2 and 3 in a fixed order (the spoken order of สูง กลาง ต่ำ, and noun, verb, adjective in an English round: the marks do not depend on the language). Drawn on the mini-event pick screen (three live groups) and the phone group card (the event round holding). Passed groups take the kit's gold with ink type and the dimmed groups are struck through, so the verdict never rests on colour either.`,
       cands([cand(tag('A', `${D.D4} SHAPE`, ' circle, square, triangle'), mnPick('A')), cand(tag('B', `${D.D4} NUMBER`, ' 1, 2, 3'), mnPick('B'))], true)
       + cands([cand(tag('A', `${D.D4} SHAPE`, ' phone group card'), phGroup('A')), cand(tag('B', `${D.D4} NUMBER`, ' phone group card'), phGroup('B'))])),
     sec(`${D.D5} · THE THIRD CLASS · event round, QR mode, after the code`, `Read from the engine (round.ts analyseHeld and holdingFor): a half-cut deal gives each person ONE value of a PAIR of the three, so the room is 100 and 100 and the third class is empty that round (which pair is hashed from the seed; here high and low). Three non-empty groups could not all cut exactly under both polarities, so a three-way deal is not an option the engine has. A keeps the three panels and positions fixed and shows the empty one as not dealt; B draws only the two groups dealt and centres them (a pair of mid and low then sits in the middle). Names stay on the phones: the screen shows the head counts.`,
       cands([cand(tag('A', `${D.D5} THREE PANELS`, ' the third dimmed'), pairFrame('A')), cand(tag('B', `${D.D5} TWO PANELS`, ' only the pair dealt'), pairFrame('B'))], true)),
-    sec(`${D.D6} · THE DRAWN WORD · the draw strip and the verdict on the panels`, `The MC draws a word; the group holding its class is "the word's group", and the polarity pill says whether that group survives or is out (random, the MC can switch it until the draw). Drawn here: the word ${esc(DRAWN.word)}, first consonant ${esc(firstConsonant(DRAWN.word))}, ${grp(TH_GROUPS, TH_WORDS[DRAWN.word]).th}, polarity survive: that group passes, the other dealt group does not, the third was not dealt (D5 A). In B the consonant sits alone on its tile, never marked inside the word, because a lone mark inside a Thai word can detach from its consonant. Under the strip the panels flip at once (the whole group lands together, beat table).`,
+    sec(`${D.D6} · THE DRAWN WORD · the draw strip and the verdict on the panels`, `The MC draws a word; the group holding its class is "the word's group", and the polarity pill says whether that group survives or is out (random, the MC can switch it until the draw). Drawn here: the word ${esc(DRAWN.word)}, first consonant ${esc(firstConsonant(DRAWN.word))}, ${grp(TH_GROUPS, TH_WORDS[DRAWN.word]).th}, polarity survive: that group passes, the other dealt group does not, the third was not dealt (${D.D5} ${BOARD_PICKS[D.D5]}). In B the consonant sits alone on its tile, never marked inside the word, because a lone mark inside a Thai word can detach from its consonant. Under the strip the panels flip at once (the whole group lands together, beat table).`,
       cands([cand(tag('A', `${D.D6} WORD + CLASS LINE`, ' 3D intent'), revealFrame('reveal', 'A', true)), cand(tag('B', `${D.D6} CONSONANT CHAIN`, ' 3D intent'), revealFrame('reveal', 'B', true))], true)),
     sec(`${D.D7} · PHONE PICK CARDS · mini-event, a player picks one of the three`, 'Real picks, changeable until the MC closes picking (gh#311, owner ruling 2026-11-19); anyone who has not picked at close gets a random group. The phone shows nothing about the other players (the pick route answers a phone only its own pick). B adds the consonants of each class under its name: 11 high, 9 mid and 24 low letters, at 16px. Row height stays above the 44px tap floor in both.',
       cands([cand(tag('A', `${D.D7} NAME ONLY`, ' mini-event pick'), mnPhPick('A')), cand(tag('B', `${D.D7} NAME + CLASS LETTERS`, ' mini-event pick'), mnPhPick('B'))])),
-    sec('SHARED · THE EVENT ROUND · admin mode, the code, the judged field, the never-blank 2D frame', `Drawn with the kit defaults: ${pickNote('D1')}; ${pickNote('D3')}; ${D.D4} A, ${D.D5} A, ${D.D6} A. Admin mode puts each head's group beside its name on the densest screen (the word column holds the class name; the widest class name is far under the widest bank word, ${esc(WIDEST_WORD.text)}, that sizes the column: ${wordCol(d1[KIT_OPT('D1')].floor)}px). QR mode shows the 14-digit code, real: seed 48215, cut ${WORD_ROUND.keep}, bank revision 1, kind 18 (game 5, Thai, consonant class), pool office, format 0, Damm check (the render re-checks it). The result is the 200 heads judged: ${SURV_GROUP} pass, ${WORD_ROUND.live - SURV_GROUP} do not, whichever polarity the draw shows. The never-blank frame (ADR-0051; also the reduced-motion end state) is the same judged field flat, without the stage floor.`,
+    sec('SHARED · THE EVENT ROUND · admin mode, the code, the judged field, the never-blank 2D frame', `Drawn with the kit picks: ${pickNote('D1')}; ${pickNote('D3')}; and this board's picks: ${Object.entries(BOARD_PICKS).map(([k, v]) => `${k} ${v}`).join(', ')}. Admin mode puts each head's group beside its name on the densest screen (the word column holds the class name; the widest class name is far under the widest bank word, ${esc(WIDEST_WORD.text)}, that sizes the column: ${wordCol(d1[KIT_OPT('D1')].floor)}px). QR mode shows the 14-digit code, real: seed 48215, cut ${WORD_ROUND.keep}, bank revision 1, kind 18 (game 5, Thai, consonant class), pool office, format 0, Damm check (the render re-checks it). The result is the 200 heads judged: ${SURV_GROUP} pass, ${WORD_ROUND.live - SURV_GROUP} do not, whichever polarity the draw shows. The never-blank frame (ADR-0051; also the reduced-motion end state) is the same judged field flat, without the stage floor.`,
       cands([cand(tag('F', 'ADMIN DEAL', ' the group beside every name'), dense('dense', () => '')), cand(tag('F', 'QR CODE', ' D3 as picked or default'), codeFrame()), cand(tag('F', 'RESULT', ' 3D intent'), resultFrame('result', true)), cand(tag('F', 'NEVER-BLANK 2D', ' ADR-0051'), resultFrame('fallback', false))], true)),
     sec('SHARED · THE EVENT ROUND ON THE PHONE · engine 2a, game 5', 'The phone rebuilds its holding from the 14-digit code (no server call at reveal, gh#299 decision 5): one value, the class. Which word was drawn and the polarity reach it only by the rule tap, where the two candidates are the two words (one per class of the pair). The result reads off the same two facts. Real pixels at 320px.',
       cands([cand(tag('F', 'CODE', ''), phCode()), cand(tag('F', 'WORD TAP', ' two words plus polarity'), phTap()), cand(tag('F', 'PASSED', ''), phIn()), cand(tag('F', 'DID NOT PASS', ''), phOut())])),

@@ -16,7 +16,7 @@ export { th, nm, fit, esc, rng, shuffle, faded, ratio, contrastTable, valuesTabl
 // SHARED OPTIONS (kit parameters). Each decision is drawn ONCE, on the pilot board (Gh326PickRule); every other
 // board draws KIT_VALUE(decision), the picked option or, pre-pick, the default A, and says so in its header.
 // ---------------------------------------------------------------------------------------------
-export const PICKS = { D1: '', D3: '' }; // '' = awaiting the owner; 'A' or 'B' once picked (orchestrator edit)
+export const PICKS = { D1: 'A', D3: 'A' }; // '' = awaiting the owner; 'A' or 'B' once picked (orchestrator edit)
 export const OPTIONS = {
   // D1: the glyph floor on the densest projector screen (admin mode, 200 heads, a word beside every name).
   D1: {
@@ -115,11 +115,14 @@ export function copyRow() {
 // ---------------------------------------------------------------------------------------------
 // BOARD CHROME (annotation; its colours are not design values)
 // ---------------------------------------------------------------------------------------------
+// Board-level status. data-pick stays empty on purpose: picks are per decision (shared D1/D3 here, the rest in each
+// board module), so render-boards keeps checking every option's frames rather than narrowing to one letter.
+export const BOARD_STATUS = Object.keys(OPTIONS).every((d) => PICKS[d]) ? 'DRAWN TO THE PICKS 2026-11-21' : 'AWAITING OWNER';
 export const BOARD_WIDTH = 1990; // frames are 1920px at scale 1; render-boards.mjs loads the page at 2000px
 export const ORDER_LINE = 'Order (ADR-0033): owner picks, canvas, code. Code takes its design values only from the option picked here. Every Thai string inside a frame is PROPOSED COPY unless COPY SOURCES marks it verbatim; the wording follows the gh#299 wording constraint and CONTEXT.md (company-party category, _Avoid_). Tags, hatched stubs and these rows are annotation, not design.';
 export const header = (title, lines) => `
   <div style="padding: 30px 34px; background: #14142b; color: #ffcc00;">
-    <div style="font: 700 26px/1.3 ui-monospace, Menlo, monospace;">${title} · proposal board · AWAITING OWNER</div>
+    <div style="font: 700 26px/1.3 ui-monospace, Menlo, monospace;">${title} · proposal board · ${BOARD_STATUS}</div>
     ${lines.map((l) => `<div style="margin-top: 8px; font: 13px/1.55 ui-monospace, Menlo, monospace; color: #fff6e0;">${l}</div>`).join('\n    ')}
   </div>`;
 export const tag = (opt, label, text) => `<div class="tag"><span class="d">${opt} · ${label}</span>${text}<span class="pc">PROPOSED</span></div>`;
@@ -145,7 +148,7 @@ export function rolesRow(rows) {
   return `
   <div class="brow">
     <h2>VALUES BY ROLE · every option's values, enforced by the render (the gh#302 / gh#303 mechanism)</h2>
-    <p class="why">The board AWAITS the owner, so EVERY option's frames (A, B and the shared F) are held to these rows. Every element of a checked frame, and its ::before and ::after, renders each property only as the ONE row that owns that property for it: a property no row owns fails, a property two rows claim fails, a value its row does not list fails. The kit rows are shared by all seven boards; a board appends its own.</p>
+    <p class="why">Picks are per decision and the board still draws every option, so EVERY option's frames (A, B and the shared F) are held to these rows. Every element of a checked frame, and its ::before and ::after, renders each property only as the ONE row that owns that property for it: a property no row owns fails, a property two rows claim fails, a value its row does not list fails. The kit rows are shared by all seven boards; a board appends its own.</p>
     <table class="tbl" data-values-dir="AB"><tr><th>role</th><th>elements (selector)</th><th>the only values they may render</th><th>source</th></tr>${rows.map(([role, sel, tok, src]) => `<tr data-sel="${esc(sel)}" data-v="${esc(tok.join('|'))}"><td>${esc(role)}</td><td>${esc(sel)}</td><td>${tok.map(esc).join('<br>')}</td><td>${esc(src)}</td></tr>`).join('')}</table>
   </div>`;
 }
@@ -172,7 +175,7 @@ ${frameCss}
   </style>
 </helmet>
 
-<div data-pick="" data-status="AWAITING OWNER" style="width: ${BOARD_WIDTH}px; background: #ffffff; color: #14142b;">
+<div data-pick="" data-status="${BOARD_STATUS}" style="width: ${BOARD_WIDTH}px; background: #ffffff; color: #14142b;">
 ${header(name, headLines)}
 ${rows.join('\n')}
 </div>

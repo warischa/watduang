@@ -15,6 +15,11 @@ const SRC_GAME = 'gh#311 / gh#327 body · owner wording, verbatim (the game name
 const SRC_PILOT = 'Gh326PickRule pilot copy (PROPOSED there, awaiting the owner) · reused verbatim';
 const SRC_PILOT_MINI = SRC_PILOT;
 const GAME = () => th('ตัวอักษรในมือ', 'game name', SRC_GAME);
+// This board's own picks: one map drives the status cells, the prose that names them, and the option every shared
+// frame (and every option frame of another decision) draws. A pick does not approve copy: provenance is unchanged.
+const BOARD_PICKS = { 'G327-D4': 'B', 'G327-D5': 'B', 'G327-D6': 'A', 'G327-D7': 'B', 'G327-D8': 'B' };
+const PK = (d) => BOARD_PICKS[`G327-${d}`];
+const picked = (d) => `PICKED ${PK(d)} · orchestrator pick under owner delegation, 2026-11-21 (gh#325)`;
 
 // ---- the deal: game 2, Thai, pool food (script kind 50 = SCRIPT_KIND_BASE + 0, pool digit 2). The candidate pair
 // and both reveal orders are copied as literals from a run of letters.ts analyseLetters / revealOrder over the bank
@@ -55,7 +60,7 @@ const LABELS = {
   B: () => [th('คำที่ 1', 'script label 1 (G327-D5 B)'), th('คำที่ 2', 'script label 2 (G327-D5 B)')],
 };
 const POL = () => [th('โดนเปิด ตก', 'polarity: a revealed letter knocks its holders out'), th('โดนเปิด รอด', 'polarity: a revealed letter saves its holders')];
-const ruleLine = (rule, pol, opt = 'A') => `${LABELS[opt]()[rule]} · ${POL()[pol]}`;
+const ruleLine = (rule, pol, opt = PK('D5')) => `${LABELS[opt]()[rule]} · ${POL()[pol]}`;
 
 // ---- the hidden word's slots: one per step (a distinct stored letter), revealed ones lit, the newest marked.
 const strip = (script, step, cls = '') => `<div class="strip${cls ? ' ' + cls : ''}" data-expect="${script.length}/${step}">${script.map((c, i) => (i < step
@@ -65,7 +70,7 @@ const wordInPlace = (shown, newest, left) => `<div class="wip"><span class="ww">
 const stepLabel = (k, n) => th(`ตัวที่ ${k} จาก ${n}`, 'reveal: step counter');
 
 // ---- dense field cells (admin mode: the letter beside each name) ----
-const cells = (state, opt = 'A') => WORD_ROUND.names.map((n, i) => [n, cellText(DEAL.get(n), opt), state(n, i)]);
+const cells = (state, opt = PK('D4')) => WORD_ROUND.names.map((n, i) => [n, cellText(DEAL.get(n), opt), state(n, i)]);
 const KIT_D1 = () => KIT_OPT('D1');
 const KIT_D3 = () => KIT_VALUE('D3').groups;
 const REMAIN = () => th('เหลือ', 'reveal: still in', SRC_PILOT);
@@ -93,9 +98,9 @@ const MY_LINE = () => th('ตัวอักษรของคุณ', 'phone: y
 function followFrame(opt) {
   if (opt === 'A') {
     const ps = `<div class="ps">${SCRIPTS[DRAWN].map((c, i) => (i < S5 ? `<div class="pl lit">${esc(glyph(c))}</div>` : '<div class="pl em"></div>')).join('')}</div>`;
-    return phone('ph-follow', 'A', `${phoneHead(stepLabel(S5, SCRIPTS[DRAWN].length), th('แตะทุกครั้งที่จอเปิดตัวถัดไป', 'phone: step with the screen'))}${ps}<p class="msg">${MY_LINE()}</p>${tile(DEAL.get(ME), 'A')}<p class="msg">${th('ยังไม่โดน', 'phone: not hit yet')}</p>${goButton(th('ตัวถัดไป', 'phone: next letter'))}`);
+    return phone('ph-follow', 'A', `${phoneHead(stepLabel(S5, SCRIPTS[DRAWN].length), th('แตะทุกครั้งที่จอเปิดตัวถัดไป', 'phone: step with the screen'))}${ps}<p class="msg">${MY_LINE()}</p>${tile(DEAL.get(ME), PK('D4'))}<p class="msg">${th('ยังไม่โดน', 'phone: not hit yet')}</p>${goButton(th('ตัวถัดไป', 'phone: next letter'))}`);
   }
-  return phone('ph-follow', 'B', `${phoneHead(th('จอกำลังเปิดทีละตัว', 'phone: the screen is revealing'), th('ดูผลได้เมื่อจอเปิดครบทุกตัว', 'phone: verdict after the last letter'))}<p class="msg">${MY_LINE()}</p>${tile(DEAL.get(ME), 'A')}${goButton(th('ดูผล', 'phone: see the result', SRC_PILOT))}`);
+  return phone('ph-follow', 'B', `${phoneHead(th('จอกำลังเปิดทีละตัว', 'phone: the screen is revealing'), th('ดูผลได้เมื่อจอเปิดครบทุกตัว', 'phone: verdict after the last letter'))}<p class="msg">${MY_LINE()}</p>${tile(DEAL.get(ME), PK('D4'))}${goButton(th('ดูผล', 'phone: see the result', SRC_PILOT))}`);
 }
 
 // ---- shared reveal frames (admin mode, 3D intent), the never-blank frame ----
@@ -125,8 +130,8 @@ const handFrame = (opt) => phone('ph-hand', opt, `${HAND_HEAD()}${tile(DEAL.get(
 const wideFrame = (opt) => phone('ph-wide', opt, `${HAND_HEAD()}${tile('ั', opt)}`);
 const phCode = () => phone('ph-code', 'F', `${phoneHead(th('ใส่รหัสรอบ', 'phone: code entry heading', SRC_PILOT_MINI), th('รหัส 14 หลักที่ขึ้นบนจอใหญ่', 'phone: code entry hint', SRC_PILOT_MINI))}${codeField(CODE, 1, KIT_D3())}${goButton(th('ดูตัวอักษรของฉัน', 'phone: see my letter'))}`);
 const endLine = () => `${th('คำปริศนา:', 'phone: the hidden word was')} ${esc(WORDS[DRAWN])} · ${POL()[0]}`;
-const phIn = () => phone('ph-in', 'F', `${phoneHead(th('ผลรอบที่ 1', 'phone: result heading', SRC_PILOT_MINI))}${verdict(th('ผ่าน', 'legend: passed', 'g302'), '', endLine())}${tile(DEAL.get(ME), 'A')}`);
-const phOut = () => phone('ph-out', 'F', `${phoneHead(th('ผลรอบที่ 1', 'phone: result heading', SRC_PILOT_MINI))}${verdict(th('ไม่ผ่าน', 'legend: did not pass', 'g302'), 'out', endLine())}${tile(DEAL.get(OUT_NAME), 'A')}`);
+const phIn = () => phone('ph-in', 'F', `${phoneHead(th('ผลรอบที่ 1', 'phone: result heading', SRC_PILOT_MINI))}${verdict(th('ผ่าน', 'legend: passed', 'g302'), '', endLine())}${tile(DEAL.get(ME), PK('D4'))}`);
+const phOut = () => phone('ph-out', 'F', `${phoneHead(th('ผลรอบที่ 1', 'phone: result heading', SRC_PILOT_MINI))}${verdict(th('ไม่ผ่าน', 'legend: did not pass', 'g302'), 'out', endLine())}${tile(DEAL.get(OUT_NAME), PK('D4'))}`);
 
 // ---- mini-event page (players join by QR and pick real tiles; gh#311, gh#324) ----
 const POOL = ['ก', 'ข', 'ค', 'ง', 'จ', 'ด', 'ต', 'น', 'บ', 'ป', 'ม', 'ย', 'ร', 'ล', 'ว', 'ส'];
@@ -147,7 +152,7 @@ function mnPhPick(opt) {
   const grid = opt === 'A' ? poolButtons(POOL, MY) : `<div class="pbtns g4">${POOL.map((w, i) => `<div class="pb tap g4b${i === MY ? ' on' : ''}"><span class="lw">${esc(w)}</span></div>`).join('')}</div>`;
   return phone('mn-ph-pick', opt, `${phoneHead(th('เลือก 1 ตัว', 'mini-event phone: pick heading'), CLOSE(), MINI_EV())}<div class="ptime"><span class="msg">${th('เหลือเวลา', 'mini-event phone: time left', SRC_PILOT_MINI)}</span><span class="pt-n">0:24</span></div>${grid}`);
 }
-const mnPhResult = () => phone('mn-ph-result', 'F', `${phoneHead(th('ผลรอบที่ 1', 'phone: result heading', SRC_PILOT_MINI), '', MINI_EV())}${verdict(th('ผ่าน', 'legend: passed', 'g302'), '', `${th('คำปริศนา:', 'phone: the hidden word was')} ${esc('มะนาว')} · ${MODE()[0]}`)}${tile(POOL[MY], 'A')}<p class="msg">${th('รอรอบที่ 2', 'mini-event phone: waiting for round 2', SRC_PILOT_MINI)}</p>`);
+const mnPhResult = () => phone('mn-ph-result', 'F', `${phoneHead(th('ผลรอบที่ 1', 'phone: result heading', SRC_PILOT_MINI), '', MINI_EV())}${verdict(th('ผ่าน', 'legend: passed', 'g302'), '', `${th('คำปริศนา:', 'phone: the hidden word was')} ${esc('มะนาว')} · ${MODE()[0]}`)}${tile(POOL[MY], PK('D4'))}<p class="msg">${th('รอรอบที่ 2', 'mini-event phone: waiting for round 2', SRC_PILOT_MINI)}</p>`);
 
 // ---- board-only CSS and roles ----
 const BOARD_CSS = `
@@ -215,11 +220,11 @@ export function build() {
     decisionsRow([
       shared('D1', 'glyph floor on the densest projector screen'),
       shared('D3', 'grouping of the 14-digit round code'),
-      ['<b>G327-D4</b> how a mark tile is written (a vowel sign or tone mark held alone, e.g. ไม้โท)', 'GAME · gh#327', `<b>A ${D4.A}</b>: the mark on a hyphen, as the bank stores a vowel form: “-้” on the tile and beside the name (default)`, `<b>B ${D4.B}</b>: the same glyph with its school name: “-้ ไม้โท”; on the phone the name sits under the glyph`, 'awaiting the owner'],
-      ['<b>G327-D5</b> how the two candidate scripts are labelled (rule card and phone tap)', 'GAME · gh#327', `<b>A ${D5.A}</b>: the kit 2b preview labels, shared by games 2-4 (default)`, `<b>B ${D5.B}</b>: numbered, so no label is itself a Thai letter a player could be holding`, 'awaiting the owner'],
-      ['<b>G327-D6</b> the hidden word on the main screen (QR mode) during the reveal', 'GAME · gh#327', '<b>A LETTER SLOTS</b>: one slot per step; each revealed letter fills the next slot in reveal order; the word is read off the full row (default)', '<b>B WORD IN PLACE</b>: the word is written left to right as letters land, empty slots for the letters still to come', 'awaiting the owner'],
-      ['<b>G327-D7</b> how the phone keeps pace with the screen after the rule tap', 'GAME · gh#327', '<b>A STEP WITH THE SCREEN</b>: the phone shows the slots and the player taps once per letter the screen reveals; the verdict comes at the last step (default)', '<b>B VERDICT AFTER THE SCREEN</b>: the phone holds the tile and one see-the-result button; the letter-by-letter play lives on the main screen only', 'awaiting the owner'],
-      ['<b>G327-D8</b> the mini-event phone pick grid', 'GAME · gh#327', '<b>A KIT POOL BUTTONS</b>: the shared 2-column buttons of games 1, 5 and 7, letters at 20px (default)', '<b>B LETTER GRID</b>: 4 columns of 66px buttons, letters at 32px, all 16 on one screen', 'awaiting the owner'],
+      ['<b>G327-D4</b> how a mark tile is written (a vowel sign or tone mark held alone, e.g. ไม้โท)', 'GAME · gh#327', `<b>A ${D4.A}</b>: the mark on a hyphen, as the bank stores a vowel form: “-้” on the tile and beside the name (default)`, `<b>B ${D4.B}</b>: the same glyph with its school name: “-้ ไม้โท”; on the phone the name sits under the glyph`, picked('D4')],
+      ['<b>G327-D5</b> how the two candidate scripts are labelled (rule card and phone tap)', 'GAME · gh#327', `<b>A ${D5.A}</b>: the kit 2b preview labels, shared by games 2-4 (default)`, `<b>B ${D5.B}</b>: numbered, so no label is itself a Thai letter a player could be holding`, picked('D5')],
+      ['<b>G327-D6</b> the hidden word on the main screen (QR mode) during the reveal', 'GAME · gh#327', '<b>A LETTER SLOTS</b>: one slot per step; each revealed letter fills the next slot in reveal order; the word is read off the full row (default)', '<b>B WORD IN PLACE</b>: the word is written left to right as letters land, empty slots for the letters still to come', picked('D6')],
+      ['<b>G327-D7</b> how the phone keeps pace with the screen after the rule tap', 'GAME · gh#327', '<b>A STEP WITH THE SCREEN</b>: the phone shows the slots and the player taps once per letter the screen reveals; the verdict comes at the last step (default)', '<b>B VERDICT AFTER THE SCREEN</b>: the phone holds the tile and one see-the-result button; the letter-by-letter play lives on the main screen only', picked('D7')],
+      ['<b>G327-D8</b> the mini-event phone pick grid', 'GAME · gh#327', '<b>A KIT POOL BUTTONS</b>: the shared 2-column buttons of games 1, 5 and 7, letters at 20px (default)', '<b>B LETTER GRID</b>: 4 columns of 66px buttons, letters at 32px, all 16 on one screen', picked('D8')],
     ]),
     sec('G327-D4 · MARK TILES · the dealt letter beside every name (admin mode) and on the phone', `A tile is one codepoint of the stored <code>letters</code> cell, and the cell lists vowel signs and tone marks (letters.ts). Measured on the food pool (letters.ts analyseLetters over the bank at commit 50f74b7, review pending, review read as done for the probe): 5655 candidate pairs, 13287 of the 56616 side tiles summed over the pairs are a mark held alone (23.5%), and 5404 pairs carry at least one. The engine's provisional display puts a mark on U+25CC (conditions.ts), which the kit's Thai scans bar, so that form is not drawable here and is not offered. อ in the slot (D2 B's way on the pilot) is not offered: อ is itself a tile in 1897 of the 5655 pairs, so “อ้” reads as holding อ. A draws the mark on a hyphen, as the bank's vowel forms are stored; B adds the school name. Read off this render (2026-11-20, Mitr 600/700 in Chrome): no dotted circle in either; in A, “-\u0E49” draws as two stacked bars on the tile and at the floor beside a name, close to an equals sign (the pilot's D2 finding, at tile size); B's name says which mark it is. Here the reader (${esc(ME)}) holds “-้”; the field is drawn with ${pickNote('D1')}. The second phone shows the widest name, ไม้หันอากาศ.`,
       cands([cand(tag('A', D4.A, ' (default) the deal, admin mode'), dealFrame('A')), cand(tag('B', D4.B, ' the deal, admin mode'), dealFrame('B'))], true)
@@ -230,11 +235,11 @@ export function build() {
     sec('G327-D5 · SCRIPT LABELS · the rule card and the phone rule tap', `The main screen draws one of the two candidate scripts and the polarity; the phone learns both only from the tap (round.ts RuleTap), so the label must name a script without showing its word. A keeps the kit 2b preview labels (one set for games 2-4). B numbers them: in this game every tile is a Thai letter, and “ชุด ก” / “ชุด ข” use two of them (ก is a tile in the mini-event pool below). Drawn: script 2 (${esc(WORDS[DRAWN])}), polarity “โดนเปิด ตก”.`,
       cands([cand(tag('A', D5.A, ' (default)'), ruleFrame('A')), cand(tag('B', D5.B, ''), ruleFrame('B'))], true)
       + cands([cand(tag('A', D5.A, ' phone rule tap'), tapFrame('A')), cand(tag('B', D5.B, ' phone rule tap'), tapFrame('B'))])),
-    sec('G327-D6 · THE HIDDEN WORD · main screen, QR mode, step 5 of 6', `A step reveals one distinct stored letter, in order of first appearance in the word (letters.ts revealOrder), so a letter written twice lands once. Drawn word ${esc(WORDS[DRAWN])}: ผ, -ั and ด are in both candidates and hit nobody (steps 1-3); ไ (step 4) and ท (step 5) have knocked out ${nHit[S5 - 1]} of the 100 in group 1. A fills slots in reveal order. B writes the word in place; measured on the food pool's 109 playable words, 24 have a step that fills a place ahead of an empty one (a letter written twice), and 6 light a mark over a consonant not yet revealed, which B must draw on an empty slot (not drawn here; this word has neither). ${pickNote('D1')}; D4 A, D5 A in both.`,
+    sec('G327-D6 · THE HIDDEN WORD · main screen, QR mode, step 5 of 6', `A step reveals one distinct stored letter, in order of first appearance in the word (letters.ts revealOrder), so a letter written twice lands once. Drawn word ${esc(WORDS[DRAWN])}: ผ, -ั and ด are in both candidates and hit nobody (steps 1-3); ไ (step 4) and ท (step 5) have knocked out ${nHit[S5 - 1]} of the 100 in group 1. A fills slots in reveal order. B writes the word in place; measured on the food pool's 109 playable words, 24 have a step that fills a place ahead of an empty one (a letter written twice), and 6 light a mark over a consonant not yet revealed, which B must draw on an empty slot (not drawn here; this word has neither). ${pickNote('D1')}; D5 ${PK('D5')} in both; a slot draws a mark on a hyphen in both (no named slot is drawn).`,
       cands([cand(tag('A', 'LETTER SLOTS', ' (default)'), revealFrame('A')), cand(tag('B', 'WORD IN PLACE', ''), revealFrame('B'))], true)),
     sec('G327-D7 · PHONE PACE · after the rule tap, step 5 of 6', 'After the tap the phone rebuilds every step and the verdict from the code alone (scripted.ts phoneScriptTrace, no server call at reveal), so nothing on the phone waits for the screen. A paces the phone by the player\'s taps; B leaves the letter-by-letter play to the main screen. In both, a player can run ahead of the screen: A by tapping early, B by pressing see-the-result early (the same as the game 1 phone).',
       cands([cand(tag('A', 'STEP WITH THE SCREEN', ' (default)'), followFrame('A')), cand(tag('B', 'VERDICT AFTER THE SCREEN', ''), followFrame('B'))])),
-    sec('SHARED · THE REVEAL · admin mode, 2D stills of the 3D intent, and the never-blank 2D frame (ADR-0051)', `${pickNote('D1')}; D4 A, D6 A (the slots ride the low band). FLIP: step 5 of ${esc(WORDS[DRAWN])} under “โดนเปิด ตก”: cells of the letters already revealed are struck through, the holders of the newest letter (ท) carry the gold turning edge. THE OTHER DRAW: had script 1 (${esc(WORDS[0])}) been drawn under “โดนเปิด รอด”, step 2 lights the holders of ข and -้ gold, the reader among them (a revealed letter saves). RESULT: group 0 passes, 100 of 200, in words on the legend (never colour alone). NEVER-BLANK: the same judged field flat on the night ground; reduced motion reaches it by 200ms fades.`,
+    sec('SHARED · THE REVEAL · admin mode, 2D stills of the 3D intent, and the never-blank 2D frame (ADR-0051)', `${pickNote('D1')}; D4 ${PK('D4')} beside the names, D6 ${PK('D6')} (the slots ride the low band, a mark on a hyphen). FLIP: step 5 of ${esc(WORDS[DRAWN])} under “โดนเปิด ตก”: cells of the letters already revealed are struck through, the holders of the newest letter (ท) carry the gold turning edge. THE OTHER DRAW: had script 1 (${esc(WORDS[0])}) been drawn under “โดนเปิด รอด”, step 2 lights the holders of ข and -้ gold, the reader among them (a revealed letter saves). RESULT: group 0 passes, 100 of 200, in words on the legend (never colour alone). NEVER-BLANK: the same judged field flat on the night ground; reduced motion reaches it by 200ms fades.`,
       cands([cand(tag('F', 'FLIP', ' step 5, a revealed letter knocks out'), flipFrame()), cand(tag('F', 'THE OTHER DRAW', ' step 2, a revealed letter saves'), flipSaveFrame()), cand(tag('F', 'RESULT', ' 3D intent'), resultFrame('result', true)), cand(tag('F', 'NEVER-BLANK 2D', ' ADR-0051; also the reduced-motion end state'), resultFrame('fallback', false))], true)),
     sec('SHARED · THE PHONE · engine 2b, QR mode', `The phone rebuilds its own tile from the 14-digit code before the rule (${pickNote('D3')}); its tile matches one candidate and not the other, so it holds no ending before the tap. Real pixels at 320px.`,
       cands([cand(tag('F', 'CODE', ''), phCode()), cand(tag('F', 'PASSED', ' the reader, holding -้'), phIn()), cand(tag('F', 'DID NOT PASS', ' a holder of ไ'), phOut())])),
