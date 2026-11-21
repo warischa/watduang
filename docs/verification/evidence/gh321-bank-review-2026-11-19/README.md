@@ -35,3 +35,12 @@ Raw reviewer output: `panel-gpt-th.tsv`, `panel-gpt-en.tsv`, `panel-claude-th.ts
 - Two models agreeing is not a human check — the owner's review of the disagreement list and a random sample is #321's open HITL box. No word is `reviewed` yet, so no word can reach a player.
 - Vowel cells (schema gap above).
 - Words removed during authoring as ambiguous were never reviewed.
+
+## Owner review sheet — 2026-11-21
+
+`owner-review-sheet.tsv` (195 rows) is the owner's working copy for #321's HITL box. `owner-review-sheet.mjs` generates it from `owner-disagreements.tsv` and the bank as of b397bd2 (bank revision 1, unchanged); rerunning it reproduces the file byte for byte.
+
+- Rows 1–155: every row of `owner-disagreements.tsv`, with the word text and pool joined in (that file keys rows by id only). The Outcome section above says 147; the 8 pool moves that join the owner list bring it to 155.
+- Rows 156–195: the random sample, 20 words per language, drawn from unretired words not on the list, seed 20261121 (mulberry32). Half come from a two-reading risk stratum, half from the rest. The strata are a heuristic, not a dictionary test: Thai = 3+ syllables, or 2+ syllables starting with two consonants (implicit vowel or cluster), 125 of 407 words; English = a vowel pair, or an ending such as -ire, -ower, -our, -ia, -ual or -ism, 72 of 274 words.
+- `verdict` takes `keep`, `fix` or `retire`. With `fix`, write the corrected value in `new_value` (for a sample row, name the cell, e.g. `syllables=3`). A blank verdict means not reviewed.
+- Hand-back: save the sheet and say so. The agent posts the verdict counts on #321 and applies them in the single bank-revision commit; the HITL box stays the owner's to tick.
