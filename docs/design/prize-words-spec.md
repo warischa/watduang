@@ -37,24 +37,11 @@ with every stored field except `note`. Any bank edit that changes what can be de
 the new hash is appended. Existing entries are never edited. Fields are hashed as engines read them,
 so a value inherited through a prototype counts.
 
-**Codes carry the deal revision, not this one** (ADR-0080, amended 2026-11-21). A word-family code
-carries `DEAL_REVISION` mod 10 (`src/prize-round/round.ts`), registered in
-`src/prize-round/deal-revisions.json`. That registry pins a fingerprint of everything a phone derives
-from a code, and the fingerprint takes in the content digest `revisions.json` holds for `BANK_REVISION`.
-So it moves on a change to bank CONTENT (the registered digest), not on the number: a dealable bank edit
-reds the oracle until a new digest is registered, and that new digest then reds
-`src/prize-round/deal-fingerprint.test.mjs` until a deal revision is appended. A
-composition change appends one too, and so does an edit to the engine's test fixture banks
-(`src/prize-round/fixtures.mjs`, `scripted-fixtures.mjs`): they feed the fingerprint, so a fixture edit
-costs a deal revision though no player sees it. A reverted change appends a new entry; the number never
-decrements.
-
-**Ceiling: revisions 1–10 are format 0, 11–20 format 1, and so on**
-(`src/prize-round/revision-ceiling.test.mjs`, `codeFormatProblem`). A code carries the deal revision
-mod 10, so revision 11 under format 0 would pass for 1; `parseFamilyCode` refuses any other format digit.
-Two costs: bank flips (`review`, `eligible`, `retired`) and composition changes share the ten deal
-revisions of one format, so a bump comes soon; and after a format bump an older page refuses the new
-codes as mistyped, not as `stale-bank`.
+**Codes carry the deal revision, not this one.** ADR-0080 Decision 3 (amended 2026-11-21) owns the
+registry, the fingerprint, the format ceiling and their costs. What a bank edit costs here: a dealable
+edit reds the oracle until its new digest is appended to `revisions.json`, and that digest then reds
+`src/prize-round/deal-fingerprint.test.mjs` until an entry is appended to
+`src/prize-round/deal-revisions.json` (`DEAL_REVISION` + 1, one of the ten a format digit holds).
 
 ## Allowed codepoints (oracle-checked)
 

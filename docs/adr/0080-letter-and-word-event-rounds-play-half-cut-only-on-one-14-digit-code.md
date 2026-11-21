@@ -25,4 +25,5 @@ gh#311's design comment asked for match polarity ("match = survive" or "match = 
 - Bank content changes and composition changes share the ten deal revisions of one format digit: a dealable bank edit is also a deal bump, so the format digit moves sooner than bank edits alone would move it.
 - A reverted composition appends revision n+1 with the old fingerprint; the revision never decrements, because a published number already names one deal on phones that loaded it.
 - Editing the test fixture banks moves the fingerprint and costs a deal revision, though no player sees the change.
+- Changing the fingerprint's own hashing moves the hash with no deal moved; published entries are never re-recorded, so it appends an entry too — batch it with the next real deal revision. A detector gap that a check derivable from already-hashed output can close goes in a separate test instead (REFUTE round 2 on gh#328, 2026-11-21: step and verdict checks).
 - Rejected: a polarity per candidate outcome (it doubles the word quadrants needed); a 2-digit revision field (15 digits for a gap of 10+ bank deploys between page loads).
