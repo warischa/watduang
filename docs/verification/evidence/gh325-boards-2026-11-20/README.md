@@ -176,7 +176,12 @@ HEAD 84.8px, broken −25.2px, measured in the DOM; slice reopened. REFUTE round
 missing key as picked, an accented-word false positive fixed with a Latin-script boundary); all applied, and the
 whole set above re-ran on the final files with the same counts. Recorded, not fixed (both as before this run):
 the scan does not catch a camelCase identifier such as `drawBall`, and the gh#329 phone step frame shows the held
-hand without link tiles.
+hand without link tiles. REFUTE round 2 (codex, the cap) found 3 more spot-fixes, applied with their own red/green
+probes and no third round: the boundary is now a Latin letter plus optional combining marks (`poker` right after the
+Roman numeral U+2160 reds again, and `ball` after an e with combining U+0301 stays green; one more plant and one
+more near-miss), and Gh332's prose names the face
+its shared frames draw. Gh332 then rendered 0 problems and must-red'd 51 plants / 6 controls, 0 unexpected; the
+other six boards gain the same one plant (run in the banned-scan plant block, not a full must-red).
 
 Findings the builders raised, for the owner or the build tickets:
 - **gh#328 engine:** `bingo.ts` can deal one card holding ห, ว and ย, so a row can spell the barred lottery word (U+0E2B U+0E27 U+0E22);

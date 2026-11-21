@@ -49,8 +49,10 @@ const src = readFileSync(board, 'utf8');
     const fw = path.join(dir, `${BOARD.name}-${w}-${shape.replace(' ', '')}.dc.html`); writeFileSync(fw, src.replace('</x-dc>', `${markup}</x-dc>`));
     const rw = run(['banned-scan.mjs', fw]); record(rw.rc === 1 && rw.txt.includes(`"${w}"`) && /: 1 hits/.test(rw.txt), `banned-scan plant (${shape}: ${w})`, `rc=${rw.rc}; ${rw.txt.trim().split('\n').pop().slice(0, 120)}`, false);
   }
-  const fn = path.join(dir, `${BOARD.name}-near.dc.html`); writeFileSync(fn, src.replace('</x-dc>', '<p>timestamp timeStamp stamped football coincide d\u00e9ball\u00e9</p></x-dc>'));
-  const rn = run(['banned-scan.mjs', fn]); record(rn.rc === 0 && /: 0 hits/.test(rn.txt), 'banned-scan near-misses (timestamp timeStamp stamped football coincide, an accented deballe)', `rc=${rn.rc}; ${rn.txt.trim().split('\n').pop()}`, true);
+  const fr = path.join(dir, `${BOARD.name}-roman.dc.html`); writeFileSync(fr, src.replace('</x-dc>', '<p>Ⅰpoker</p></x-dc>'));
+  const rr = run(['banned-scan.mjs', fr]); record(rr.rc === 1 && rr.txt.includes('"poker"') && /: 1 hits/.test(rr.txt), 'banned-scan plant (a Roman-numeral sign glued to poker, a number not a letter)', `rc=${rr.rc}; ${rr.txt.trim().split('\n').pop().slice(0, 120)}`, false);
+  const fn = path.join(dir, `${BOARD.name}-near.dc.html`); writeFileSync(fn, src.replace('</x-dc>', '<p>timestamp timeStamp stamped football coincide d\u00e9ball\u00e9 e\u0301ball</p></x-dc>'));
+  const rn = run(['banned-scan.mjs', fn]); record(rn.rc === 0 && /: 0 hits/.test(rn.txt), 'banned-scan near-misses (timestamp timeStamp stamped football coincide, an accented deballe, a combining-accent eball)', `rc=${rn.rc}; ${rn.txt.trim().split('\n').pop()}`, true);
 }
 
 // ---- board side: one planted fault per scratch copy, the render in CHECK_ONLY mode ----
