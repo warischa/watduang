@@ -225,9 +225,19 @@
     padding-block: 2px;
   }
 
-  .number-display-box {
+  /* Leave room for wrapped Thai status text while preserving all keypad hit areas. */
+  #appRoot:has(.numpad-grid, .mode-selection-grid) {
+    padding-block-start: 2px;
+  }
+
+  .rejection-banner {
     padding-block: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
+  }
+
+  .number-display-box {
+    padding-block: 4px;
+    margin-bottom: 6px;
   }
 
   /* The big read-out, not a control. Its own font-size is what sets the box
@@ -248,7 +258,7 @@
 
   .numpad-grid {
     gap: 4px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   #appRoot {

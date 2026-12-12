@@ -379,6 +379,26 @@ html[data-player-screen='open'] #mainContent {
   }
 }
 
+/* Short phones pair the signal with its prompt to keep the handoff button in view. */
+@media (max-width: 639px) and (max-height: 670px) {
+  #app:has(.rule-reveal-container) header { padding-block: 5px; }
+  .rule-banner {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 16px;
+    padding: 12px 10px 16px 14px;
+    text-align: left;
+  }
+  .rule-target-preview {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 74px;
+    height: 74px;
+  }
+  .rule-instruction { font-size: 1.1rem; line-height: 1.35; }
+}
+
 /* gh#268: the shell's top band (src/shell/PlayExit.astro) pads <body>, which starts #app below the
    exit X and the edit-players control. #app is sized to the viewport (100vw x 100dvh), so it also
    gives the band's height back at its own bottom -- otherwise the band would push its last 56px
