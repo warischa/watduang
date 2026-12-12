@@ -221,10 +221,21 @@
   border-radius: 10px 10px 0 0 / 6px 6px 0 0;
 }
 
-/* Leave room for the hand-off card even with tall Thai font metrics on wide screens. */
-@media (min-width: 720px) {
-  #app:not(.no-webgl):has(#ready) { grid-template-rows: auto minmax(230px, 1fr) auto; }
-  #app:not(.no-webgl):has(#ready) #gameCanvas { position: absolute; inset: 0; }
+/* Explain fallback mode on setup. Give the puppet the entire stage during the round. */
+#app.no-webgl:has(#plPlayers:not([hidden])) .css-puppet,
+#app.no-webgl:has(#panel:not([hidden])) .webgl-error { display: none; }
+
+/* Let the stage share the available height with the handoff and result cards. */
+#app:has(.pass-card, .result) { grid-template-rows: auto minmax(180px, 1fr) auto; }
+#app:has(.pass-card, .result) #stageFrame { min-height: 0; }
+#app:has(.pass-card, .result) #gameCanvas { position: absolute; inset: 0; }
+@media (max-height: 680px) and (max-width: 719px) {
+  #app:has(.pass-card, .result) .topbar { padding-block: 4px; }
+  .panel:has(.pass-card, .result) { padding: 10px 12px; }
+  .pass-card .player-orb, .result .result-symbol { width: 48px; height: 48px; margin: 0 auto 4px; }
+  .pass-card .privacy-note { margin: 2px 0 8px; }
+  .result .support { margin-bottom: 6px; }
+  .no-webgl .css-puppet { transform: translate(-50%, -50%) scale(.68); }
 }
 
 /* Reserve space for all three answers. The stage uses the remaining height. */
