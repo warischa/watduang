@@ -30,6 +30,7 @@ import {
   ShaderMaterial,
 } from 'three';
 import { ELIMINATION_ROUNDS } from '../../../prize-draw/schedule.ts';
+import { GROUND_FRAG, GROUND_VERT } from '../../prize-fireworks/renderer/paint.ts';
 import type { GameCommand, GameContext, GameEvent, RevealHandle, RevealInput, RevealModule, Viewport } from '../../_prize-reveal/game-contract.ts';
 import { isRenderHeld, onRenderHold } from '../../_render-hold.ts';
 import {
@@ -109,19 +110,6 @@ uniform float uOpacity;
 varying vec2 vUv;
 void main() {
   gl_FragColor = texture2D(uMap, vec2(vUv.x, 1.0 - vUv.y)) * uOpacity;
-}`;
-
-const hexRgb = (hex: string): string => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4)).join(', ');
-const GROUND_VERT = /* glsl */ `
-varying float vY;
-void main() {
-  vY = uv.y;
-  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
-}`;
-const GROUND_FRAG = /* glsl */ `
-varying float vY;
-void main() {
-  gl_FragColor = vec4(mix(vec3(${hexRgb(COLOR.groundBottom)}), vec3(${hexRgb(COLOR.groundTop)}), vY), 1.0);
 }`;
 
 function backingScale(vp: Viewport): number {

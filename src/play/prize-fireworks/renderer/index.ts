@@ -62,6 +62,8 @@ import {
 import {
   ATLAS_PAD_Y,
   COLOR,
+  GROUND_FRAG,
+  GROUND_VERT,
   FACES,
   FIGURE_CY,
   FIGURE_H,
@@ -126,18 +128,6 @@ uniform float uOpacity;
 varying vec2 vUv;
 void main() {
   gl_FragColor = texture2D(uMap, vec2(vUv.x, 1.0 - vUv.y)) * uOpacity;
-}`;
-
-const GROUND_VERT = /* glsl */ `
-varying float vY;
-void main() {
-  vY = uv.y;
-  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
-}`;
-const GROUND_FRAG = /* glsl */ `
-varying float vY;
-void main() {
-  gl_FragColor = vec4(mix(${glsl(COLOR.groundBottom)}, ${glsl(COLOR.groundTop)}, vY), 1.0);
 }`;
 
 const LANTERN_VERT = /* glsl */ `

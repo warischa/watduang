@@ -241,3 +241,67 @@
 .menuOverlay.ob-unheld {
   transition: none !important;
 }
+
+/* The menu is a touch surface. Only float the logo, never the seat controls. */
+.menuBox { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .logoArea { animation: floatMenu 5s ease-in-out infinite; }
+}
+.menuBtnCol { flex-direction: row; }
+.menuBtnCol > button { flex: 1; }
+.menuBox .gameTitle { font-size: clamp(34px, 9.5vw, 68px); }
+.menuBox .gameSubtitle { letter-spacing: .04em; }
+.menuOverlay {
+  background: radial-gradient(ellipse at 50% 25%, #183d59ca, #071423f5 82%);
+}
+.playerStrip { justify-content: safe center; padding-inline: 10px; }
+.playerCard { min-width: 98px; padding: 4px 8px; gap: 5px; }
+.pName { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+.turnBanner, .tensionPill { white-space: nowrap; }
+.turnBanner strong { max-width: 12em; text-overflow: ellipsis; overflow: hidden; }
+.ob-board-wrap {
+  background: linear-gradient(160deg, #071629c9, #0b3354a8 52%, #07213bf2);
+  padding-block: 128px 66px;
+}
+.ob-board {
+  isolation: isolate;
+  border-radius: 12px;
+  background: #0d233e;
+  box-shadow: 0 0 0 5px #0d233e, 0 0 0 7px #6695a8, 0 9px 0 5px #061523, 0 20px 28px #02112088;
+}
+.ob-tile:not(.is-bomb, .is-open) {
+  background: linear-gradient(155deg, #75c9eb, #3684ba 47%, #19649e);
+  border-color: #82c5ee;
+  box-shadow: inset 0 3px 1px #d9faff88, inset 0 -5px #154677, inset 2px 0 #ffffff26;
+}
+.ob-tile:not(.is-bomb, .is-open)::after {
+  content: '?';
+  display: block;
+  font: 900 clamp(16px, 5vw, 28px)/1.1 system-ui, sans-serif;
+  color: #14578e;
+  text-shadow: 0 1px 0 #beedffad;
+  transform: translateY(-2px);
+}
+.ob-tile:enabled:active { transform: translateY(2px); }
+.ob-tile.is-open { background: #0c594d; box-shadow: inset 0 3px 6px #03142b99; }
+.ob-tile.is-bomb { background: radial-gradient(circle, #ffae4d, #e53043); }
+.ob-tile:focus-visible { outline: 3px solid #ffdf62; outline-offset: -3px; }
+@media (max-width: 740px) {
+  .topBar { grid-template-columns: 1fr auto; gap: 4px; }
+  .topSection { gap: 0; }
+  .playerStrip { grid-column: 1 / -1; grid-row: 2; padding-block: 3px 5px; }
+  .playerCard { min-width: 78px; padding: 2px 6px; }
+  .avatarBadge { width: 24px; height: 24px; font-size: 14px; }
+  .pName, .pScore { line-height: 1.3; }
+  .turnBanner, .tensionPill { padding: 4px 8px; gap: 4px; letter-spacing: 0; }
+  .statusTopRow { gap: 4px; }
+  .turnBanner strong { max-width: clamp(45px, 100vw - 272px, 130px); }
+  .tensionMeter { display: none; }
+  .ob-board-wrap { padding-block: 146px 62px; }
+  .ob-board { max-width: min(510px, max(300px, 100dvh - 272px)); }
+  .ob-board-wrap { padding-inline: 12px; }
+}
+@media (max-width: 360px) {
+  #turnAvatarEmoji { display: none; }
+  .turnBanner, .tensionPill { padding-inline: 5px; font-size: 10.5px; }
+}

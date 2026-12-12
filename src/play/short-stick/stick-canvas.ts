@@ -220,6 +220,19 @@ export function startStickCanvas(canvas: HTMLCanvasElement, grid: HTMLElement): 
     c.fillStyle = depthGrad;
     c.fillRect(s.baseX - footHalf - 2, topY - topHalf, footHalf * 2 + 4, drawH + topHalf * 2);
 
+    // The nodes repeat on every stick. They carry no hint about its hidden length.
+    for (const fraction of [0.19, 0.69]) {
+      const y = topY + drawH * fraction;
+      const x = topX + (s.baseX - topX) * fraction;
+      for (const offset of [-1, 1]) {
+        c.beginPath();
+        c.ellipse(x, y + offset * scale, footHalf * 1.15, topHalf * 0.33, 0, 0, Math.PI);
+        c.strokeStyle = offset < 0 ? 'rgba(255,239,148,0.75)' : 'rgba(86,43,12,0.52)';
+        c.lineWidth = 2 * scale;
+        c.stroke();
+      }
+    }
+
     // 4. Specular strip, OFF CENTRE toward the light. A centred one reads as a seam, not a reflection.
     const specGrad = c.createLinearGradient(s.baseX - footHalf, 0, s.baseX + footHalf, 0);
     specGrad.addColorStop(0.1, 'rgba(255, 255, 255, 0)');
@@ -247,6 +260,10 @@ export function startStickCanvas(canvas: HTMLCanvasElement, grid: HTMLElement): 
     c.strokeStyle = 'rgba(41, 37, 36, 0.75)';
     c.lineWidth = Math.max(1, 1.2 * scale);
     c.stroke();
+    c.fillStyle = s.used ? 'rgba(45,20,9,0.28)' : '#ae6022';
+    c.beginPath();
+    c.ellipse(topX, topY, topHalf * 0.62, topHalf * 0.17, 0, 0, 2 * Math.PI);
+    c.fill();
   }
 
   function paint(sticks: Stick[]): void {

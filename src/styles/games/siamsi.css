@@ -333,3 +333,19 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+.sm-barrel {
+  background-image:
+    radial-gradient(ellipse 38% 8% at 50% 98%, #9f440961, transparent),
+    radial-gradient(ellipse at 50% 40%, #fffdf1 25%, #ffdd96);
+}
+.sm-barrel svg {
+  filter: drop-shadow(4px 6px 2px #81361333);
+}
+.sm-chip:not(.sm-chip--on) {
+  background-image: linear-gradient(#fff, transparent 60%, #ffde92);
+  box-shadow: 0 2px #a35c0a;
+}
+.sm-chip--on {
+  box-shadow: inset 0 3px 1px #0006, inset 0 -2px #6f6a9c;
+}

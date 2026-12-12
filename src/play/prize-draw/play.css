@@ -187,6 +187,17 @@ body {
   outline-offset: 4px;
 }
 
+.pd-frame[data-screen='cold'] .pd-cold {
+  align-content: center;
+  gap: 42px;
+}
+.pd-frame[data-screen='cold'] .pd-cold::before {
+  content: '';
+  width: 440px;
+  height: 440px;
+  background: url('/art/prize-draw-2x.webp') center / contain no-repeat;
+  filter: drop-shadow(0 20px 20px #07022677);
+}
 .pd-cold {
   position: absolute;
   inset: 0;
@@ -295,6 +306,21 @@ body {
    page scrolls. Sizes are the frame's own. The count beside the cut is not drawn there, so it goes; the MC's
    button stays where 1a puts it, and the page ends 96px under the last row. */
 @media (max-width: 639px) {
+  .pd-viewport .pd-scaled:has(.pd-frame[data-screen='cold']) {
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    transform: none;
+  }
+  .pd-frame[data-screen='cold'] .pd-cold {
+    font-size: 22px;
+    padding-inline: 24px;
+    gap: 24px;
+  }
+  .pd-frame[data-screen='cold'] .pd-cold::before {
+    width: 42vw;
+    height: min(42vw, 30vh);
+  }
   .pd-viewport[data-field] {
     overflow-y: auto;
   }

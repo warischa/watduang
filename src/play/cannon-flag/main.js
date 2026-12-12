@@ -949,20 +949,29 @@ import { EDIT_EVENT, mountPlayerScreen } from '../_player-screen/player-screen.t
 
         // 1. Sky Gradient & Stars
         const skyGrad = ctx.createLinearGradient(0, 0, 0, this.height);
-        skyGrad.addColorStop(0, '#090d1a');
-        skyGrad.addColorStop(0.6, '#142038');
-        skyGrad.addColorStop(1, '#23385d');
+        skyGrad.addColorStop(0, '#132551');
+        skyGrad.addColorStop(0.32, '#307abe');
+        skyGrad.addColorStop(0.57, '#8de2e9');
+        skyGrad.addColorStop(1, '#ffe5a6');
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, this.width, this.height);
 
         // 2. Distant Mountains (Parallax Silhouette)
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+        const sunRadius = Math.min(this.width, this.height) * 0.086;
+        ctx.fillStyle = '#ffebac';
+        ctx.beginPath();
+        ctx.arc(this.width * 0.73, this.height * 0.34, sunRadius, 0, Math.PI * 2);
+        ctx.fill();
+        const hills = ctx.createLinearGradient(0, this.height * 0.4, 0, this.height * 0.72);
+        hills.addColorStop(0, '#597bae');
+        hills.addColorStop(1, '#83d3c3');
+        ctx.fillStyle = hills;
         ctx.beginPath();
         const m1 = this.worldToScreen(0, 220);
         ctx.moveTo(0, this.height);
         ctx.lineTo(m1.sx, m1.sy);
         for (let x = 0; x <= WORLD_WIDTH; x += 100) {
-          const my = 200 + Math.sin(x * 0.005 + 1) * 60 + Math.cos(x * 0.01) * 30;
+          const my = 350 + Math.sin(x * 0.005 + 1) * 83 + Math.cos(x * 0.01) * 38;
           const sp = this.worldToScreen(x, my);
           ctx.lineTo(sp.sx, sp.sy);
         }
@@ -971,7 +980,7 @@ import { EDIT_EVENT, mountPlayerScreen } from '../_player-screen/player-screen.t
         ctx.fill();
 
         // 3. Clouds & Wind Streaks
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillStyle = 'rgba(248, 255, 255, 0.62)';
         this.clouds.forEach(c => {
           const sp = this.worldToScreen(c.x, c.y);
           ctx.beginPath();
@@ -983,9 +992,10 @@ import { EDIT_EVENT, mountPlayerScreen } from '../_player-screen/player-screen.t
 
         // 4. Procedural Irregular Terrain
         const terrainGrad = ctx.createLinearGradient(0, 0, 0, this.height);
-        terrainGrad.addColorStop(0, '#1e293b');
-        terrainGrad.addColorStop(0.4, '#0f172a');
-        terrainGrad.addColorStop(1, '#020617');
+        terrainGrad.addColorStop(0.38, '#5ecb68');
+        terrainGrad.addColorStop(0.58, '#228065');
+        terrainGrad.addColorStop(0.8, '#104859');
+        terrainGrad.addColorStop(1, '#0c2338');
 
         ctx.fillStyle = terrainGrad;
         ctx.beginPath();
@@ -1003,8 +1013,8 @@ import { EDIT_EVENT, mountPlayerScreen } from '../_player-screen/player-screen.t
         ctx.fill();
 
         // Terrain Top Edge Glow (Grass / Neon Ridge)
-        ctx.strokeStyle = '#22c55e';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#a8ec68';
+        ctx.lineWidth = 4;
         ctx.shadowColor = 'rgba(34, 197, 94, 0.5)';
         ctx.shadowBlur = 8;
         ctx.beginPath();

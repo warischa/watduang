@@ -25,6 +25,84 @@
   --ps-on-accent: #062416;
 }
 
+/* Keep the menu targets still. Only the title floats, using the original keyframes. */
+.setup-box { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .game-title-group { animation: floatSetup 4s ease-in-out infinite; }
+}
+.setup-box .primaryBtn,
+.result-actions-row .primaryBtn { color: var(--ps-on-accent); text-shadow: none; }
+
+/* Keep the replay control accessible with six seats or a long result title. */
+.result-card-box {
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.result-card-box > * { flex-shrink: 0; }
+@media (max-height: 680px) {
+  .result-card-box { padding: 12px; gap: 7px; }
+  .result-emoji { font-size: 32px; }
+  .result-title { font-size: 20px; }
+  .score-row { padding-block: 4px; }
+  .result-actions-row button { min-height: 46px; padding: 8px; }
+}
+
+/* When the roster overflows, keep the first and last seats reachable. */
+.player-strip {
+  justify-content: safe center;
+  padding-inline: 14px;
+}
+.player-card { backdrop-filter: none; }
+.turn-banner { min-width: 0; }
+.turn-banner > span:last-child { min-width: 0; white-space: nowrap; }
+.turn-banner strong { color: color-mix(in srgb, var(--pColor, var(--gold)) 48%, white); }
+#turn-player-name { max-inline-size: min(28vw, 14rem); }
+
+/* Keep a single status row above the eyes, including on the 320px board. */
+@media (max-width: 600px) {
+  .status-top-row { flex-wrap: nowrap; width: 100%; }
+  .turn-banner { gap: 4px; padding-inline: 7px; }
+  .tension-pill { flex: none; gap: 4px; padding-inline: 7px; }
+  #turn-player-name { max-inline-size: clamp(44px, 100vw - 328px, 180px); }
+  .player-card { min-width: 84px; padding-inline: 6px; }
+}
+@media (max-width: 374px) {
+  #turn-avatar, .tension-meter { display: none; }
+  #turn-player-name { max-inline-size: calc(100vw - 253px); }
+}
+
+/* On short landscape screens the roster and status flank the toy. */
+@media (max-height: 500px) and (min-aspect-ratio: 8/5) {
+  .round-badge {
+    position: absolute;
+    top: 62px;
+    right: 6px;
+    width: 24%;
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+  }
+  .player-strip, .status-top-row {
+    position: absolute;
+    top: 60px;
+    width: 24%;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .player-strip {
+    left: 6px;
+    max-height: calc(100% - 68px);
+    overflow-y: auto;
+    mask-image: none;
+    padding: 5px;
+  }
+  .status-top-row { top: 102px; right: 6px; }
+  .tension-pill { flex-wrap: wrap; justify-content: center; }
+  .tension-meter, .teeth-legend { display: none; }
+  #turn-player-name { max-inline-size: 12vw; }
+}
+
 /* The shared player screen's root, an overlay over the 3D stage like the setup screen it comes
    before: same inset box, same backdrop, and taps of its own inside a #ui-root that takes none.
    Full-width so the backdrop covers the stage; the board's column (.ps, 420px) is centred by

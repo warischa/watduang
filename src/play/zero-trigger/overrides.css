@@ -414,3 +414,53 @@
 .btn-primary {
   background: linear-gradient(135deg, #075985, #0369a1);
 }
+
+/* Dark enamel face, reflective glass, and a raised arcade switch. */
+.hero-icon-wrap {
+  font-size: 0;
+  height: clamp(70px, 18svh, 168px);
+  width: 100%;
+  background: url('/art/zero-trigger-2x.webp') center / contain no-repeat;
+  filter: drop-shadow(0 9px 10px #04113088);
+}
+.stopwatch-stage {
+  position: relative;
+  background: linear-gradient(152deg, #ffffff0d 44%, transparent 44.5%),
+    repeating-linear-gradient(0deg, #0b192d 0 3px, #081124 3px 5px);
+  box-shadow: inset 0 6px 15px #000c, 0 0 0 4px #162745, 0 2px 0 6px #435f80, 0 10px 0 5px #070d1e;
+}
+.lcd-digital-timer { font-variant-numeric: tabular-nums; }
+#btn-big-action:not(.state-locked) {
+  border-color: #ffffff70;
+  box-shadow: inset 0 6px 2px #ffffff40, inset 0 -10px 6px #00103c55,
+    0 0 0 5px #162643, 0 1px 0 8px #6c84a6, 0 8px 0 9px #09172a, 0 16px 26px #030819aa;
+}
+#btn-big-action:not(.state-locked)::before {
+  content: '';
+  position: absolute;
+  width: 63%;
+  height: 24%;
+  top: 5%;
+  border-radius: 50%;
+  background: linear-gradient(#ffffff35, transparent);
+  pointer-events: none;
+}
+#btn-big-action.state-stop { background: linear-gradient(#cc2845, #9c102c); }
+#btn-big-action:enabled:active { transform: translateY(4px) scale(.97); }
+#game-forbidden-digit {
+  background: linear-gradient(#c52f50, #9e1633);
+  box-shadow: inset 0 3px #ffbec352, inset 0 -4px #800c2c, 0 4px 16px #fa183555;
+}
+
+@media (max-height: 720px) and (max-width: 640px) {
+  #screen-game { gap: 6px; }
+  .tier-banner, .active-player-card { padding: 5px 8px; }
+  .tier-badge, .round-indicator { font-size: 11px; }
+  .tier-badge { padding-inline: 5px; }
+  .stopwatch-stage { padding-block: 5px; margin: 4px 6px 12px; }
+  .lcd-digital-timer { font-size: 42px; line-height: 1.25; }
+  #btn-big-action { width: 100px; height: 100px; font-size: 17px; flex-shrink: 0; }
+  .action-button-area { padding-bottom: 10px; gap: 9px; }
+  .lock-cooldown-text { font-size: 12px; }
+  #game-player-strip { padding-block: 4px; }
+}

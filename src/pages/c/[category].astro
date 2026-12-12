@@ -66,7 +66,7 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
 
 <Base title={meta.seo.title} description={meta.seo.description} chrome>
   <PageChrome>
-  <main style={`--page-accent: var(--accent-${meta.accent});`}>
+  <main data-group={meta.carriesGroup || undefined} style={`--page-accent: var(--accent-${meta.accent});`}>
     <header class="cat-head">
       <div class="cat-head-inner">
         <div class="cat-head-copy">
@@ -78,22 +78,30 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
             <li>ไม่ต้องสมัคร</li>
             <li>{meta.thirdPill}</li>
           </ul>
+          {meta.carriesGroup && <a class="jump ui-press" href="#games">เลือกจาก {games.length} เกม <span aria-hidden="true">↓</span></a>}
         </div>
-        <p class="intro-card">{meta.intro}</p>
+        {!meta.carriesGroup && <p class="intro-card">{meta.intro}</p>}
+        {meta.carriesGroup && (
+          <div class="lineup" aria-hidden="true">
+            {games.slice(0, 3).map(game => game.cardArt && <img src={`/art/${game.cardArt}`} alt="" loading="lazy" decoding="async" />)}
+          </div>
+        )}
       </div>
     </header>
 
     <div class="ad-band">
       <div class="ad-slot ad-billboard" aria-hidden="true">
         <span class="ad-label">ช่องโฆษณา</span>
-        <span class="ad-sub">970 × 250 · ใต้หัวหน้าหมวด</span>
       </div>
     </div>
 
     <div class="body-grid">
       <div class="col">
         <section>
-          <h2 class="kicker">{meta.listHeading}</h2>
+          <div class="list-head" id="games">
+            <h2 class="kicker">{meta.listHeading}</h2>
+            {meta.carriesGroup && <a href="/" class="back-home">หน้าแรก <span aria-hidden="true">↗</span></a>}
+          </div>
           <div class="cards-grid">
             {games.map((game) => {
               /* gh#241 card art, rendered only for a game whose module sets cardArt; built once here so
@@ -132,26 +140,30 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
                 <h3>{game.names.th}</h3>
                 <p>{keepThaiWords(game.tagline)}</p>
                 <span class="card-cta">
-                  เล่นเลย
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h13"></path
-                    ><path d="M12 5l7 7-7 7"></path>
-                  </svg>
+                  {meta.carriesGroup && <span class="seats">{game.players[0]}–{game.players[1]} คน</span>}
+                  <span class="play-label">
+                    เล่นเลย
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12h13"></path>
+                      <path d="M12 5l7 7-7 7"></path>
+                    </svg>
+                  </span>
                 </span>
               </a>
             );
             })}
           </div>
+          {meta.carriesGroup && <p class="intro-card">{meta.intro}</p>}
         </section>
 
         <section>
@@ -223,8 +235,6 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
       <aside class="ad-rail">
         <div class="ad-slot ad-rail-slot" aria-hidden="true">
           <span class="ad-label">ช่องโฆษณา</span>
-          <span class="ad-sub">300 × 250 · rail</span>
-          <span class="ad-sub">จอแคบกว่า 1100px ให้ซ่อนช่องนี้</span>
         </div>
       </aside>
     </div>
@@ -394,10 +404,6 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
   .ad-label {
     font-family: var(--font-display);
     font-weight: 500;
-  }
-
-  .ad-sub {
-    font-size: 12px;
   }
 
   .ad-billboard {
@@ -634,5 +640,88 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
     .game-card-event h3 {
       font-size: 22px;
     }
+  }
+
+  /* PartyShelf.dc.html. Keep the header art separate from the actual links. */
+  [data-group] .cat-head {
+    background-image: radial-gradient(circle, var(--hero-dot) 2px, transparent 2.5px);
+    background-size: 26px 26px;
+  }
+  [data-group] .cat-head-inner { padding-block: 24px 32px; gap: 20px; }
+  [data-group] .cat-head-copy { gap: 10px; }
+  [data-group] .intro-card { margin-top: 36px; }
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    gap: 12px;
+    padding: 0 22px;
+    min-height: 50px;
+    background: var(--surface-sun);
+    color: var(--ink);
+    font: 600 19px/1.3 var(--font-display);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: var(--shadow-pop);
+    margin-top: 8px;
+  }
+  .lineup { display: flex; align-items: center; justify-content: center; }
+  .lineup img {
+    width: 37%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 8px var(--art-shadow));
+  }
+  .lineup img:first-child { transform: rotate(-12deg); }
+  .lineup img:last-child { transform: rotate(12deg); }
+  .lineup img:nth-child(2) { z-index: 1; margin-inline: -9%; transform: translateY(-8%) scale(1.14); }
+
+  .list-head { scroll-margin-top: 18px; }
+  [data-group] .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+  [data-group] .list-head h2 { margin: 0; color: var(--ink); font-weight: 700; letter-spacing: normal; font-size: clamp(21px, 6vw, 26px); }
+  .back-home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink); font-weight: 600; }
+  [data-group] .game-card {
+    background: var(--surface-tile);
+    border-radius: 20px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  [data-group] .game-card-art { filter: drop-shadow(0 8px 6px var(--art-shadow)); }
+  [data-group] .game-card p { color: var(--ink-soft); }
+  [data-group] .card-cta { font: 500 16px/1.4 var(--font-display); }
+  .play-label { display: contents; }
+  [data-group] .play-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-sun);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  @media (min-width: 760px) and (max-width: 1099px) {
+    [data-group] .cat-head-inner, [data-group] .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 759px) {
+    [data-group] .cat-head-inner { padding-block: 6px 20px; gap: 8px; }
+    [data-group] .cat-head-copy { gap: 6px; }
+    [data-group] .pills { gap: 5px; }
+    [data-group] .pills li { padding-inline: 6px; }
+    [data-group] .lead { font-size: 17px; }
+    .lineup { display: none; }
+    .jump { align-self: stretch; }
+    [data-group] .ad-band { padding-block: 20px; }
+    [data-group] .game-card {
+      display: grid;
+      grid-template-columns: clamp(84px, 27vw, 130px) minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      gap: 6px 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    [data-group] .game-card-art { grid-row: 1 / 3; align-self: center; height: 112px; }
+    [data-group] .game-card p { line-height: 1.5; }
+    [data-group] .card-cta { grid-column: 1 / -1; padding-top: 10px; }
   }
 </style>

@@ -1,8 +1,7 @@
 ---
 // The home page hero (canvas D, gh#244): a featured-game stage, not a pitch. The left column is
 // the page's own hero copy, passed in as props because a component carries no copy; the right
-// column is the featured game's card. Below 1100px the two stack, copy first, the way the 320
-// artboard draws them.
+// column is the featured game's card. PartyShelf.dc.html keeps both visible on tablets.
 import FeaturedCard from './FeaturedCard.astro';
 
 export interface Props {
@@ -27,10 +26,16 @@ const { badge, titleTop, titleLead, titleMark, lead, ctaLabel, ctaHref, featured
   <div class="dots" aria-hidden="true"></div>
   <div class="inner">
     <div class="copy">
-      <span class="badge">{badge}</span>
+      <span class="badge">
+        <svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="1" width="12" height="18" rx="3" />
+          <path d="M7 16h2" stroke-linecap="round" />
+        </svg>
+        {badge}
+      </span>
       <h1>{titleTop}<br />{titleLead}<span class="mark">{titleMark}</span></h1>
       <p class="lead">{lead}</p>
-      <a class="cta" href={ctaHref}>{ctaLabel} <span aria-hidden="true">→</span></a>
+      <a class="cta ui-press" href={ctaHref}>{ctaLabel} <span aria-hidden="true">→</span></a>
     </div>
     <FeaturedCard href={featured.href} title={featured.title} desc={featured.desc} art={featured.art} art2x={featured.art2x} />
   </div>
@@ -110,7 +115,7 @@ const { badge, titleTop, titleLead, titleMark, lead, ctaLabel, ctaHref, featured
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 40px;
-    padding-block: 56px;
+    padding-block: 72px 56px;
   }
 
   .copy {
@@ -119,10 +124,11 @@ const { badge, titleTop, titleLead, titleMark, lead, ctaLabel, ctaHref, featured
   }
 
   .badge {
-    display: inline-block;
-    background: var(--surface-sun);
-    color: var(--ink);
-    border: 4px solid var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--ink-light);
     border-radius: 999px;
     padding: 6px 18px;
     font-family: var(--font-display);
@@ -134,18 +140,18 @@ const { badge, titleTop, titleLead, titleMark, lead, ctaLabel, ctaHref, featured
     margin: 22px 0 0;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 84px;
-    line-height: 1.08;
+    font-size: clamp(60px, 5.5vw, 80px);
+    line-height: 1.18;
     color: var(--ink-light);
     text-shadow: 5px 5px 0 var(--ink);
   }
 
-  /* Ink on a gold chip with an ink border (owner ruling, gh#262): the old gold-on-pink text measured 2.23:1,
-     this pair 11.93:1. nowrap keeps the chip whole, so at 320 it takes its own line. */
+  /* Keep the question together, including its punctuation. */
   .mark {
     display: inline-block;
     white-space: nowrap;
     padding: 0 8px;
+    margin-inline-start: 0.12em;
     border: 3px solid var(--ink);
     border-radius: 12px;
     background: var(--surface-sun);
@@ -185,21 +191,16 @@ const { badge, titleTop, titleLead, titleMark, lead, ctaLabel, ctaHref, featured
       background-size: 26px 26px;
     }
 
-    .inner {
-      display: block;
-      padding-block: 24px 30px;
-    }
+    .inner { gap: 22px; padding-block: 46px 32px; }
 
     .badge {
-      border-width: 3px;
       padding: 4px 12px;
       font-size: 14px;
     }
 
     h1 {
-      margin-top: 14px;
-      font-size: 44px;
-      line-height: 1.1;
+      margin-top: 12px;
+      font-size: clamp(34px, 10.8vw, 46px);
       text-shadow: 3px 3px 0 var(--ink);
     }
 
@@ -210,13 +211,28 @@ const { badge, titleTop, titleLead, titleMark, lead, ctaLabel, ctaHref, featured
 
     .cta {
       display: block;
-      margin-top: 18px;
+      margin-top: 16px;
       text-align: center;
       border-width: 3px;
       border-radius: 14px;
       box-shadow: 4px 4px 0 0 var(--ink);
-      padding: 12px 16px;
+      padding: 10px 16px;
       font-size: 20px;
     }
+  }
+
+  @media (max-width: 759px) {
+    .inner {
+      display: block;
+      max-width: 490px;
+      padding-block: 20px 28px;
+    }
+  }
+
+  @media (max-width: 759px) and (max-height: 779px) {
+    .inner { padding-block: 12px 20px; }
+    h1 { margin-top: 8px; font-size: 34px; }
+    .lead { margin-top: 6px; font-size: 16px; }
+    .cta { margin-top: 10px; padding-block: 7px; }
   }
 </style>

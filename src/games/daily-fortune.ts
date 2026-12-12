@@ -152,7 +152,12 @@ function on(target: EventTarget, type: string, handler: EventListener): void {
 // attributes resolve var() (here --color-line-strong, the site ink).
 const WINK_SUN_SVG =
   '<svg width="150" height="150" viewBox="0 0 150 150" fill="none" aria-hidden="true">' +
-  '<circle cx="75" cy="75" r="34" fill="var(--page-accent)" stroke="var(--color-line-strong)" stroke-width="3"></circle>' +
+  '<defs><radialGradient id="df-glow" cx="34%" cy="22%" r="78%">' +
+  '<stop stop-color="#fff5ae"/><stop offset=".56" stop-color="var(--page-accent)"/><stop offset="1" stop-color="#ff9417"/>' +
+  '</radialGradient></defs>' +
+  '<circle cx="75" cy="75" r="34" fill="url(#df-glow)" stroke="var(--color-line-strong)" stroke-width="3"></circle>' +
+  '<path d="M53 63 Q58 52 70 50" stroke="white" stroke-width="4" stroke-linecap="round"/>' +
+  '<ellipse cx="55" cy="80" rx="6" ry="4" fill="#ff8761"/><ellipse cx="95" cy="80" rx="6" ry="4" fill="#ff8761"/>' +
   '<path d="M75 18 v-12 M75 132 v12 M18 75 h-12 M132 75 h12 M35 35 l-9-9 M115 35 l9-9 M35 115 l-9 9 M115 115 l9 9" ' +
   'stroke="var(--color-line-strong)" stroke-width="3" stroke-linecap="round"></path>' +
   '<path d="M64 70 q4 -5 8 0" stroke="var(--color-line-strong)" stroke-width="3" stroke-linecap="round"></path>' +

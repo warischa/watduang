@@ -218,10 +218,10 @@ export function startBombCanvas(canvas: HTMLCanvasElement): BombCanvas {
       0,
       radius * 1.05,
     );
-    bodyGrad.addColorStop(0, '#5b6b85');
-    bodyGrad.addColorStop(0.35, '#2b3648');
-    bodyGrad.addColorStop(0.78, '#131a26');
-    bodyGrad.addColorStop(1, '#070a11');
+    bodyGrad.addColorStop(0, '#7e95c9');
+    bodyGrad.addColorStop(0.35, '#394878');
+    bodyGrad.addColorStop(0.78, '#151632');
+    bodyGrad.addColorStop(1, '#45669c');
     ctx.fillStyle = bodyGrad;
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -263,11 +263,39 @@ export function startBombCanvas(canvas: HTMLCanvasElement): BombCanvas {
     ctx.fill();
     ctx.restore();
 
+    // Painted face follows the shell. The expression is independent of the timer.
+    for (const side of [-1, 1]) {
+      const eyeX = side * radius * 0.31;
+      ctx.fillStyle = '#fff7da';
+      ctx.beginPath();
+      ctx.ellipse(eyeX, 0, radius * 0.165, radius * 0.215, 0, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#110f29';
+      ctx.beginPath();
+      ctx.arc(eyeX * 0.86, radius * 0.025, radius * 0.108, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(eyeX * 0.86 - radius * 0.038, -radius * 0.016, radius * 0.041, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#ff7088';
+      ctx.beginPath();
+      ctx.ellipse(eyeX * 1.6, radius * 0.23, radius * 0.125, radius * 0.061, 0, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#140e27';
+    ctx.strokeStyle = '#ffadaa';
+    ctx.lineWidth = radius * 0.025;
+    ctx.beginPath();
+    ctx.ellipse(0, radius * 0.32, radius * 0.087, radius * 0.108, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
     // 5. The fuse cord, drawn at a CONSTANT length with the spark riding its end. Its length used to
     //    shrink in proportion to the time left — exactly the readable countdown gh#151 removes. The
     //    cord now says the fuse is lit and nothing more.
     const { capW, capH, baseY, ctrlX, ctrlY, tipX, tipY } = layout;
-    ctx.fillStyle = '#1c2533';
+    ctx.fillStyle = '#495688';
     ctx.beginPath();
     ctx.rect(-capW / 2, -radius - capH * 0.75, capW, capH);
     ctx.fill();
@@ -287,7 +315,15 @@ export function startBombCanvas(canvas: HTMLCanvasElement): BombCanvas {
     ctx.shadowColor = 'rgba(245, 158, 11, 0.9)';
     // A glow sized with the bomb and nothing else: it used to grow with the fuse, which read as a gauge.
     ctx.shadowBlur = layout.glow * flicker;
-    ctx.fillStyle = '#fde68a';
+    ctx.fillStyle = '#ffae24';
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const angle = Math.PI * i / 8;
+      const r = layout.sparkR * flicker * (i % 2 ? 1.15 : 2.35);
+      ctx.lineTo(tipX + r * Math.cos(angle), tipY + r * Math.sin(angle));
+    }
+    ctx.fill();
+    ctx.fillStyle = '#fff9b1';
     ctx.beginPath();
     ctx.arc(tipX, tipY, Math.max(2.5, layout.sparkR * flicker), 0, Math.PI * 2);
     ctx.fill();

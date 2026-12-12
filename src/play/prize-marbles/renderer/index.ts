@@ -126,7 +126,9 @@ void main() {
   vec3 light = normalize(vec3(-0.45, 0.55, 0.7));
   float diffuse = max(dot(n, light), 0.0);
   float spec = pow(max(dot(n, normalize(light + vec3(0.0, 0.0, 1.0))), 0.0), 60.0);
-  gl_FragColor = vec4(min(vTint * (0.72 + 0.28 * diffuse) + vec3(0.9 * spec), vec3(1.0)), 1.0);
+  float rim = 1.0 - clamp(n.z, 0.0, 1.0);
+  vec3 glass = vTint * (0.58 + 0.42 * diffuse) + vec3(0.20, 0.22, 0.32) * rim * rim;
+  gl_FragColor = vec4(min(glass + vec3(0.9 * spec), vec3(1.0)), 1.0);
 }`;
 
 type Own = GameContext['own'];

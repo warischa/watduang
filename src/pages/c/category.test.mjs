@@ -80,6 +80,18 @@ test('the page renders label, whenToUse, intro and taglines by interpolation', (
   assert.match(pageSrc, /\{(?:game\.tagline|keepThaiWords\(game\.tagline\))\}/, 'a card body must render the tagline by interpolation');
 });
 
+test('the home picker targets the category list and seat limits belong to individual group games', () => {
+  const home = readFileSync(join(here, '..', 'index.astro'), 'utf8');
+  const target = home.match(/ctaHref=\{\x60\$\{partyRow\.href\}#([\w-]+)\x60\}/)?.[1];
+  assert.ok(target, 'the picker must open the party list directly');
+  assert.ok(home.includes('${partyRow.games.length}'), 'the count must include the featured and popular games');
+  const anchor = `id="${target}"`;
+  assert.equal(pageBody.split(anchor).length, 2, 'one fragment target on the category page');
+  assert.ok(pageBody.indexOf(anchor) < pageBody.indexOf('class="cards-grid"'), 'the target precedes the cards');
+  assert.match(pageBody, /meta\.carriesGroup && <span class="seats">\{game\.players\[0\]\}–\{game\.players\[1\]\}/,
+    'only a game with a shared roster advertises its own range');
+});
+
 test('the accent resolves from the manifest accent NAME, never the slug, never a hex', () => {
   assert.match(
     pageSrc,

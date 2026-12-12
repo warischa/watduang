@@ -18,9 +18,22 @@
 // shipped setup screen, colour only through the --ps-* tokens, which each route maps onto its own
 // palette. Global, not scoped: the rows are built at run time and would not carry Astro's scope
 // attribute, so a scoped rule would never reach them.
+interface Props {
+  /** Opt into the PartyShelf poster only on routes with room for it. */
+  poster?: string;
+  /** Supply a name if the route's own title is hidden during setup. */
+  posterTitle?: string;
+}
+const { poster, posterTitle } = Astro.props;
 ---
 
 <template id="ps-template">
+  {poster && (
+    <div class="ps-poster">
+      <img src={`/art/${poster}`} alt="" decoding="async" />
+      {posterTitle && <strong>{posterTitle}</strong>}
+    </div>
+  )}
   <div class="ps-count" data-ps="count">
     <button type="button" class="ps-step" data-ps="dec" aria-label="ลดจำนวนคนเล่น">−</button>
     <span class="ps-count-read"><span data-ps="count-num">4</span> คน</span>
@@ -119,6 +132,30 @@
     line-height: 1.6;
     color: var(--ps-muted);
   }
+
+  /* The host tagline precedes the cloned template. Only the non-interactive poster moves
+     ahead of it. Reserve the art box even before decoding so controls stay still. */
+  .ps:has(.ps-poster) { gap: 10px; }
+  .ps-poster {
+    order: -1;
+    flex: none;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+    font: 600 24px/1.25 'Mitr', 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
+  }
+  .ps-poster img {
+    width: 180px;
+    height: clamp(70px, calc(100svh - 720px), 148px);
+    object-fit: contain;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--ps-accent) 28%, transparent), transparent);
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.32));
+  }
+  .ps:has(.ps-poster) .ps-go {
+    box-shadow: inset 0 3px rgba(255, 255, 255, 0.28), inset 0 -4px rgba(0, 0, 0, 0.14);
+  }
+  .ps:has(.ps-poster) .ps-go:active { box-shadow: inset 0 3px rgba(0, 0, 0, 0.14); }
 
   .ps-count {
     display: flex;
@@ -426,5 +463,47 @@
 
   .ps.ps-toasting {
     padding-block-end: 72px;
+  }
+
+  /* Short phones: share a row with the tagline. Long rosters keep the host scroller. */
+  @media (max-height: 779px) {
+    .ps:not([hidden]):has(.ps-poster) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: start;
+      justify-items: center;
+      gap: 6px 10px;
+    }
+    .ps:has(.ps-poster) > * { grid-column: 1 / -1; }
+    .ps:has(.ps-poster) > .ps-poster { grid-column: 1; font-size: 15px; gap: 0; }
+    .ps-poster img { width: 64px; height: 46px; }
+    .ps:has(.ps-poster) > p:first-child { grid-column: 2; line-height: 1.35; }
+    .ps:has(.ps-poster) .ps-players { gap: 4px; }
+    .ps:has(.ps-poster) .ps-p { padding-block: 0; }
+    .ps:has(.ps-poster) .ps-n { box-sizing: border-box; }
+    .ps:has(.ps-poster) :is(.ps-sec, .ps-add) { min-block-size: 44px; }
+    .ps:has(.ps-poster) .ps-go { min-block-size: 48px; }
+  }
+  @media (max-height: 635px) and (max-width: 700px) {
+    .ps:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px 6px;
+      align-content: start;
+      justify-items: center;
+    }
+    .ps:not([hidden]):has(.ps-poster) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px 6px;
+    }
+    .ps:not([hidden]) > * { grid-column: 1 / -1; }
+    .ps:not([hidden]) > .ps-poster { grid-column: 1; grid-row: 1; }
+    .ps:has(.ps-poster) > .ps-tagline,
+    .ps:has(.ps-poster) > :first-child:not(.ps-poster) { grid-column: 2 / -1; align-self: center; }
+    .ps:not([hidden]) .ps-players { gap: 4px; }
+    .ps:not([hidden]) .ps-p { padding-block: 0; }
+    .ps:not([hidden]) .ps-n { box-sizing: border-box; }
+    .ps:not([hidden]) > .ps-sec { grid-column: 1 / 3; padding-inline: 2px; font-size: 13px; }
+    .ps:not([hidden]) > .ps-go { grid-column: 3 / -1; min-block-size: 48px; font-size: 18px; }
   }
 </style>

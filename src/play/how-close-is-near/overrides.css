@@ -48,6 +48,12 @@
   padding: 20px 0 24px;
 }
 
+@media (max-height: 779px) {
+  #appRoot:has(#hcPlayers:not([hidden])) { padding-block: 0 env(safe-area-inset-bottom); }
+  #appRoot:has(#hcPlayers:not([hidden])) .app-header { padding-block: 2px; }
+  .hc-players { padding-block: 6px; }
+}
+
 /* Screen-reader-only. #hc-live carries what the visuals cannot: which player the phone goes to and
    that a new turn began. Never the drawn target and never a pick -- both are secret by the rules of
    the game, and this text is spoken out loud next to the other players. */
@@ -256,4 +262,27 @@
 #appRoot {
   min-height: calc(100vh - var(--play-band));
   min-height: calc(100dvh - var(--play-band));
+}
+
+.number-display-box {
+  background: linear-gradient(155deg, #ffffff0c 44%, transparent 44.6%),
+    radial-gradient(ellipse, #1e2750, #080f2b);
+  border-color: #8a91ff;
+  box-shadow: inset 0 4px 12px #03061c, 0 3px #454790, 0 8px 13px #06082170;
+}
+.number-current-val:not(.placeholder) { filter: drop-shadow(0 2px 6px #6595ffab); }
+.mode-card.selected {
+  background: linear-gradient(120deg, #404692, #252950);
+  box-shadow: inset 0 2px #ffffff29, 0 3px #101335, 0 0 16px #7a74ff40;
+}
+.num-btn {
+  background: linear-gradient(#435481, #26365a);
+  border-color: #6478a5;
+  box-shadow: inset 0 2px #ffffff33, inset 0 -4px #172341, 0 2px 4px #07081d77;
+}
+.num-btn.fn-btn { background: linear-gradient(#303656, #1a203d); color: #ddd9ff; }
+.num-btn:active { box-shadow: inset 0 5px 7px #10152d; }
+#btnSubmitNumber:enabled {
+  background: linear-gradient(#6752ca, #553098);
+  box-shadow: inset 0 2px #decfff7a, inset 0 -5px #391a78;
 }

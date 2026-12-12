@@ -1116,7 +1116,7 @@ const BOARD_ARIA_LABEL = 'กระดานเกมฟันจระเข้
  * A contact shadow: one flat quad under an object, textured with a soft radial gradient drawn on a
  * 2D canvas. It replaces the shadow map, which rendered every caster a second time each frame.
  * Every blob shares ONE texture and ONE material, so they cost one shader program between them.
- * renderOrder 1 draws them after the translucent water, which would otherwise paint over them.
+ * renderOrder 1 keeps the contact layer together above the water.
  */
 let blobMaterial = null;
 function blobShadow(width, depth) {
@@ -1197,6 +1197,18 @@ class GameScene {
     this.setupLighting();
     this.setupEnvironment();
     this.updateCameraFraming();
+
+    // Mobile browsers can dispatch window.resize before the 100dvh stage has
+    // reflowed. Observe the final box too, including browser toolbar changes.
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => {
+        if (!this.container.isConnected) return observer.disconnect();
+        if (this.width !== this.container.clientWidth || this.height !== this.container.clientHeight) {
+          this.onResize();
+        }
+      });
+      observer.observe(this.container);
+    }
   }
 
   createRenderer() {
@@ -1236,22 +1248,22 @@ class GameScene {
 
   setupLighting() {
     // 1. Soft Sky Ambient Light
-    const hemiLight = new THREE.HemisphereLight(0xdff9fb, 0x16a085, 0.85);
+    const hemiLight = new THREE.HemisphereLight(0xfff6ed, 0x92b3db, 0.78);
     hemiLight.position.set(0, 10, 0);
     this.scene.add(hemiLight);
 
     // 2. Main Key Directional Light (Sunlight)
-    const keyLight = new THREE.DirectionalLight(0xfffae6, 1.25);
-    keyLight.position.set(3, 5, 4);
+    const keyLight = new THREE.DirectionalLight(0xfff3d8, 1.65);
+    keyLight.position.set(-5, 6, 2);
     this.scene.add(keyLight);
 
     // 3. Fill Light (Soft Teal bounce from swamp)
-    const fillLight = new THREE.DirectionalLight(0x7bed9f, 0.45);
-    fillLight.position.set(-4, 3, 2);
+    const fillLight = new THREE.DirectionalLight(0xbcf5ff, 0.55);
+    fillLight.position.set(4, 2, 3);
     this.scene.add(fillLight);
 
     // 4. Back / Rim Light for tooth rim highlight
-    const rimLight = new THREE.DirectionalLight(0xffffff, 0.55);
+    const rimLight = new THREE.DirectionalLight(0xfff7be, 1.03);
     rimLight.position.set(0, 4, -4);
     this.scene.add(rimLight);
   }
@@ -1278,62 +1290,77 @@ class GameScene {
       this.scene.add(pawBlob);
     }
 
-    // Compact Stylized Swamp Water Bed
-    const waterGeo = new THREE.CylinderGeometry(3.6, 3.6, 0.2, 32);
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x1abc9c, // Turquoise swamp water
-      roughness: 0.18,
-      metalness: 0.2,
-      transparent: true,
-      opacity: 0.92,
-    });
-    this.waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    this.waterMesh.position.set(0, -0.38, 0);
+    // Bake the pool gradient and broken highlights once. One textured disc keeps
+    // the animated water to a single draw call, including on low-end phones.
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(512, 512);
+    ctx.scale(64, 64);
+    const water = ctx.createRadialGradient(0, 0, 0, 0, 0, 8);
+    water.addColorStop(0, '#087b90');
+    water.addColorStop(0.23, '#13b6b8');
+    water.addColorStop(0.42, '#52dfd0');
+    water.addColorStop(0.72, '#9af1e2');
+    water.addColorStop(1, '#dff9fb');
+    ctx.fillStyle = water;
+    ctx.fillRect(-8, -8, 16, 16);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const radius = 2.02 + i * 0.42;
+      ctx.strokeStyle = 'rgba(232,255,250,0.48)';
+      ctx.lineWidth = 0.028 + (i % 3) * 0.013;
+      for (let j = 0; j < 4; j++) {
+        const start = i * 1.2 + j * Math.PI / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, start, start + 0.72 + 0.22 * Math.sin(j + i));
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(238,255,251,0.72)';
+      for (let k = 0; k < 5; k++) {
+        const a = i * 3.7 + k * 1.26;
+        ctx.beginPath();
+        ctx.arc((radius + 0.12) * Math.cos(a), (radius + 0.12) * Math.sin(a), 0.027 + (k % 3) * 0.02, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const pool = new THREE.CircleGeometry(8, 80);
+    pool.rotateX(-Math.PI / 2);
+    this.waterMesh = new THREE.Mesh(pool, new THREE.MeshBasicMaterial({ map, toneMapped: false }));
+    this.waterMesh.position.y = -0.28;
     this.scene.add(this.waterMesh);
 
-    // Two neat lily pads near paws
-    const lilyPadGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.03, 16);
-    const lilyPadMat = new THREE.MeshStandardMaterial({
-      color: 0x27ae60,
-      roughness: 0.6,
-    });
-
-    const pad1 = new THREE.Mesh(lilyPadGeo, lilyPadMat);
-    pad1.position.set(-2.0, -0.26, 0.6);
-    pad1.rotation.y = 0.4;
-    this.scene.add(pad1);
-
-    const pad2 = new THREE.Mesh(lilyPadGeo, lilyPadMat);
-    pad2.scale.set(0.75, 1.0, 0.75);
-    pad2.position.set(1.9, -0.26, 0.9);
-    pad2.rotation.y = -0.8;
-    this.scene.add(pad2);
+    const padGeometry = new THREE.CylinderGeometry(0.59, 0.56, 0.055, 36, 1, false, 0.29, 5.75);
+    const padMaterial = new THREE.MeshStandardMaterial({ color: 0x70d52e, roughness: 0.62 });
+    for (const [x, z, size, angle] of [[-2.92, -1.7, 1, 0.7], [3.22, -0.75, 0.8, -1.1],
+      [-2.68, 1.46, 0.74, -0.7], [2.35, 1.89, 0.56, 1.4]]) {
+      const shadow = blobShadow(1.72 * size, 1.72 * size);
+      shadow.position.set(x + 0.045, -0.27, z + 0.04);
+      const pad = new THREE.Mesh(padGeometry, padMaterial);
+      pad.scale.setScalar(size);
+      pad.position.set(x, -0.23, z);
+      pad.rotation.y = angle;
+      this.scene.add(shadow, pad);
+    }
   }
 
   /**
    * Adjust camera framing for portrait vs landscape responsive layouts
    */
   updateCameraFraming() {
-    const aspect = this.width / this.height;
-    this.camera.aspect = aspect;
-
-    if (aspect < 0.8) {
-      // Portrait Mobile: Crocodile fills the viewport
-      this.baseCameraPos.set(0, 3.8, 5.0);
-      this.cameraLookAt.set(0, 0.38, 0.0);
-      this.camera.fov = 46;
-    } else if (aspect < 1.2) {
-      // Tablet
-      this.baseCameraPos.set(0, 3.3, 4.5);
-      this.cameraLookAt.set(0, 0.35, 0.0);
-      this.camera.fov = 42;
-    } else {
-      // Landscape Mobile / Desktop
-      this.baseCameraPos.set(0, 2.9, 4.1);
-      this.cameraLookAt.set(0, 0.32, 0.0);
-      this.camera.fov = 38;
-    }
-
+    // Centre the whole toy below the controls without tilting away from the back teeth.
+    // A view offset shifts the image without changing the angle to the two rows.
+    const { width, height } = this;
+    const compact = window.matchMedia?.('(max-height: 500px) and (min-aspect-ratio: 8/5)').matches;
+    const top = compact ? 0 : width <= 600 ? 142 : 172;
+    this.baseCameraPos.set(0, 5.35, 6.65);
+    this.cameraLookAt.set(0, 0.86, 0);
+    const distance = this.baseCameraPos.distanceTo(this.cameraLookAt);
+    const unitsPerPixel = Math.max(3.42 / width, 4.32 / Math.max(height - top, 1));
+    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height * unitsPerPixel / (2 * distance)));
+    this.camera.setViewOffset(width, height, 0, -top / 2, width, height);
     this.camera.position.copy(this.baseCameraPos);
     this.camera.lookAt(this.cameraLookAt);
     this.camera.updateProjectionMatrix();
@@ -1364,17 +1391,23 @@ class GameScene {
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const intersects = this.raycaster.intersectObjects(hitMeshes, true);
 
-    if (intersects.length > 0) {
-      const hit = intersects[0];
-      let obj = hit.object;
-      while (obj && !obj.userData?.toothId) {
-        obj = obj.parent;
-      }
-      if (obj && obj.userData?.toothId) {
-        return obj.userData.toothId;
+    // Overlapping touch targets are intentional. Depth order favours the front
+    // teeth even at a neighbour's centre, so compare projected pixel distances.
+    const centre = new THREE.Vector3();
+    let closestId = null;
+    let best = Infinity;
+    for (const { object } of intersects) {
+      if (!object.userData.toothId) continue;
+      centre.setFromMatrixPosition(object.matrixWorld).project(this.camera);
+      const dx = (centre.x - this.pointer.x) * rect.width;
+      const dy = (centre.y - this.pointer.y) * rect.height;
+      const distanceSq = dx * dx + dy * dy;
+      if (distanceSq < best) {
+        best = distanceSq;
+        closestId = object.userData.disabled ? null : object.userData.toothId;
       }
     }
-    return null;
+    return closestId;
   }
 
   getNormalizedPointer(clientX, clientY) {
@@ -1385,7 +1418,7 @@ class GameScene {
     };
   }
 
-  update(delta) {
+  update(delta, reducedMotion = false) {
     const dt = Math.min(delta, 0.1);
 
     // Camera Shake Update
@@ -1409,7 +1442,7 @@ class GameScene {
     this.camera.lookAt(this.cameraLookAt);
 
     // Gentle water ripple rotation
-    if (this.waterMesh) {
+    if (this.waterMesh && !reducedMotion) {
       this.waterMesh.rotation.y += dt * 0.02;
     }
   }
@@ -1446,6 +1479,8 @@ class Crocodile {
 
     // Teeth Tracking
     this.teethMap = new Map();
+    this.hitGeometry = new THREE.SphereGeometry(0.26, 10, 8);
+    this.hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
     this.activeTeethCount = 16;
 
     // Eyes
@@ -1504,28 +1539,28 @@ class Crocodile {
     };
     return {
       crocSkin: glossy({
-        color: 0x27ae60, // Saturated playful green
+        color: 0x13ab55, // Saturated playful green
         roughness: 0.38,
         metalness: 0.05,
       }, 0.35, 0), // no environment on the skin: any grey-white fill washes the greens to pastel
       crocLight: glossy({
-        color: 0x2ecc71, // Lighter snout ridge
+        color: 0x63d837, // Lighter snout ridge
         roughness: 0.35,
         metalness: 0.05,
       }, 0.35, 0),
       mouthThroat: new THREE.MeshStandardMaterial({
-        color: 0x8b2626, // Deep recessed mouth throat
-        roughness: 0.5,
+        color: 0x440820, // Deep recessed mouth throat
+        roughness: 0.92,
         metalness: 0.0,
       }),
       gumsRed: new THREE.MeshStandardMaterial({
-        color: 0xd63031, // Compact neat red gum band
-        roughness: 0.28,
+        color: 0xe73947, // Compact neat red gum band
+        roughness: 0.6,
         metalness: 0.05,
       }),
       tongueRed: new THREE.MeshStandardMaterial({
-        color: 0xc0392b,
-        roughness: 0.35,
+        color: 0xff3d51,
+        roughness: 0.53,
         metalness: 0.05,
       }),
       tooth: glossy({
@@ -1544,22 +1579,24 @@ class Crocodile {
         metalness: 0.0,
       }, 1, 0.5),
       pupil: new THREE.MeshStandardMaterial({
-        color: 0x111111, // Glossy dark pupil
+        color: 0x060c1c, // Glossy dark pupil
         roughness: 0.1,
         metalness: 0.2,
         envMap,
-        envMapIntensity: 0.6,
+        envMapIntensity: 0.18,
       }),
       pupilHighlight: new THREE.MeshBasicMaterial({
         color: 0xffffff,
       }),
       nostril: new THREE.MeshStandardMaterial({
-        color: 0x145a32,
+        color: 0x064637,
         roughness: 0.6,
       }),
       focusRing: new THREE.MeshBasicMaterial({
-        color: 0xf1c40f,
-        wireframe: false,
+        color: 0xffc700,
+        toneMapped: false,
+        depthWrite: false,
+        depthTest: false,
         transparent: true,
         opacity: 0.85,
         side: THREE.DoubleSide,
@@ -1582,210 +1619,171 @@ class Crocodile {
     };
   }
 
+  // Radii run from the bottom to the top of each moulded shell.
+  shell(parent, material, profile, depth = 1.23) {
+    const geometry = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 56);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.scale.z = depth;
+    mesh.position.z = -0.15;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  oval(parent, material, x, y, z, rx, ry, rz) {
+    const mesh = new THREE.Mesh(Math.max(rx, ry, rz) < 0.25 ? this.detailBall : this.ball, material);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(rx, ry, rz);
+    parent.add(mesh);
+    return mesh;
+  }
+
   buildBody() {
-    // 1. Green Lower Jaw Outer Shell
-    const chinGeo = new THREE.CylinderGeometry(1.42, 1.3, 0.52, 32);
-    chinGeo.scale(1.0, 1.0, 1.35);
-    const chinMesh = new THREE.Mesh(chinGeo, this.materials.crocSkin);
-    chinMesh.position.set(0, -0.06, -0.2);
-    this.baseGroup.add(chinMesh);
+    const m = this.materials;
+    this.ball = new THREE.SphereGeometry(1, 32, 20);
+    this.detailBall = new THREE.SphereGeometry(1, 16, 12);
+    this.shell(this.baseGroup, m.crocSkin, [
+      [0, -0.34], [0.9, -0.34], [1.13, -0.30], [1.26, -0.21], [1.35, -0.06],
+      [1.37, 0.06], [1.35, 0.15], [1.29, 0.21], [1.17, 0.23], [0, 0.2],
+    ]);
+    this.shell(this.baseGroup, m.gumsRed, [
+      [0, 0.17], [1.16, 0.17], [1.2, 0.22], [1.18, 0.28], [1.11, 0.32],
+      [0.97, 0.32], [0.88, 0.29], [0.82, 0.24], [0, 0.21],
+    ]);
+    this.shell(this.baseGroup, m.mouthThroat, [[0, 0.18], [0.92, 0.24], [0.7, 0.24], [0, 0.23]]);
+    this.oval(this.baseGroup, m.mouthThroat, 0, 0.43, -0.74, 1.02, 0.36, 0.47);
+    const tongue = new THREE.SphereGeometry(1, 40, 24);
+    const vertices = tongue.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i);
+      const crease = Math.exp(-120 * x * x) * Math.max(0, vertices.getY(i));
+      vertices.setY(i, vertices.getY(i) - 0.24 * crease);
+    }
+    tongue.computeVertexNormals();
+    const tip = new THREE.Mesh(tongue, m.tongueRed);
+    tip.scale.set(0.52, 0.18, 0.51);
+    tip.position.set(0, 0.31, 0.18);
+    this.baseGroup.add(tip);
 
-    // Front rounded chin bottom
-    const frontChinGeo = new THREE.SphereGeometry(1.22, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
-    frontChinGeo.scale(1.0, 0.35, 1.3);
-    const frontChin = new THREE.Mesh(frontChinGeo, this.materials.crocSkin);
-    frontChin.position.set(0, -0.15, -0.2);
-    this.baseGroup.add(frontChin);
-
-    // 2. Compact Red Inner Mouth Floor (Clean, solid, symmetric)
-    const mouthFloorGeo = new THREE.CylinderGeometry(1.32, 1.28, 0.2, 32);
-    mouthFloorGeo.scale(0.96, 1.0, 1.3);
-    const mouthFloor = new THREE.Mesh(mouthFloorGeo, this.materials.mouthThroat);
-    mouthFloor.position.set(0, 0.18, -0.15);
-    this.baseGroup.add(mouthFloor);
-
-    // Small neat tongue
-    const tongueGeo = new THREE.SphereGeometry(0.48, 18, 12);
-    tongueGeo.scale(1.0, 0.2, 1.1);
-    const tongue = new THREE.Mesh(tongueGeo, this.materials.tongueRed);
-    tongue.position.set(0, 0.24, -0.25);
-    this.baseGroup.add(tongue);
-
-    // 3. Cute Cartoon Paws
-    const pawGeo = new THREE.SphereGeometry(0.48, 16, 12);
-    pawGeo.scale(1.3, 0.45, 1.1);
-
-    const leftPaw = new THREE.Mesh(pawGeo, this.materials.crocSkin);
-    leftPaw.position.set(-1.58, -0.12, 0.2);
-    leftPaw.rotation.y = 0.35;
-    this.baseGroup.add(leftPaw);
-
-    const rightPaw = new THREE.Mesh(pawGeo, this.materials.crocSkin);
-    rightPaw.position.set(1.58, -0.12, 0.2);
-    rightPaw.rotation.y = -0.35;
-    this.baseGroup.add(rightPaw);
-
-    // Side Hinge caps
-    const hingeGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.3, 20);
-    hingeGeo.rotateZ(Math.PI / 2);
-
-    const leftHinge = new THREE.Mesh(hingeGeo, this.materials.crocLight);
-    leftHinge.position.set(-1.4, 0.22, -0.95);
-    this.baseGroup.add(leftHinge);
-
-    const rightHinge = new THREE.Mesh(hingeGeo, this.materials.crocLight);
-    rightHinge.position.set(1.4, 0.22, -0.95);
-    this.baseGroup.add(rightHinge);
+    for (const side of [-1, 1]) {
+      this.oval(this.baseGroup, m.crocSkin, side * 1.49, -0.13, 0.05, 0.55, 0.27, 0.56);
+      for (let i = -1; i <= 1; i++) {
+        this.oval(this.baseGroup, m.crocLight, side * (1.59 + i * 0.22), -0.08,
+          0.44 - i * i * 0.08, 0.14, 0.14, 0.24);
+      }
+    }
   }
 
   buildUpperJaw() {
+    const m = this.materials;
     this.upperJaw = new THREE.Group();
     this.upperJaw.position.set(0, 0, 0.95);
     this.upperJawPivot.add(this.upperJaw);
 
-    // 1. Upper Snout Main Shell
-    const snoutGeo = new THREE.CylinderGeometry(1.36, 1.38, 0.42, 32);
-    snoutGeo.scale(0.96, 1.0, 1.38);
-    const snoutMesh = new THREE.Mesh(snoutGeo, this.materials.crocSkin);
-    snoutMesh.position.set(0, 0.16, -0.15);
-    this.upperJaw.add(snoutMesh);
-
-    // Top Dome of Snout
-    const domeGeo = new THREE.SphereGeometry(1.34, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
-    domeGeo.scale(0.94, 0.52, 1.35);
-    const domeMesh = new THREE.Mesh(domeGeo, this.materials.crocLight);
-    domeMesh.position.set(0, 0.32, -0.15);
-    this.upperJaw.add(domeMesh);
-
-    // Nostrils on front tip
-    const nostrilGeo = new THREE.SphereGeometry(0.18, 14, 10);
-    nostrilGeo.scale(1.1, 0.75, 1.2);
-
-    const leftNostril = new THREE.Mesh(nostrilGeo, this.materials.crocSkin);
-    leftNostril.position.set(-0.36, 0.48, 0.95);
-    this.upperJaw.add(leftNostril);
-
-    const rightNostril = new THREE.Mesh(nostrilGeo, this.materials.crocSkin);
-    rightNostril.position.set(0.36, 0.48, 0.95);
-    this.upperJaw.add(rightNostril);
-
-    const holeGeo = new THREE.SphereGeometry(0.06, 8, 8);
-    const leftHole = new THREE.Mesh(holeGeo, this.materials.nostril);
-    leftHole.position.set(-0.36, 0.54, 1.05);
-    this.upperJaw.add(leftHole);
-
-    const rightHole = new THREE.Mesh(holeGeo, this.materials.nostril);
-    rightHole.position.set(0.36, 0.54, 1.05);
-    this.upperJaw.add(rightHole);
-
-    // Upper Mouth Cavity Roof (Clean, solid, symmetric)
-    const roofGeo = new THREE.CylinderGeometry(1.26, 1.28, 0.16, 32);
-    roofGeo.scale(0.94, 1.0, 1.26);
-    const roofMesh = new THREE.Mesh(roofGeo, this.materials.mouthThroat);
-    roofMesh.position.set(0, 0.0, -0.15);
-    this.upperJaw.add(roofMesh);
-
-    // 2. Eyes prominently on forehead looking forward
+    this.shell(this.upperJaw, m.crocLight, [
+      [0, -0.02], [1.18, -0.02], [1.29, 0.01], [1.35, 0.08], [1.37, 0.2],
+      [1.33, 0.33], [1.23, 0.45], [1.06, 0.55], [0.83, 0.63], [0.5, 0.68], [0, 0.7],
+    ]);
+    this.shell(this.upperJaw, m.gumsRed, [
+      [0, -0.04], [0.8, -0.06], [0.98, -0.11], [1.13, -0.11],
+      [1.2, -0.07], [1.22, 0], [1.17, 0.05], [0, 0.05],
+    ]);
+    this.oval(this.upperJaw, m.mouthThroat, 0, -0.04, -0.23, 0.97, 0.13, 1.08);
+    for (const side of [-1, 1]) {
+      this.oval(this.upperJaw, m.crocLight, side * 0.35, 0.415, 1.18, 0.26, 0.19, 0.25);
+      const nose = this.oval(this.upperJaw, m.nostril, side * 0.35, 0.47, 1.405, 0.096, 0.066, 0.028);
+      nose.rotation.z = side * 0.3;
+      nose.rotation.x = -0.32;
+      // Small spots on the cheeks follow the curve of the muzzle.
+      for (const [x, y, radius, r] of [[0.76, 0.31, 1.336, 0.049], [0.919, 0.35, 1.312, 0.065],
+        [0.894, 0.235, 1.358, 0.036]]) {
+        const z = Math.sqrt(radius * radius - x * x) * 1.23 - 0.15;
+        const spot = this.oval(this.upperJaw, m.crocSkin, side * x, y, z, r, r, 0.014);
+        spot.rotation.order = 'YXZ';
+        spot.rotation.y = side * Math.atan2(1.23 ** 2 * x, z + 0.15);
+        spot.rotation.x = y > 0.33 ? -0.65 : -0.34;
+      }
+    }
     this.buildEyes();
   }
 
   buildEyes() {
-    const eyeMountGeo = new THREE.SphereGeometry(0.5, 20, 16);
-    const scleraGeo = new THREE.SphereGeometry(0.42, 20, 16);
-    const pupilGeo = new THREE.SphereGeometry(0.23, 16, 12);
-    pupilGeo.scale(1.0, 1.25, 0.35);
+    const m = this.materials;
+    const lid = new THREE.SphereGeometry(0.44, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+    for (const side of [-1, 1]) {
+      const group = new THREE.Group();
+      group.position.set(side * 0.49, 1.02, 0.32);
+      group.rotation.x = 0.26;
+      group.rotation.y = -side * 0.085;
+      this.upperJaw.add(group);
 
-    const highlightGeo = new THREE.SphereGeometry(0.07, 10, 8);
+      this.oval(group, m.crocSkin, 0, 0, -0.045, 0.514, 0.54, 0.45);
+      this.oval(group, m.sclera, 0, 0.04, 0.2, 0.393, 0.393, 0.38);
+      const pupil = this.oval(group, m.pupil, 0, 0.04, 0.528, 0.237, 0.255, 0.102);
+      // Catchlights move with the eyes, even on the low-cost mobile material.
+      this.oval(pupil, m.pupilHighlight, -0.25, 0.32, 0.93, 0.23, 0.21, 0.14);
+      this.oval(pupil, m.pupilHighlight, 0.35, -0.24, 0.9, 0.12, 0.11, 0.09);
 
-    // Left Eye Mount
-    this.leftEyeGroup = new THREE.Group();
-    this.leftEyeGroup.position.set(-0.55, 0.62, 0.42);
-    this.leftEyeGroup.rotation.x = Math.PI * 0.14;
-    this.upperJaw.add(this.leftEyeGroup);
-
-    const leftMount = new THREE.Mesh(eyeMountGeo, this.materials.crocSkin);
-    this.leftEyeGroup.add(leftMount);
-
-    const leftSclera = new THREE.Mesh(scleraGeo, this.materials.sclera);
-    leftSclera.position.set(0, 0.05, 0.18);
-    this.leftEyeGroup.add(leftSclera);
-
-    this.leftPupil = new THREE.Mesh(pupilGeo, this.materials.pupil);
-    this.leftPupil.position.set(0, 0.05, 0.54);
-    this.leftEyeGroup.add(this.leftPupil);
-
-    const leftHighlight = new THREE.Mesh(highlightGeo, this.materials.pupilHighlight);
-    leftHighlight.position.set(-0.06, 0.12, 0.62);
-    this.leftEyeGroup.add(leftHighlight);
-
-    // Left Eyelid
-    const lidGeo = new THREE.SphereGeometry(0.45, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55);
-    this.leftEyelid = new THREE.Mesh(lidGeo, this.materials.crocSkin);
-    this.leftEyelid.position.set(0, 0.08, 0.18);
-    this.leftEyelid.rotation.x = -Math.PI * 0.5;
-    this.leftEyeGroup.add(this.leftEyelid);
-
-    // Right Eye Mount
-    this.rightEyeGroup = new THREE.Group();
-    this.rightEyeGroup.position.set(0.55, 0.62, 0.42);
-    this.rightEyeGroup.rotation.x = Math.PI * 0.14;
-    this.upperJaw.add(this.rightEyeGroup);
-
-    const rightMount = new THREE.Mesh(eyeMountGeo, this.materials.crocSkin);
-    this.rightEyeGroup.add(rightMount);
-
-    const rightSclera = new THREE.Mesh(scleraGeo, this.materials.sclera);
-    rightSclera.position.set(0, 0.05, 0.18);
-    this.rightEyeGroup.add(rightSclera);
-
-    this.rightPupil = new THREE.Mesh(pupilGeo, this.materials.pupil);
-    this.rightPupil.position.set(0, 0.05, 0.54);
-    this.rightEyeGroup.add(this.rightPupil);
-
-    const rightHighlight = new THREE.Mesh(highlightGeo, this.materials.pupilHighlight);
-    rightHighlight.position.set(0.06, 0.12, 0.62);
-    this.rightEyeGroup.add(rightHighlight);
-
-    this.rightEyelid = new THREE.Mesh(lidGeo, this.materials.crocSkin);
-    this.rightEyelid.position.set(0, 0.08, 0.18);
-    this.rightEyelid.rotation.x = -Math.PI * 0.5;
-    this.rightEyeGroup.add(this.rightEyelid);
+      const eyelid = new THREE.Mesh(lid, m.crocSkin);
+      eyelid.position.set(0, 0.04, 0.2);
+      eyelid.rotation.x = -Math.PI / 2;
+      group.add(eyelid);
+      if (side < 0) {
+        this.leftEyeGroup = group;
+        this.leftPupil = pupil;
+        this.leftEyelid = eyelid;
+      } else {
+        this.rightEyeGroup = group;
+        this.rightPupil = pupil;
+        this.rightEyelid = eyelid;
+      }
+    }
   }
 
   createToothGeometry(radius, length) {
-    return new THREE.CapsuleGeometry(radius, length, 12, 20);
+    // A broad, rounded base sits inside the gum. Only the tapered crown protrudes.
+    const profile = [[0, -0.9], [0.82, -0.87], [1, -0.57], [0.98, -0.1],
+      [0.82, 0.34], [0.60, 0.71], [0.4, 0.9], [0.22, 0.98], [0, 1]];
+    return new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x * radius, y * length)), 20);
+  }
+
+  // Keep the target at its original slot when the visible tooth sinks or falls.
+  // A second tap there must not press an overlapping neighbour.
+  attachTarget(group, id) {
+    const hit = new THREE.Mesh(this.hitGeometry, this.hitMaterial);
+    hit.position.copy(group.position);
+    hit.userData.toothId = id;
+    group.parent.add(hit);
+    return hit;
   }
 
   setupTeeth(toothConfig) {
+    if (this.teethMap.size === toothConfig.upperCount + toothConfig.lowerCount) return;
+    const oldGeometry = new Set();
+
     for (const t of this.teethMap.values()) {
-      if (t.group.parent) {
-        t.group.parent.remove(t.group);
-      }
+      t.group.removeFromParent();
+      t.hitbox.removeFromParent();
+      for (const mesh of t.group.children) oldGeometry.add(mesh.geometry);
     }
+    for (const geometry of oldGeometry) geometry.dispose();
     this.teethMap.clear();
 
     const { upperCount, lowerCount } = toothConfig;
     this.activeTeethCount = upperCount + lowerCount;
 
-    // Slimmer, denser teeth
-    const toothFrontGeo = this.createToothGeometry(0.098, 0.20);
-    const toothCanineGeo = this.createToothGeometry(0.11, 0.22);
-    const focusRingGeo = new THREE.RingGeometry(0.16, 0.23, 20);
-    focusRingGeo.rotateX(-Math.PI / 2);
+    const radius = Math.min(0.13, 1.03 / Math.max(upperCount, lowerCount));
+    const toothFrontGeo = this.createToothGeometry(radius, 0.19);
+    const toothCanineGeo = this.createToothGeometry(radius * 1.06, 0.23);
+    const focusRingGeo = new THREE.RingGeometry(radius, radius + 0.03, 32);
+    focusRingGeo.scale(1, 1.4, 1);
 
     // --- 1. Lower Teeth Arc ---
-    const lowerRadiusX = 0.98;
-    const lowerRadiusZ = 1.18;
-    const lowerZCenter = -0.15;
-    const lowerY = 0.36;
-
+    const lowerY = 0.428;
     for (let i = 0; i < lowerCount; i++) {
       const id = `lower_${i}`;
       const t = lowerCount === 1 ? 0 : -1 + (2 * i) / (lowerCount - 1);
-      const angle = t * Math.PI * 0.38;
-
-      const posX = Math.sin(angle) * lowerRadiusX;
-      const posZ = Math.cos(angle) * lowerRadiusZ + lowerZCenter;
+      const posX = t;
+      const posZ = 1.13 - 0.53 * t * t - 0.235 * t ** 4;
 
       const isCanine = i === 0 || i === lowerCount - 1;
       const geo = isCanine ? toothCanineGeo : toothFrontGeo;
@@ -1801,22 +1799,16 @@ class Crocodile {
       // tests hitboxes only.
       if (!this.lite) {
         const blob = blobShadow(0.36, 0.36);
-        blob.position.set(-0.03, -0.075, -0.04);
+        blob.position.set(0.025, -0.103, -0.02);
         toothGroup.add(blob);
       }
 
       // Focus Ring
       const focusRing = new THREE.Mesh(focusRingGeo, this.materials.focusRing);
-      focusRing.position.set(0, -0.12, 0);
+      focusRing.rotation.x = -0.58;
+      focusRing.renderOrder = 2;
       focusRing.visible = false;
       toothGroup.add(focusRing);
-
-      // Invisible Hitbox
-      const hitGeo = new THREE.SphereGeometry(0.26, 10, 8);
-      const hitMesh = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
-      hitMesh.position.set(0, 0.04, 0);
-      hitMesh.userData = { toothId: id };
-      toothGroup.add(hitMesh);
 
       this.baseGroup.add(toothGroup);
 
@@ -1825,7 +1817,7 @@ class Crocodile {
         jaw: 'lower',
         group: toothGroup,
         mesh: toothMesh,
-        hitbox: hitMesh,
+        hitbox: this.attachTarget(toothGroup, id),
         focusRing: focusRing,
         basePos: toothGroup.position.clone(),
         baseRot: toothGroup.rotation.clone(),
@@ -1836,18 +1828,13 @@ class Crocodile {
     }
 
     // --- 2. Upper Teeth Arc ---
-    const upperRadiusX = 0.94;
-    const upperRadiusZ = 1.15;
-    const upperZCenter = -0.16;
-    const upperY = -0.14;
-
+    const upperY = -0.20;
     for (let i = 0; i < upperCount; i++) {
       const id = `upper_${i}`;
       const t = upperCount === 1 ? 0 : -1 + (2 * i) / (upperCount - 1);
-      const angle = t * Math.PI * 0.37;
-
-      const posX = Math.sin(angle) * upperRadiusX;
-      const posZ = Math.cos(angle) * upperRadiusZ + upperZCenter;
+      // Distribute across the visible width. Even angles bunch up the outer teeth.
+      const posX = t * (0.94 + 0.06 * t * t);
+      const posZ = 1.14 - 0.5 * t * t - 0.21 * t ** 4;
 
       const isCanine = i === 0 || i === upperCount - 1;
       const geo = isCanine ? toothCanineGeo : toothFrontGeo;
@@ -1860,15 +1847,10 @@ class Crocodile {
       toothGroup.add(toothMesh);
 
       const focusRing = new THREE.Mesh(focusRingGeo, this.materials.focusRing);
-      focusRing.position.set(0, -0.12, 0);
+      focusRing.rotation.x = -0.58 - this.JAW_OPEN_ANGLE;
+      focusRing.renderOrder = 2;
       focusRing.visible = false;
       toothGroup.add(focusRing);
-
-      const hitGeo = new THREE.SphereGeometry(0.26, 10, 8);
-      const hitMesh = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
-      hitMesh.position.set(0, 0.04, 0);
-      hitMesh.userData = { toothId: id };
-      toothGroup.add(hitMesh);
 
       this.upperJaw.add(toothGroup);
 
@@ -1877,7 +1859,7 @@ class Crocodile {
         jaw: 'upper',
         group: toothGroup,
         mesh: toothMesh,
-        hitbox: hitMesh,
+        hitbox: this.attachTarget(toothGroup, id),
         focusRing: focusRing,
         basePos: toothGroup.position.clone(),
         baseRot: toothGroup.rotation.clone(),
@@ -1953,8 +1935,12 @@ class Crocodile {
   }
 
   triggerComicTears() {
-    const leftEyePos = new THREE.Vector3(-0.55, 0.85, 0.5);
-    const rightEyePos = new THREE.Vector3(0.55, 0.85, 0.5);
+    // The tear pool is a child of root, while the eyes ride the hinged jaw.
+    const corner = (eye, side) => this.root.worldToLocal(
+      eye.localToWorld(new THREE.Vector3(side * 0.29, -0.12, 0.44))
+    );
+    const leftEyePos = corner(this.leftEyeGroup, -1);
+    const rightEyePos = corner(this.rightEyeGroup, 1);
 
     for (let i = 0; i < 12; i++) {
       const tear = this.tears.find((t) => !t.active);
@@ -1998,9 +1984,8 @@ class Crocodile {
   getHitMeshes() {
     const meshes = [];
     for (const t of this.teethMap.values()) {
-      if (t.animState === 'idle') {
-        meshes.push(t.hitbox);
-      }
+      t.hitbox.userData.disabled = t.animState !== 'idle';
+      meshes.push(t.hitbox);
     }
     return meshes;
   }
@@ -2086,11 +2071,16 @@ class Crocodile {
     this.currentJawAngle += (this.targetJawAngle - this.currentJawAngle) * Math.min(1.0, dt * 14.0);
     this.upperJawPivot.rotation.x = this.currentJawAngle;
 
+    // Counter-rotate the eyes as the jaw closes to keep them facing the players.
+    const gaze = 0.26 - (this.currentJawAngle - this.JAW_OPEN_ANGLE);
+    this.leftEyeGroup.rotation.x = gaze;
+    this.rightEyeGroup.rotation.x = gaze;
+
     // 2. Expressions & Idle Bounce
     if (this.isHappy) {
-      const bounce = Math.sin(this.idleTime * 8) * 0.08;
+      const bounce = reducedMotion ? 0 : Math.sin(this.idleTime * 8) * 0.08;
       this.root.position.y = bounce;
-      this.root.rotation.z = Math.sin(this.idleTime * 4) * 0.04;
+      this.root.rotation.z = reducedMotion ? 0 : Math.sin(this.idleTime * 4) * 0.04;
       if (this.leftEyelid && this.rightEyelid) {
         this.leftEyelid.rotation.x = -Math.PI * 0.18;
         this.rightEyelid.rotation.x = -Math.PI * 0.18;
@@ -2115,7 +2105,7 @@ class Crocodile {
       this.blinkTimer -= dt;
       if (this.blinkTimer <= 0) {
         this.isBlinking = true;
-        this.blinkProgress += dt * 8.0;
+        this.blinkProgress += dt * 13;
         if (this.blinkProgress >= Math.PI) {
           this.isBlinking = false;
           this.blinkProgress = 0;
@@ -2125,7 +2115,7 @@ class Crocodile {
 
       if (this.leftEyelid && this.rightEyelid) {
         if (this.isBlinking) {
-          const lidAngle = -Math.PI * 0.5 + Math.sin(this.blinkProgress) * Math.PI * 0.42;
+          const lidAngle = -Math.PI * 0.5 + Math.sin(this.blinkProgress) * Math.PI;
           this.leftEyelid.rotation.x = lidAngle;
           this.rightEyelid.rotation.x = lidAngle;
         } else {
@@ -2137,8 +2127,8 @@ class Crocodile {
 
     // 3. Pupil Tracking
     if (lookTarget) {
-      const targetPupilX = THREE.MathUtils.clamp(lookTarget.x * 0.16, -0.16, 0.16);
-      const targetPupilY = THREE.MathUtils.clamp(-lookTarget.y * 0.16 + 0.05, -0.12, 0.18);
+      const targetPupilX = THREE.MathUtils.clamp(lookTarget.x * 0.075, -0.075, 0.075);
+      const targetPupilY = THREE.MathUtils.clamp(-lookTarget.y * 0.065 + 0.04, -0.025, 0.105);
       if (this.leftPupil && this.rightPupil) {
         this.leftPupil.position.x += (targetPupilX - this.leftPupil.position.x) * Math.min(1.0, dt * 6.0);
         this.leftPupil.position.y += (targetPupilY - this.leftPupil.position.y) * Math.min(1.0, dt * 6.0);
@@ -2262,7 +2252,7 @@ class PlayerHand {
     this.onContactCallback = null;
     this.onCompleteCallback = null;
     this.contactFired = false;
-    this.squashProgress = 0;
+    this.squashTarget = new THREE.Vector3();
   }
 
   buildHand() {
@@ -2313,6 +2303,7 @@ class PlayerHand {
   buildComicStars() {
     this.comicStarsGroup = new THREE.Group();
     this.comicStarsGroup.visible = false;
+    this.comicStarsGroup.rotation.x = -0.58;
     this.root.add(this.comicStarsGroup);
 
     const starShape = new THREE.Shape();
@@ -2330,7 +2321,9 @@ class PlayerHand {
 
     for (let i = 0; i < 4; i++) {
       const star = new THREE.Mesh(starGeo, this.starMaterial);
-      star.position.set((Math.random() - 0.5) * 0.5, 0.2 + (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.3);
+      const angle = i * Math.PI / 2;
+      star.position.set(0.46 * Math.cos(angle), 0.46 * Math.sin(angle), 0.12);
+      star.scale.setScalar(i % 2 ? 0.48 : 0.72);
       this.comicStarsGroup.add(star);
     }
   }
@@ -2382,7 +2375,12 @@ class PlayerHand {
   }
 
   applyBiteSquash() {
-    this.handModel.scale.set(1.35, 0.35, 1.15);
+    // Follow the closing jaw to the front lip, even for a high or outer tooth.
+    const x = this.root.position.x;
+    const lipZ = Math.sqrt((1.37 * 1.15) ** 2 - x * x) * 1.23 - 0.15 * 1.15;
+    this.squashTarget.set(x, 0.32, lipZ + 0.23);
+    this.animType = 'squash';
+    this.handModel.scale.set(1.2, 0.5, 1.15);
     this.comicStarsGroup.visible = true;
   }
 
@@ -2447,6 +2445,8 @@ class PlayerHand {
           if (this.onContactCallback) this.onContactCallback();
         }
       }
+    } else if (this.animType === 'squash') {
+      this.root.position.lerp(this.squashTarget, Math.min(1, dt * 14));
     } else if (this.animType === 'retract_loss') {
       const p = Math.min(1.0, this.animTime / this.animDuration);
       this.handModel.scale.lerp(new THREE.Vector3(1, 1, 1), p * 2);
@@ -2782,9 +2782,11 @@ class UIManager {
   renderPlayerStrip() {
     this.elPlayerStrip.innerHTML = '';
     const curr = this.state.getCurrentPlayer();
+    let activeCard;
 
     this.state.players.forEach(p => {
       const card = document.createElement('div');
+      if (p.id === curr.id) activeCard = card;
       card.className = `player-card ${p.id === curr.id ? 'active' : ''}`;
       card.style.setProperty('--pColor', p.sleeveColor);
 
@@ -2827,6 +2829,7 @@ class UIManager {
       card.appendChild(info);
       this.elPlayerStrip.appendChild(card);
     });
+    activeCard?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   }
 
   announce(text) {
@@ -3022,6 +3025,7 @@ class GameApp {
     try {
       this.scene = new GameScene(this.canvasContainer);
       this.crocodile = new Crocodile(this.scene.scene);
+      this.crocodile.setupTeeth(this.state.toothConfig);
       this.playerHand = new PlayerHand(this.scene.scene);
 
       this.input = new InputHandler(
@@ -3172,6 +3176,7 @@ class GameApp {
       if (seat) seat.emoji = p.emoji;
     });
     this.ui.updateTeethDescription(state.playerCount);
+    this.crocodile?.setupTeeth(state.toothConfig);
     // gh#264: the hold the markup puts on the setup screen until this first reveal (overrides.css).
     // Two calls, not one two-argument remove: the stub pages this engine's tests run on model
     // classList.remove with a single class.
@@ -3346,7 +3351,7 @@ class GameApp {
         this.playerHand.update(delta);
       }
       if (this.scene) {
-        this.scene.update(delta);
+        this.scene.update(delta, this.state.reducedMotion);
         this.scene.render();
       }
     };

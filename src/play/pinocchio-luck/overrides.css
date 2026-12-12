@@ -168,6 +168,48 @@
   min-height: calc(100svh - var(--play-band));
 }
 
+/* The exit and edit controls now have their own band above this header. Leave room for the
+   full title beside the round count on phones. */
+@media (min-width: 361px) and (max-width: 600px) {
+  .brand { margin-inline-start: 0; }
+}
+
+/* Only the live round needs the tall stage. In setup the static cover occupies the space
+   above the panel and the WebGL canvas remains held. Keep room for the fallback notice. */
+#app:has(#plPlayers:not([hidden])) {
+  --poster-height: clamp(76px, calc(100svh - 720px), 210px);
+  grid-template-rows: auto calc(var(--poster-height) + 28px) 1fr;
+}
+#app:has(#plPlayers:not([hidden])) #stageFrame { min-height: 0; }
+#plPlayers .ps-poster {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#plPlayers .ps-poster img {
+  width: 210px;
+  height: var(--poster-height);
+}
+#app.no-webgl:has(#plPlayers:not([hidden])) { grid-template-rows: auto auto 1fr; }
+/* Keep the fallback message above the side curtains. Let wrapped text size the setup
+   row instead of letting the hidden canvas reserve its intrinsic height. */
+.no-webgl #stageFrame { z-index: 3; }
+#app.no-webgl:has(#plPlayers:not([hidden])) #gameCanvas { position: absolute; }
+#app.no-webgl:has(#plPlayers:not([hidden])) .webgl-error { position: static; margin: 0 8px 20px; }
+#app.no-webgl #plPlayers .ps-poster { display: none; }
+@media (max-height: 779px) {
+  #app:not(.no-webgl):has(#plPlayers:not([hidden])) { grid-template-rows: auto 12px 1fr; }
+  #app:has(#plPlayers:not([hidden])) .topbar { padding-block: max(4px, env(safe-area-inset-top)) 4px; }
+  .curtain-top { height: 8px; }
+  #plPlayers { padding: 10px 12px; }
+  #plPlayers .ps-poster { position: static; transform: none; }
+  #plPlayers .ps-poster img { width: 58px; height: 50px; }
+  #app.no-webgl #plPlayers .ps-poster { display: grid; }
+  #app:has(#plPlayers:not([hidden])) .panel-wrap { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+}
+
 /* The fallback puppet's tongue, trimmed to what shows. style.css draws it as a 20x12 ellipse hanging 4px
    below the mouth, and the mouth's overflow:hidden cuts the bottom third off, so the mouth box held 4px
    of tongue nobody could see. The same visible shape as a box that ends at the mouth's edge: the top 8px
@@ -177,4 +219,31 @@
   bottom: 0;
   height: 8px;
   border-radius: 10px 10px 0 0 / 6px 6px 0 0;
+}
+
+/* Reserve space for all three answers. The stage uses the remaining height. */
+#app:not(.no-webgl):has(.answers) { grid-template-rows: auto minmax(154px, 1fr) auto; }
+#app:has(.answers) #stageFrame { min-height: 0; }
+#app:not(.no-webgl):has(.answers) #gameCanvas { position: absolute; inset: 0; }
+.stage-spotlight {
+  background: radial-gradient(ellipse at 46% 24%, #ffe0a254, #ffbf4f16 53%, transparent 78%);
+}
+.panel:has(.answers) { box-shadow: inset 0 3px white, 0 6px #c98646, 0 12px 26px #16071b99; }
+.answer-letter { background: linear-gradient(#fff5, #fff1); }
+@media (max-width: 799px) {
+  #app:has(.answers) .panel-wrap { padding-bottom: max(13px, env(safe-area-inset-bottom)); }
+  .panel:has(.answers) { padding: 14px; }
+  .question-count { margin-bottom: 6px; }
+  .question { font-size: clamp(18px, 5vw, 22px); margin-bottom: 12px; }
+  .answers { gap: 10px; }
+  .answer { min-height: 50px; padding: 7px 12px; grid-template-columns: 32px 1fr; gap: 8px; }
+  .answer-letter { width: 32px; height: 32px; font-size: 16px; }
+  .answer-text { font-size: 16px; }
+}
+@media (max-width: 799px) and (max-height: 680px) {
+  #app:has(.answers) .topbar { padding-block: 4px; }
+  .panel:has(.answers) { padding: 10px 12px; }
+  .answer { padding-block: 4px; min-height: 46px; }
+  .question { font-size: 17px; margin-bottom: 8px; }
+  .answer-text { font-size: 15px; }
 }
