@@ -180,3 +180,19 @@
   line-height: 10px;
   padding-top: 2px;
 }
+
+.pass-icon {
+  font-size: 0;
+  width: 100%;
+  height: clamp(64px, 17svh, 136px);
+  background: url('/art/cannon-flag-2x.webp') center / contain no-repeat;
+  filter: drop-shadow(0 7px 9px #060d22aa);
+}
+#btn-ready-to-aim, #btn-fire-cannon {
+  box-shadow: inset 0 3px #ffffff47, inset 0 -5px #43092f44, 0 5px 14px #01061766;
+}
+#btn-fire-cannon:not(.charging) { background: linear-gradient(#ce4017, #b92232); }
+#btn-fire-cannon:enabled:active { box-shadow: inset 0 4px 7px #540b2a99; }
+@media (max-height: 640px) {
+  .pass-icon { height: 54px; margin-block: 0; }
+}

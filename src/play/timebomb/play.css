@@ -550,3 +550,31 @@ body {
     font-size: 44px;
   }
 }
+
+.tb-main {
+  background: radial-gradient(ellipse at 50% 25%, #38437677, transparent 65%);
+}
+.tb-canvas {
+  background: radial-gradient(ellipse closest-side at 50% 62%, #8271ff4d, transparent);
+}
+.tb-fuse-fill {
+  background: repeating-linear-gradient(115deg, transparent 0 10px, #fff3 10px 16px),
+    linear-gradient(#ffe083, #fe9b0a);
+  border-radius: inherit;
+}
+#tb-start, #tb-pass {
+  background: linear-gradient(#ffdb65, #ffac15 75%);
+  box-shadow: inset 0 3px #fff6a7, inset 0 -6px #cf6910, 0 6px 18px #050c2288;
+}
+#tb-start:enabled:active, #tb-pass:enabled:active {
+  box-shadow: inset 0 5px 10px #ba5e00aa;
+}
+.tb-stage:has(#tb-start)::before {
+  content: '';
+  display: block;
+  margin-inline: auto;
+  width: min(84%, 320px);
+  height: clamp(78px, 28svh, 226px);
+  background: url('/art/timebomb-2x.webp') center / contain no-repeat;
+  filter: drop-shadow(0 15px 12px #02061780);
+}

@@ -28,7 +28,7 @@ import {
   ShaderMaterial,
 } from 'three';
 import type { GameCommand, GameContext, GameEvent, RevealHandle, RevealInput, RevealModule, Viewport } from '../../_prize-reveal/game-contract.ts';
-import { paintBand, paintTop, surface, type Paintable } from '../../prize-fireworks/renderer/paint.ts';
+import { GROUND_FRAG, GROUND_VERT, paintBand, paintTop, surface, type Paintable } from '../../prize-fireworks/renderer/paint.ts';
 import { randomFor } from '../../prize-fireworks/renderer/seed.ts';
 import {
   BAND_CY,
@@ -99,18 +99,6 @@ uniform float uOpacity;
 varying vec2 vUv;
 void main() {
   gl_FragColor = texture2D(uMap, vec2(vUv.x, 1.0 - vUv.y)) * uOpacity;
-}`;
-
-const GROUND_VERT = /* glsl */ `
-varying float vY;
-void main() {
-  vY = uv.y;
-  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
-}`;
-const GROUND_FRAG = /* glsl */ `
-varying float vY;
-void main() {
-  gl_FragColor = vec4(mix(${glsl(COLOR.groundBottom)}, ${glsl(COLOR.groundTop)}, vY), 1.0);
 }`;
 
 const VEIL_FRAG = /* glsl */ `

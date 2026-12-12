@@ -8,9 +8,9 @@
 // pick 2026-11-07) the shelf drops the games the hero and the popular row already show.
 //
 // Manifest-held copy (game names, taglines, tool names and descriptions, hub headings and bodies,
-// the popular heading) is read at build time and never retyped. The hero, the see-all label, the
-// FAQ and the ad placeholder are the live page's own copy, approved for reuse (owner ruling
-// 2026-10-04 on gh#243); this page invents no Thai, except the feedback band (gh#292, the copy
+// the popular heading) is read at build time and never retyped. The party hero follows
+// design/PartyShelf.dc.html. The see-all label, FAQ and ad placeholder keep the live copy
+// (owner ruling 2026-10-04 on gh#243), as does the feedback band (gh#292, the copy
 // its proposal sheet's owner pick approved; its policy link label is gh#295 B1's board copy). All motion is CSS only (ADR-0005: no inline
 // page script); today's motion stops under prefers-reduced-motion, newer effects reduce.
 import Base from '../layouts/Base.astro';
@@ -81,20 +81,20 @@ const featured = withArt(featuredGame);
 ---
 
 <Base
-  title="วัดดวง — ดูดวง สุ่มคนโดน และเครื่องมือสุ่ม ฟรีบนมือถือเครื่องเดียว"
+  title="วัดดวง — เกมปาร์ตี้ ดูดวง และเครื่องมือสุ่มฟรี"
   description="ดูดวง สุ่มคนโดน วงล้อสุ่ม จับฉลาก แบ่งทีม ใช้ฟรีบนมือถือเครื่องเดียว ไม่ต้องโหลดแอป ไม่ต้องสมัคร"
   chrome
 >
   <PageChrome>
   <main>
     <HomeHero
-      badge="เปิดเว็บแล้วกดเล่นได้เลย"
-      titleTop="อย่าหาทำ"
-      titleLead="แต่ถ้าว่าง"
-      titleMark="ก็มาเลย"
+      badge="เล่นฟรี · มือถือเครื่องเดียว"
+      titleTop="เกมปาร์ตี้"
+      titleLead="ตานี้"
+      titleMark="ใครโดน?"
       lead="ไม่ต้องโหลดแอป ไม่ต้องสมัคร"
-      ctaLabel="เลือกเกมเลย"
-      ctaHref="/c/party/"
+      ctaLabel={`เลือกจาก ${partyRow.games.length} เกม`}
+      ctaHref={`${partyRow.href}#games`}
       featured={featured}
     />
 

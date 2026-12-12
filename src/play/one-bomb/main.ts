@@ -285,10 +285,14 @@ function paintStrip(count: number): void {
   const strip = $('playerStrip');
   if (!strip) return;
   strip.replaceChildren();
+  let activeCard: HTMLElement | undefined;
   for (let i = 0; i < count; i += 1) {
     const card = document.createElement('div');
     card.className = 'playerCard';
-    if (i === round.current && round.accepting) card.classList.add('active');
+    if (i === round.current && round.accepting) {
+      card.classList.add('active');
+      activeCard = card;
+    }
     if (i === round.loser) card.classList.add('loser');
 
     const badge = document.createElement('div');
@@ -309,6 +313,7 @@ function paintStrip(count: number): void {
     card.append(badge, info);
     strip.appendChild(card);
   }
+  activeCard?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
 }
 
 /** Every reading the HUD shows, from one place, so the banner and the odds pill cannot disagree

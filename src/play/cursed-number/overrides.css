@@ -264,3 +264,84 @@
     gap: var(--cn-desktop-gap);
   }
 }
+
+.range-hero {
+  background: radial-gradient(ellipse at 50% 0, #472164, #130e2c 75%);
+  box-shadow: inset 0 2px #d8aaff26, 0 5px 14px #06051388;
+}
+.range-num-box {
+  background: linear-gradient(#231538 47%, #140d29 48%);
+  box-shadow: inset 0 2px #ffffff21, 0 3px #050417;
+}
+.selected-display {
+  background: radial-gradient(ellipse at 50% 0, #502877, #150e30 74%);
+  box-shadow: inset 0 3px #d8aaff30, inset 0 -6px #100829, 0 4px 20px #9625e642;
+}
+.step-btn, .key-btn {
+  background: linear-gradient(#443362, #2d1d48);
+  box-shadow: inset 0 2px #fff2, inset 0 -4px #1a102c;
+}
+.step-btn:active, .key-btn:active { box-shadow: inset 0 3px 8px #100624; }
+#screenSetup::before {
+  content: '';
+  width: 100%;
+  height: clamp(60px, 24svh, 214px);
+  background: url('/art/cursed-number-2x.webp') center / contain no-repeat;
+  filter: drop-shadow(0 10px 16px #c557ff44);
+}
+@media (max-width: 700px) {
+  #screenSelection .player-strip { gap: 4px; margin-bottom: 8px; }
+  #screenSelection .player-card-badge { padding: 4px 8px; font-size: 12px; }
+  #screenSelection .player-banner { padding: 6px 12px; margin-bottom: 10px; }
+  #screenSelection .player-avatar { width: 36px; height: 36px; font-size: 18px; }
+  #screenSelection .player-name { font-size: 17px; }
+  #screenSelection .range-hero { padding: 8px; margin-bottom: 10px; }
+  #screenSelection .range-label { font-size: 12px; letter-spacing: 0; }
+  #screenSelection .range-numbers { font-size: 26px; }
+  #screenSelection .range-bar-track { margin-top: 8px; height: 8px; }
+  #screenSelection .selection-box { margin: 8px 0; flex-direction: row; justify-content: center; gap: 14px; }
+  #screenSelection .selected-display { width: 106px; height: 64px; font-size: 36px; }
+  #screenSelection .tab-btn { padding-inline: 4px; }
+  #screenSelection .input-mode-tabs { margin-bottom: 4px; }
+  #screenSelection .slider-container { padding-block: 0; }
+  #screenSelection .stepper-row { gap: 4px; margin-block: 4px; }
+  #screenSelection .step-btn { min-width: 0; padding-inline: 2px; flex: 1; font-size: 13px; }
+}
+
+@media (max-width: 370px) {
+  #screenSelection .player-card-badge { padding: 3px 5px; font-size: 11px; gap: 2px; }
+  #screenSelection .tab-btn { font-size: 12px; }
+  #screenSelection .quick-btn { font-size: 12px; }
+  #screenSelection .quick-btn span { white-space: nowrap; }
+  #confirmLockBtn { font-size: 15px; }
+}
+@media (max-height: 680px) and (max-width: 700px) {
+  .app-wrapper:has(#screenSelection.active) { padding: 4px 8px 8px; }
+  .app-wrapper:has(#screenSelection.active) .top-bar { margin-bottom: 4px; padding: 2px 6px; }
+  .top-bar .brand { gap: 4px; font-size: 14px; white-space: nowrap; }
+  #screenSelection .player-strip { margin-bottom: 3px; padding-block: 2px; }
+  #screenSelection .player-info { flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
+  #screenSelection .player-turn-label { flex-shrink: 0; }
+  #screenSelection .player-avatar { width: 30px; height: 30px; }
+  #screenSelection .range-slider { margin-block: 2px; }
+  #screenSelection .range-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 4px 8px;
+    margin-bottom: 5px;
+  }
+  #screenSelection .range-label { margin: 0; line-height: 1.25; }
+  #screenSelection .range-bar-track { grid-column: 1 / -1; }
+  #screenSelection .keypad-grid { gap: 4px; margin-block: 4px; }
+  #screenSelection .key-btn { min-height: 44px; padding-block: 4px; }
+  #screenSelection .range-numbers { font-size: 20px; }
+  #screenSelection .range-num-box { padding: 1px 10px; }
+  #screenSelection .range-bar-track { margin-top: 4px; height: 6px; }
+  #screenSelection .selected-display { font-size: 30px; height: 48px; }
+  #screenSelection .card { padding: 6px 8px !important; }
+  #screenSelection .selection-box { margin-block: 4px; }
+  #screenSelection .player-banner { margin-bottom: 5px; padding-block: 2px; }
+  #screenSelection .player-turn-label { font-size: 11px; }
+  #confirmLockBtn { margin-top: 5px !important; padding-block: 8px; min-height: 46px; }
+}

@@ -51,8 +51,10 @@ const howToJsonLd = {
   <main class="su">
     <div class="wrap">
       <p class="crumb"><a href="/">หน้าแรก</a><span class="sep" aria-hidden="true">·</span><a href={`/c/${game.category}/`}>{category.label}</a></p>
-      <h1 class="h1">{game.names.th}</h1>
-      <p class="lead">คัดออกทีละรอบจนเหลือ 5 คนสุดท้าย แล้วชิงรางวัลบนจอใหญ่ ทุกคนมีโอกาสเท่ากันทุกรอบ</p>
+      <div class="setup-title">
+        <h1 class="h1">{game.names.th}</h1>
+        <p class="lead">คัดออกทีละรอบจนเหลือ 5 คนสุดท้าย แล้วชิงรางวัลบนจอใหญ่ ทุกคนมีโอกาสเท่ากันทุกรอบ</p>
+      </div>
       {game.ads && <div class="ad-slot" aria-hidden="true">ช่องโฆษณา</div>}
 
       <form id="pd-setup" novalidate data-play={game.playRoute}>
@@ -205,11 +207,29 @@ const howToJsonLd = {
     min-block-size: 44px;
     color: var(--color-line-strong);
   }
+  .setup-title {
+    padding-inline-end: clamp(96px, 16vw, 130px);
+    background: url('/art/prize-draw.webp') right center / auto min(100%, 150px) no-repeat;
+  }
+  @media (max-width: 640px) {
+    .setup-title {
+      padding-inline-end: 0;
+      background-size: 60px auto;
+      background-position: right top;
+    }
+    .setup-title .h1 {
+      padding-inline-end: 66px;
+      min-block-size: 72px;
+      display: flex;
+      align-items: center;
+    }
+  }
   .h1 {
     margin: 0;
     font: 700 48px/1.2 var(--font-display);
   }
   .lead {
+    text-wrap: balance;
     margin: 12px 0 0;
     font: 400 20px/1.6 var(--font-sans);
     color: var(--color-muted);
@@ -400,7 +420,7 @@ const howToJsonLd = {
     cursor: pointer;
   }
   .segb[aria-pressed='true'] {
-    background: var(--accent-gold);
+    background: linear-gradient(#ffe88c, var(--accent-gold) 64%, #ffb326);
     box-shadow: 3px 3px 0 var(--color-line-strong);
   }
   /* A choice the round may not take now (cards off a cut that is not exactly half): Gh305GamePick's locked

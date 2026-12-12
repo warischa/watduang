@@ -26,6 +26,25 @@ export const COLOR = {
   glow: 'rgba(255,204,0,0.45)',
 } as const;
 
+// Match the resting stage's two pools of light without adding textures or draw calls.
+export const GROUND_VERT = /* glsl */ `
+varying vec2 vStage;
+void main() {
+  vStage = uv;
+  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+}`;
+
+const stageRGB = (hex: string) => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4)).join(', ');
+export const GROUND_FRAG = /* glsl */ `
+varying vec2 vStage;
+void main() {
+  vec3 ground = mix(vec3(${stageRGB(COLOR.groundBottom)}), vec3(${stageRGB(COLOR.groundTop)}), vStage.y);
+  float beam = max(0.0, 1.0 - length((vStage - vec2(0.5, 1.0)) / vec2(0.68, 0.8)));
+  float floorLight = max(0.0, 1.0 - length((vStage - vec2(0.5, 0.0)) / vec2(0.58, 0.35)));
+  ground = mix(ground, vec3(0.220, 0.361, 0.922), 0.2 * floorLight);
+  gl_FragColor = vec4(mix(ground, vec3(0.318, 0.259, 0.667), 0.4 * beam), 1.0);
+}`;
+
 const MITR = "'Mitr', sans-serif";
 const SARABUN = "'Sarabun', sans-serif";
 

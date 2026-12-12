@@ -160,3 +160,16 @@
     font-size: 16px;
   }
 }
+
+.df-art {
+  background-image:
+    radial-gradient(circle at center, #fffad6 24%, transparent 58%),
+    repeating-conic-gradient(from 3deg, #ffd45a45 0deg 11deg, transparent 11deg 24deg);
+  box-shadow: inset 0 5px #fff9, inset 0 -8px #f4bb5542, 5px 5px 0 var(--color-line-strong);
+}
+.df-art svg {
+  filter: drop-shadow(0 6px 0 #cc7c163b);
+}
+.df-verdict-card, .df-line {
+  background-image: linear-gradient(#ffffffaa, transparent 50%, #ffc26d20);
+}

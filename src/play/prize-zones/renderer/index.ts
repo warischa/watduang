@@ -28,7 +28,7 @@ import {
 } from 'three';
 import type { GameCommand, GameContext, GameEvent, RevealHandle, RevealInput, RevealModule, Viewport } from '../../_prize-reveal/game-contract.ts';
 import { isRenderHeld, onRenderHold } from '../../_render-hold.ts';
-import { FIGURE_H, FIGURE_W, paintBand, paintFigure, paintTop, surface, type Paintable } from '../../prize-fireworks/renderer/paint.ts';
+import { GROUND_FRAG, GROUND_VERT, FIGURE_H, FIGURE_W, paintBand, paintFigure, paintTop, surface, type Paintable } from '../../prize-fireworks/renderer/paint.ts';
 import {
   BAND_CY,
   COPY,
@@ -88,18 +88,6 @@ uniform sampler2D uMap;
 varying vec2 vUv;
 void main() {
   gl_FragColor = texture2D(uMap, vec2(vUv.x, 1.0 - vUv.y));
-}`;
-
-const GROUND_VERT = /* glsl */ `
-varying float vY;
-void main() {
-  vY = uv.y;
-  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
-}`;
-const GROUND_FRAG = /* glsl */ `
-varying float vY;
-void main() {
-  gl_FragColor = vec4(mix(${glsl(COLOR.groundBottom)}, ${glsl(COLOR.groundTop)}, vY), 1.0);
 }`;
 
 /** A zone panel: a rounded plane, its tint, a 3px rim in the zone colour. */

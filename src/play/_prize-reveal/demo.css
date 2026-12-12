@@ -22,7 +22,7 @@ body {
   inset: var(--play-band) 0 0 0;
   overflow-y: auto;
   z-index: 300;
-  background: linear-gradient(180deg, var(--color-line-strong) 0%, #23214d 100%); /* VALUES: i5-phone B ground */
+  background: var(--pd-stage);
 }
 .pr-viewport .pd-frame {
   background: none;
@@ -99,7 +99,8 @@ body {
 }
 .pr-go {
   padding: 0 32px;
-  background: var(--accent-gold);
+  background: linear-gradient(#ffe889, var(--accent-gold) 58%, #ffb21b);
+  box-shadow: inset 0 2px #fff2c6, inset 0 -4px #dd790e;
   color: var(--color-line-strong);
 }
 .pr-chip {
@@ -132,7 +133,7 @@ body {
     background: none;
   }
   .pr-viewport[data-bar='band'] .pd-frame {
-    background: linear-gradient(180deg, var(--color-line-strong) 0%, var(--pd-raised) 100%);
+    background: var(--pd-stage);
   }
   .pr-viewport[data-bar='band'] .pr-stagebox {
     position: absolute;
@@ -154,6 +155,21 @@ body {
   .pr-viewport[data-bar='band'] .pr-badge {
     flex-basis: auto;
   }
+  /* Five demo finalists share a row on the scaled stage. */
+  .pr-viewport[data-game='ladder'] .pd-frame[data-screen='final'] .pd-field {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: 116px;
+    gap: 32px;
+    align-content: end;
+    box-sizing: border-box;
+    padding: 0 120px 46px;
+    background: url('/art/prize-ladder-2x.webp') center 12% / auto 63% no-repeat;
+  }
+  .pr-viewport[data-game='ladder'] .pd-frame[data-screen='final'] .pd-field .pd-chip {
+    --fit-size: 60;
+    font: 700 60px/1.1 var(--font-display);
+    box-shadow: inset 0 3px #9f95ff, 0 8px #110e35, 0 18px 30px #09072266;
+  }
 }
 
 /* Under 640px (the phone break, design/Gh314Frames.dc.html i5-phone B): a screen with a name field takes the
@@ -163,6 +179,14 @@ body {
    ends where the bar begins. The final result takes the shared phone result layout (reveal.css, data-result):
    the winner on top, the prize cards in one column, the bar below them (gh#319 PD-317-01 a, PD-318-02 a). */
 @media not all and (min-width: 640px) {
+  /* Keep the controls within reach while the two-column roster scrolls. */
+  .pr-viewport[data-field] .pr-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-line-strong);
+    box-shadow: 0 -6px 20px #08062766;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
   .pr-viewport[data-field] .pr-stagebox {
     aspect-ratio: auto;
   }
@@ -272,4 +296,11 @@ body {
   .pr-viewport[data-result] .pr-stagebox {
     aspect-ratio: auto;
   }
+}
+
+.pr-go:active:not(:disabled) {
+  box-shadow: inset 0 3px 5px #a85b11aa;
+}
+.pr-chip[aria-pressed='true'] {
+  box-shadow: inset 0 -4px #c8c3ef;
 }

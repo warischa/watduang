@@ -406,3 +406,67 @@
     gap: 6px;
   }
 }
+
+/* Painted puzzle cords stay legible as the six columns narrow. */
+.bomb-chassis {
+  background: linear-gradient(160deg, #364966, #0c172b 44%, #1b304a);
+  box-shadow: inset 0 3px 2px #ffffff47, inset 0 -6px #080f23, 0 10px 22px #02081977;
+}
+.wire-column { min-width: 0; }
+.wire-svg-wrap {
+  border-radius: 12px;
+  background: linear-gradient(90deg, transparent, #0003 30% 70%, transparent);
+}
+.wire-path-shadow, .wire-path-main, .wire-path-core { vector-effect: non-scaling-stroke; }
+.wire-path-shadow { stroke-width: 12px; stroke: #010919b5; transform: translateY(1px); }
+.wire-path-main { stroke-width: clamp(6px, 2.25vw, 11px); }
+.wire-path-core { stroke-width: 2px; stroke: #ffffff87; transform: translateX(-3px); }
+.wire-terminal {
+  background: linear-gradient(110deg, #a5b7d1, #3b5779 52%, #142b49);
+  box-shadow: inset 0 2px #f1fdff85, inset 0 -3px #071526, 0 3px 5px #01041299;
+}
+.wire-column .wire-label-tag {
+  width: 100%;
+  min-height: 38px;
+  padding: 2px 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  line-height: 1.3;
+  color: #ecf7ff;
+  background: #12203a;
+  border-bottom: 3px solid var(--wire-color, #577492);
+}
+.wire-column.flashing .wire-label-tag { background: white; color: #0c1833; }
+.wire-column:not(.disabled):active .wire-terminal { transform: translateY(2px); }
+
+.wires-bay, .wire-svg-wrap { min-height: 0; }
+@media (max-height: 700px) and (max-width: 720px) {
+  #screen-game { gap: 5px; }
+  .bomb-lcd { padding-inline: 6px; gap: 4px; }
+  .lcd-timer-badge { white-space: nowrap; padding-inline: 4px; }
+  .wire-column .wire-label-tag { min-height: 30px; font-size: 10px; line-height: 1.15; }
+  .wire-terminal { height: 14px; flex: none; }
+  .turn-action-banner { padding: 6px; gap: 4px; }
+  #btn-trigger-scan { padding: 8px 4px; font-size: 14px; min-height: 46px; }
+}
+
+#screen-menu .menu-bomb-graphic {
+  background: url('/art/wire-snip-panic-2x.webp') center / contain no-repeat;
+  filter: drop-shadow(0 8px 14px #079fd942);
+}
+#screen-menu .menu-bomb-core { visibility: hidden; }
+@media (max-width: 375px) {
+  #app header { padding-inline: 8px; }
+  #app .brand-title { font-size: 13px; white-space: nowrap; gap: 2px; }
+  #btn-home { font-size: 12px; padding-inline: 6px; white-space: nowrap; }
+}
+@media (max-height: 755px) and (max-width: 720px) {
+  #screen-menu { padding: 10px 14px; }
+  #screen-menu .hero-container { margin-top: 0; }
+  #screen-menu .hero-badge { margin-bottom: 6px; }
+  #screen-menu .menu-bomb-graphic { margin: 4px 0; height: clamp(62px, 100svh - 494px, 120px); }
+  #screen-menu .rules-card { margin-block: 6px; padding: 9px; line-height: 1.45; }
+  #screen-menu .menu-actions { gap: 6px; }
+  #screen-menu .menu-actions button { padding-block: 10px; min-height: 46px; }
+}

@@ -342,11 +342,14 @@ const SKYLINE = (() => {
 })();
 function drawSkyline(HZ, shift) {
   const span = W + 120;
-  ctx.fillStyle = '#0b1424';
+  const facade = ctx.createLinearGradient(0, 0, 0, HZ);
+  facade.addColorStop(0, '#161837');
+  facade.addColorStop(1, '#37285c');
   for (const s of SKYLINE) {
     const w = Math.max(4, s.w * W), h = s.h * HZ * 0.5;
-    const x = (((s.x * W + shift) % span) + span) % span - 60, cx = x + w / 2, tw = w * s.taper;
+    const x = (((s.x * span + shift) % span) + span) % span - 60, cx = x + w / 2, tw = w * s.taper;
     ctx.beginPath();
+    ctx.fillStyle = facade;
     ctx.moveTo(x, HZ);
     ctx.lineTo(cx - tw / 2, HZ - h);
     ctx.lineTo(cx + tw / 2, HZ - h);
@@ -354,6 +357,15 @@ function drawSkyline(HZ, shift) {
     ctx.closePath();
     ctx.fill();
     if (s.spire) ctx.fillRect(cx - w * 0.04, HZ - h - h * 0.3, Math.max(1, w * 0.08), h * 0.3);
+    // Window lights follow the seeded buildings and never sample the round RNG.
+    ctx.fillStyle = s.spire ? '#71edf8' : '#ffc781';
+    for (let floor = 1; floor * 9 < h; floor++) {
+      if ((floor + Math.floor(s.x * 100)) % 4 !== 0) {
+        ctx.fillRect(cx - tw * 0.27, HZ - h + floor * 9, tw * 0.24, 2);
+      }
+    }
+    ctx.fillStyle = '#9572c0';
+    ctx.fillRect(cx - tw * 0.5, HZ - h, tw, 1.5);
   }
 }
 function draw() {
@@ -362,11 +374,18 @@ function draw() {
   if (!ctx) return;
   const HZ = H * 0.4, F = W / 2, RW = RULES.ROAD_HALF, SEG = RULES.SEG_LEN, track = round.track;
   const sky = ctx.createLinearGradient(0, 0, 0, HZ);
-  sky.addColorStop(0, '#070c14');
-  sky.addColorStop(1, '#274c7a');
+  sky.addColorStop(0, '#161943');
+  sky.addColorStop(0.38, '#6042a3');
+  sky.addColorStop(0.75, '#fa7188');
+  sky.addColorStop(1, '#ffc37e');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, HZ);
-  ctx.fillStyle = '#0d3b2a';
+  const sun = Math.min(W * 0.124, HZ * 0.21);
+  ctx.fillStyle = '#ffe5a5';
+  ctx.beginPath();
+  ctx.arc(W * 0.68, HZ * 0.59, sun, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = '#24304c';
   ctx.fillRect(0, HZ, W, H - HZ);
 
   const base = drive.seg, frac = (drive.pos - base * SEG) / SEG, camX = drive.x * RW;
@@ -388,17 +407,18 @@ function draw() {
   }
   for (let n = DRAW_SEGS; n >= 1; n--) { // far to near
     const near = edges[n - 1], far = edges[n], alt = Math.floor((base + n - 1) / 2) % 2 === 0;
-    ctx.fillStyle = alt ? '#0f4a33' : '#0d3b2a';
+    ctx.fillStyle = alt ? '#2b5462' : '#224550';
     ctx.fillRect(0, far.y, W, near.y - far.y + 1);
     band(near, far, 1.12, alt ? '#f8fafc' : '#ef4444');
-    band(near, far, 1, alt ? '#3b4252' : '#363c4a');
+    band(near, far, 1, '#ffd0ab');
+    band(near, far, 0.973, alt ? '#444668' : '#414363');
     if (alt) band(near, far, 0.02, '#e5e7eb');
   }
   // Distance fog: the far road fades into the sky at the horizon. This fill lands before the
   // hazard sprites and the car, so those are painted over it and stay crisp at every distance.
   const fog = ctx.createLinearGradient(0, HZ, 0, HZ + H * 0.2);
-  fog.addColorStop(0, 'rgba(39, 76, 122, 0.95)');
-  fog.addColorStop(1, 'rgba(39, 76, 122, 0)');
+  fog.addColorStop(0, 'rgba(220, 138, 192, 0.75)');
+  fog.addColorStop(1, 'rgba(96, 72, 166, 0)');
   ctx.fillStyle = fog;
   ctx.fillRect(0, HZ, W, H * 0.2);
 
@@ -513,10 +533,15 @@ function drawCar() {
   // no badge, no name and no marque cue -- the site's no-brands rule covers drawn shapes too.
   ctx.fillStyle = '#1f2937'; // rear wing, sitting above the deck
   ctx.fillRect(-cw * 0.46, -ch * 0.16, cw * 0.92, ch * 0.1);
-  ctx.fillStyle = '#dc2626'; // body
-  ctx.fillRect(-cw * 0.5, -ch * 0.06, cw, ch * 0.5);
-  ctx.fillStyle = '#b91c1c'; // shadowed lower flank, so the body reads as a solid and not a slab
-  ctx.fillRect(-cw * 0.5, ch * 0.28, cw, ch * 0.16);
+  const lacquer = ctx.createLinearGradient(0, -0.08 * ch, 0, ch * 0.45);
+  lacquer.addColorStop(0, '#ff946d');
+  lacquer.addColorStop(0.25, '#ff373e');
+  lacquer.addColorStop(0.76, '#cc1539');
+  lacquer.addColorStop(1, '#7e1739');
+  ctx.fillStyle = lacquer;
+  ctx.beginPath();
+  ctx.roundRect(-cw * 0.51, -ch * 0.08, cw * 1.02, ch * 0.55, 0.11 * ch);
+  ctx.fill();
   ctx.fillStyle = '#ef4444'; // roof line, narrower than the body: the low-slung silhouette
   ctx.beginPath();
   ctx.moveTo(-cw * 0.42, -ch * 0.06);
@@ -525,13 +550,27 @@ function drawCar() {
   ctx.lineTo(cw * 0.42, -ch * 0.06);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#0b1220'; // rear glass
+  const glass = ctx.createLinearGradient(0, -0.42 * ch, 0, -0.12 * ch);
+  glass.addColorStop(0, '#88e4fe');
+  glass.addColorStop(0.22, '#40669b');
+  glass.addColorStop(1, '#1c244a');
+  ctx.fillStyle = glass;
   ctx.fillRect(-cw * 0.26, -ch * 0.42, cw * 0.52, ch * 0.3);
   ctx.fillStyle = '#fca5a5'; // highlight along the deck
   ctx.fillRect(-cw * 0.5, -ch * 0.06, cw, ch * 0.04);
-  ctx.fillStyle = '#fb7185'; // tail lights, lit
-  ctx.fillRect(-cw * 0.46, ch * 0.08, cw * 0.16, ch * 0.1);
-  ctx.fillRect(cw * 0.3, ch * 0.08, cw * 0.16, ch * 0.1);
+  ctx.fillStyle = '#301533';
+  ctx.fillRect(-cw * 0.46, ch * 0.045, cw * 0.92, ch * 0.2);
+  ctx.fillRect(-cw * 0.28, ch * 0.36, cw * 0.56, ch * 0.11);
+  ctx.fillStyle = '#fff1bb';
+  ctx.fillRect(-cw * 0.105, ch * 0.1, cw * 0.21, ch * 0.135);
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = '#ff4261';
+    ctx.fillRect((0.33 * side - 0.11) * cw, ch * 0.071, cw * 0.22, ch * 0.135);
+    ctx.fillStyle = '#ffecae';
+    ctx.fillRect((0.33 * side - 0.08) * cw, ch * 0.09, cw * 0.16, ch * 0.055);
+    ctx.fillStyle = '#c9e4ff';
+    ctx.fillRect((0.31 * side - 0.045) * cw, ch * 0.39, cw * 0.09, ch * 0.06);
+  }
   ctx.restore();
 }
 

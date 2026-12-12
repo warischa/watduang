@@ -204,6 +204,7 @@ export function mountDemo(deps: DemoDeps): DemoHandle {
 
   const viewport = doc.createElement('div');
   viewport.className = 'pr-viewport';
+  viewport.setAttribute('data-game', game);
   // The frame is fitted to this box, not to the viewport: under 640px the bar flows below the box (demo.css).
   const stagebox = doc.createElement('div');
   stagebox.className = 'pr-stagebox';

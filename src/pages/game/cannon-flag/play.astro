@@ -41,7 +41,7 @@ const description = game.seo.description;
 <Base title={title} description={description} ogImage="/og/cannon-flag.png" chrome>
   <PlayExit />
   <Fragment set:html={markup} />
-  <PlayerScreen />
+  <PlayerScreen poster={game.cardArt} />
 </Base>
 
 <script>
