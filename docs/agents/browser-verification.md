@@ -190,6 +190,10 @@ ad hoc and never committed, which is exactly why no gate caught it and why class
 set comes back clean. Corollary: sampling only along the centre line is the same bug rotated — a fixed
 centre-x with varying y cannot see an off-axis collision at all. A tap-area or clearance percentage is
 trustworthy only if the evidence records which coordinates were sampled.
+**8. Loading the Mac does not replay a late timer.** The 2026-12-22 `canvas-ink` red stayed green in 4
+runs at up to 20x CPU throttling and 4 more with every core busy. Blocking the page's main thread for 1s
+from each press replayed it both times. Stall the page to reproduce a timing red, then fix it.
+
 ## Reduced motion
 
 Moved to [reduced-motion-verification.md](./reduced-motion-verification.md) to stay under the doc budget. The
