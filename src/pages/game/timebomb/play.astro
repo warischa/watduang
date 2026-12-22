@@ -13,8 +13,8 @@
 // them fight. Same reasoning src/pages/game/[id].astro records for its per-game imports.
 //
 // INDEXABLE, like the other three: src/pages/noindex.test.mjs rejects noindex on every page but
-// 404.astro, because a site whose business model is organic search must not deindex page by page. The
-// two URLs are differentiated by title — this is the app view, /game/timebomb/ is the landing page.
+// 404.astro, because a site whose business model is organic search must not deindex page by page. Since
+// ADR-0050 ruling 2 this is the game's only URL.
 import Base from '../../../layouts/Base.astro';
 // The shared exit X (and the edit-players pill) — page chrome outside the game root, which is where
 // ADR-0014 puts a navigation target. It brings its own style and its own arm gate.
@@ -30,14 +30,13 @@ import '../../../play/timebomb/play.css';
 import { byId } from '../../../games/manifest';
 
 // The manifest is the single source for this game's name and copy — a literal here would be a second
-// copy to drift. `names.th`, not `title`: the module declares no `title` field.
+// copy to drift.
 const game = byId('timebomb');
 if (!game) throw new Error('timebomb is not registered in the manifest — this play route has no game to name');
-const title = `${game.names.th} — เล่นเต็มจอ`;
 const description = game.seo.description;
 ---
 
-<Base title={title} description={description} ogImage="/og/timebomb.png" chrome>
+<Base title={game.seo.title} description={description} ogImage="/og/timebomb.png" chrome>
   <PlayExit />
   <Fragment set:html={markup} />
   <PlayerScreen poster={game.cardArt} />

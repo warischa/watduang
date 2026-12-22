@@ -1,8 +1,7 @@
 ---
 // The full-screen play route: the how-close-is-near mockup itself, served through this site so it gets
 // a real URL, a real <head>, and a bundler that turns its inline <script> into an external module the
-// CSP admits. `/game/how-close-is-near/` keeps the crawlable page — how-to-play prose, JSON-LD, the ad
-// slot — and links here; this page is the app view and carries no chrome at all.
+// CSP admits. It carries no chrome, and since ADR-0050 ruling 2 it is the game's only URL.
 //
 // ONE FILE PER GAME, not a [id] route. Each mockup's stylesheet styles bare `body` and generic class
 // names of its own, so a dynamic route would load every game's sheet on every play page and let them
@@ -10,7 +9,6 @@
 //
 // INDEXABLE. src/pages/noindex.test.mjs rejects noindex on any page but 404.astro, on the reasoning
 // that a site whose business model is organic search must never deindex a page one page at a time.
-// The two URLs are differentiated by title instead.
 import Base from '../../../layouts/Base.astro';
 // gh#144 — the shared exit X, page chrome outside the mockup root. One component for every play
 // route; it brings its own style and its own arm gate.
@@ -24,18 +22,16 @@ import '../../../play/how-close-is-near/overrides.css';
 import { byId } from '../../../games/manifest';
 
 // The manifest is the single source for the game's name and copy — a literal here would be a second
-// copy to drift. `names.th`, not `title`: the module has no `title` field, and reading one silently
-// put the literal string "undefined" at the front of the built <title> on the first build.
+// copy to drift.
 const game = byId('how-close-is-near');
 if (!game)
   throw new Error(
     'how-close-is-near is not registered in the manifest — this play route has no game to name',
   );
-const title = `${game.names.th} — เล่นเต็มจอ`;
 const description = game.seo.description;
 ---
 
-<Base title={title} description={description} ogImage="/og/how-close-is-near.png" chrome>
+<Base title={game.seo.title} description={description} ogImage="/og/how-close-is-near.png" chrome>
   <PlayExit />
   <Fragment set:html={markup} />
   <PlayerScreen poster={game.cardArt} />

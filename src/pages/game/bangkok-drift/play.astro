@@ -29,13 +29,10 @@ import '../../../play/bangkok-drift/overrides.css';
 // the manifest only decides which modules get a landing URL.
 import game from '../../../games/bangkok-drift';
 
-// `names.th`, not `title`: the module has no `title` field, and reading one puts the literal string
-// "undefined" at the front of the built <title>.
-const title = `${game.names.th} — เล่นเต็มจอ`;
 const description = game.seo.description;
 ---
 
-<Base title={title} description={description} ogImage={`/og/${game.og}`} chrome>
+<Base title={game.seo.title} description={description} ogImage={`/og/${game.og}`} chrome>
   <PlayExit />
   <Fragment set:html={markup} />
   <PlayerScreen poster={game.cardArt} />
