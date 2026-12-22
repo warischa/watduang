@@ -38,7 +38,8 @@
 //      nothing.
 //   2. ONE_AD_SLOT. Exactly one reserved slot, and no rail at any width (owner ruling 2026-10-04 on
 //      gh#244). Its height is measured border-inclusive: the canvas content height plus its two 3px
-//      dashed borders, 250 + 6 at desktop and 100 + 6 at or below 1099px.
+//      dashed borders, 250 + 6 at desktop and 100 + 6 at or below 1099px. While ADS_LIVE is off
+//      (ADR-0081) the one slot is the bare marker and its height must be 0.
 //   3. SHELF_COLUMNS. The party shelf's first row holds 7 tiles at desktop, 4 in the 640-1099 band
 //      and 2 on a phone. Counted from rendered tile positions, never from the grid template.
 //   4. ART. After scrolling the whole page, every <img> has loaded with a nonzero natural width (no
@@ -57,12 +58,14 @@
 //      applied); scrolled into view it gains .is-in, ends at opacity 1 with both classes removed, and
 //      nothing in view is left pending. Calibrated: the excluded-element detector must see a class
 //      injected onto the ad slot and the hero, or the run fails loudly.
+import { ADS_LIVE } from '../src/ads.ts';
+
 const BASE = process.env.BASE || 'http://localhost:4321';
 
 const WIDTHS = [320, 390, 768, 1024, 1440];
 const ANIMATED = '.toy, .spark, .tilt-a, .tilt-b, .tilt-c';
 const expectedColumns = (w) => (w >= 1100 ? 7 : w >= 640 ? 4 : 2);
-const expectedSlotHeight = (w) => (w >= 1100 ? 256 : 106);
+const expectedSlotHeight = (w) => (ADS_LIVE ? (w >= 1100 ? 256 : 106) : 0);
 
 // One evaluate body, returned raw so the two launches' rows are comparable. `return` is
 // load-bearing: driver.mjs wraps the body in an async function, an expression without it reads

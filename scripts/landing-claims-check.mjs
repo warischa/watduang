@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const { games, featuredGame, popularGames } = await import(path.join(repoRoot, 'src/games/manifest.ts'));
 const { categories } = await import(path.join(repoRoot, 'src/games/categories.ts'));
+const { ADS_LIVE } = await import(path.join(repoRoot, 'src/ads.ts'));
 const categorySlugs = Object.keys(categories);
 
 const normalizeText = (s) => s.replace(/\s+/g, ' ').trim();
@@ -161,6 +162,12 @@ function scanHomeLinks(distDir) {
 // and nothing else proved the page was built: deleting src/pages/game/<id>/play.astro while the
 // module keeps its route shipped 404 cards on an otherwise green build (REFUTE finding 2026-08-29).
 // The shape check guards the same failure on the home page, which has no href scan of its own.
+// The built <title> must be the module's seo.title. Since ADR-0050 ruling 2 deleted the party landings
+// the play route is the game's only URL, so its title is the line a search result and a share card
+// show; 14 routes kept an app-view title written to tell them apart from landings that no longer exist.
+// A game with a setupRoute is exempt: its setup page carries seo.title and the play route is its screen.
+const unescapeHtml = (s) =>
+  s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 function scanPlayRoutes(distDir) {
   const problems = [];
   for (const g of games) {
@@ -173,11 +180,22 @@ function scanPlayRoutes(distDir) {
       });
       continue;
     }
-    if (!fs.existsSync(path.join(distDir, 'game', g.id, 'play', 'index.html'))) {
+    const file = path.join(distDir, 'game', g.id, 'play', 'index.html');
+    if (!fs.existsSync(file)) {
       problems.push({
         page: g.id,
         kind: 'play-route-missing',
         text: `dist/game/${g.id}/play/index.html missing while the module declares playRoute — home and category cards 404`,
+      });
+      continue;
+    }
+    if (g.setupRoute) continue;
+    const title = fs.readFileSync(file, 'utf8').match(/<title>([\s\S]*?)<\/title>/)?.[1];
+    if (title === undefined || unescapeHtml(title) !== g.seo.title) {
+      problems.push({
+        page: g.id,
+        kind: 'play-route-title',
+        text: `dist/game/${g.id}/play/: <title> is "${title ?? '(none)'}", must be the module's seo.title "${g.seo.title}"`,
       });
     }
   }
@@ -443,9 +461,27 @@ function scanAds(distDir, gameList = games) {
   return problems;
 }
 
+// ---- no empty ad box while ads are off (ADR-0081) ------------------------------------------------
+// Off, the only ad markup a built page may carry is AdMarker.astro's bare element, byte for byte: any
+// other attribute (a page's scoped-style hash, an inline min-height, a second class) is a box that
+// takes space, and the label is the placeholder's text. On, the pages own their slots and this passes.
+const AD_MARKER = '<div class="ad-slot" aria-hidden="true"></div>';
+function scanEmptyAdBoxes(distDir, adsLive = ADS_LIVE) {
+  if (adsLive) return [];
+  const problems = [];
+  for (const rel of fs.readdirSync(distDir, { recursive: true }).filter((f) => f.endsWith('.html')).sort()) {
+    const html = fs.readFileSync(path.join(distDir, rel), 'utf8').replaceAll(AD_MARKER, '');
+    if (/class="[^"]*\bad-(?:slot|label|band|rail|billboard)\b|ช่องโฆษณา/.test(html)) {
+      problems.push({ page: rel, kind: 'empty-ad-box', text: `dist/${rel}: renders an ad box while ADS_LIVE is off (src/ads.ts, ADR-0081)` });
+    }
+  }
+  return problems;
+}
+
 function scanAll(distDir, stats) {
   return [
     ...scanAds(distDir),
+    ...scanEmptyAdBoxes(distDir),
     ...scanCategoryFilter(distDir),
     ...scanCopy(distDir),
     ...scanHomeLinks(distDir),
@@ -537,13 +573,13 @@ function buildFixtureDist(
     if (!g.playRoute) continue;
     const dir = path.join(root, 'game', g.id, 'play');
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), '<html></html>');
+    fs.writeFileSync(path.join(dir, 'index.html'), `<html><title>${g.seo.title}</title></html>`);
   }
   // gh#304: every setup page, with the site's ad slot when its game says ads.
   for (const g of games) {
     if (!g.setupRoute) continue;
     fs.mkdirSync(path.join(root, pageOf(g.setupRoute), '..'), { recursive: true });
-    fs.writeFileSync(path.join(root, pageOf(g.setupRoute)), g.ads ? '<html><div class="ad-slot" aria-hidden="true">ช่องโฆษณา</div></html>' : '<html></html>');
+    fs.writeFileSync(path.join(root, pageOf(g.setupRoute)), g.ads ? `<html>${AD_MARKER}</html>` : '<html></html>');
   }
 }
 
@@ -617,11 +653,50 @@ function selftest() {
       reset();
     }
 
+    // calibration 5a: a play route that is the game's only URL ships a title other than seo.title, or
+    // ships none. The setup-page game beside it carries its own title and must stay out of the problems.
+    {
+      const only = games.find((g) => g.playRoute && !g.setupRoute);
+      const staged = games.find((g) => g.playRoute && g.setupRoute);
+      for (const head of [`<title>${only.names.th}</title>`, '']) {
+        buildFixtureDist(tmp, { [slugA]: copyOf(slugA, gamesA), [slugB]: copyOf(slugB, gamesB) });
+        fs.writeFileSync(path.join(tmp, pageOf(only.playRoute)), `<html>${head}</html>`);
+        if (staged) fs.writeFileSync(path.join(tmp, pageOf(staged.playRoute)), '<html><title>stage</title></html>');
+        const wrong = scanAll(tmp);
+        assert.deepEqual(wrong.map((p) => [p.page, p.kind]), [[only.id, 'play-route-title']], `a wrong play-route title must be the one problem, got ${JSON.stringify(wrong)}`);
+        console.log(`PASS calibrated red — play-route title: ${wrong[0].text}`);
+        reset();
+      }
+    }
+
+    // calibration 5c (ADR-0081): each way a box can come back while ads are off, one per attribute that
+    // gives it space or text, beside the bare marker that must stay green; and none of them reds when on.
+    {
+      buildFixtureDist(tmp, { [slugA]: copyOf(slugA, gamesA), [slugB]: copyOf(slugB, gamesB) });
+      const page = path.join(tmp, 'tool', 'x', 'index.html');
+      fs.mkdirSync(path.dirname(page), { recursive: true });
+      fs.writeFileSync(page, `<html>${AD_MARKER}</html>`);
+      assert.deepEqual(scanEmptyAdBoxes(tmp, false), [], 'the bare marker must stay green while ads are off');
+      const boxes = [
+        '<div class="ad-slot" aria-hidden="true" data-astro-cid-x></div>',
+        '<div class="ad-slot" aria-hidden="true" style="min-height: 250px;"></div>',
+        '<div class="ad-band" data-astro-cid-x></div>',
+        '<p>ช่องโฆษณา</p>',
+      ];
+      for (const box of boxes) {
+        fs.writeFileSync(page, `<html>${AD_MARKER}${box}</html>`);
+        assert.deepEqual(scanEmptyAdBoxes(tmp, false).map((p) => p.kind), ['empty-ad-box'], `must red while ads are off: ${box}`);
+        assert.deepEqual(scanEmptyAdBoxes(tmp, true), [], `must pass while ads are on: ${box}`);
+      }
+      console.log(`PASS calibrated red — ${boxes.length} forms of an empty ad box while ads are off, bare marker green`);
+      reset();
+    }
+
     // calibration 5b (gh#304): an ad slot on a play route, and a setup page that lost its ad slot.
     {
       const routed = games.find((g) => g.setupRoute && g.ads) ?? games.find((g) => g.playRoute);
       buildFixtureDist(tmp, { [slugA]: copyOf(slugA, gamesA), [slugB]: copyOf(slugB, gamesB) });
-      fs.writeFileSync(path.join(tmp, pageOf(routed.playRoute)), '<html><div class="ad-slot" aria-hidden="true">ช่องโฆษณา</div></html>');
+      fs.writeFileSync(path.join(tmp, pageOf(routed.playRoute)), `<html><title>${routed.seo.title}</title>${AD_MARKER}</html>`);
       const onPlay = scanAll(tmp);
       assert.deepEqual(onPlay.map((p) => p.kind), ['ad-on-play-route'], `an ad on a play route must be the one problem, got ${JSON.stringify(onPlay)}`);
       console.log(`PASS calibrated red — ad slot on a play route: ${onPlay[0].text}`);

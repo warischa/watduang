@@ -1,6 +1,6 @@
 # ADR-0037 — "no slot on the play screen" was never "no slot on the page"
 
-Status: accepted · 2026-08-25 · gh#82 · implements the decision in issues #5, #10, #13
+Status: accepted · 2026-08-25 · gh#82 · implements the decision in issues #5, #10, #13 · Narrowed by: [ADR-0081](0081-ad-slots-render-only-while-ads-are-live.md) (nothing is reserved while ads are off)
 
 ## Context
 

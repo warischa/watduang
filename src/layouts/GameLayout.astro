@@ -4,6 +4,8 @@ import LeaveConfirm from '../shell/LeaveConfirm.astro';
 import PassPhone from '../shell/PassPhone.astro';
 import GameNav from '../components/GameNav.astro';
 import PageChrome from '../components/PageChrome.astro';
+import AdMarker from '../components/AdMarker.astro';
+import { ADS_LIVE } from '../ads';
 import { categories } from '../games/categories';
 import type { GameModule } from '../games/types';
 
@@ -126,7 +128,7 @@ const howToJsonLd = {
       {/* gh#76 — the design's ad strip: ground #f3efe4 (a literal with a comment — no token exists and
            the brief forbids adding one), min-height 60px, strong top rule. Stays unrendered while every
            game ships ads: false (validate-games.mjs), which is also why it carries no placeholder copy. */}
-      {game.ads && <div class="ad-slot" aria-hidden="true"></div>}
+      {game.ads && (ADS_LIVE ? <div class="ad-slot" aria-hidden="true"></div> : <AdMarker />)}
     </section>
   </main>
 

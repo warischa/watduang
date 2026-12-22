@@ -14,6 +14,8 @@
 // its proposal sheet's owner pick approved; its policy link label is gh#295 B1's board copy). All motion is CSS only (ADR-0005: no inline
 // page script); today's motion stops under prefers-reduced-motion, newer effects reduce.
 import Base from '../layouts/Base.astro';
+import AdMarker from '../components/AdMarker.astro';
+import { ADS_LIVE } from '../ads';
 import PageChrome from '../components/PageChrome.astro';
 import HomeHero from '../components/landing/HomeHero.astro';
 import Section from '../components/landing/Section.astro';
@@ -101,7 +103,7 @@ const featured = withArt(featuredGame);
     {/* The one ad slot canvas D marks, under the hero (owner ruling 2026-10-04 on gh#244: one slot,
         as drawn). The height is reserved, fixed rather than a floor (ADR-0024), so a real unit
         replacing this placeholder shifts nothing above it. */}
-    <div class="wrap ad-slot" aria-hidden="true">ช่องโฆษณา</div>
+    {ADS_LIVE ? <div class="wrap ad-slot" aria-hidden="true">ช่องโฆษณา</div> : <AdMarker />}
 
     <div class="wrap popular">
       <Section id="popular" heading={popularGroup.heading}>

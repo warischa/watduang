@@ -150,6 +150,7 @@ function validateGames(games, checkRoot, categories, noAdRequest = NO_AD_REQUEST
 
     if (!isStr(g?.seo?.title)) err('seo.title', 'must be a non-empty string');
     if (!isStr(g?.seo?.description)) err('seo.description', 'must be a non-empty string');
+    else if (g.seo.description === g.seo.title) err('seo.description', 'repeats seo.title, must say how the game is played');
     if (!Array.isArray(g?.seo?.steps) || g.seo.steps.length < 3 || !g.seo.steps.every(isStr)) {
       err('seo.steps', 'must be an array of at least 3 non-empty strings');
     }
@@ -390,6 +391,7 @@ function selftest() {
       { field: 'keywords', mutate: (g) => ({ ...g, keywords: ['party', 1] }), expect: /keywords must be an array of strings/ },
       { field: 'seo.title', mutate: (g) => ({ ...g, seo: { ...g.seo, title: '' } }), expect: /seo\.title must be a non-empty string/ },
       { field: 'seo.description', mutate: (g) => ({ ...g, seo: { ...g.seo, description: '' } }), expect: /seo\.description must be a non-empty string/ },
+      { field: 'seo.description (repeats the title)', mutate: (g) => ({ ...g, seo: { ...g.seo, description: g.seo.title } }), expect: /seo\.description repeats seo\.title/ },
       { field: 'seo.steps (too few)', mutate: (g) => ({ ...g, seo: { ...g.seo, steps: ['หนึ่ง', 'สอง'] } }), expect: /seo\.steps must be an array of at least 3 non-empty strings/ },
       { field: 'og (not a string)', mutate: (g) => ({ ...g, og: '' }), expect: /og must be a non-empty string/ },
       { field: 'cardArt (missing in an art-slot category)', mutate: (g) => ({ ...g, cardArt: undefined }), expect: /cardArt is required in category "party"/ },

@@ -25,6 +25,7 @@
 // page file serves every category through getStaticPaths over the manifest keys (gh#74 / ADR-0032).
 // No script of any kind (ADR-0005).
 import Base from '../../layouts/Base.astro';
+import { ADS_LIVE } from '../../ads';
 import PageChrome from '../../components/PageChrome.astro';
 import { categories } from '../../games/categories';
 import type { CategoryMeta } from '../../games/categories';
@@ -89,13 +90,15 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
       </div>
     </header>
 
-    <div class="ad-band">
-      <div class="ad-slot ad-billboard" aria-hidden="true">
-        <span class="ad-label">ช่องโฆษณา</span>
+    {ADS_LIVE && (
+      <div class="ad-band">
+        <div class="ad-slot ad-billboard" aria-hidden="true">
+          <span class="ad-label">ช่องโฆษณา</span>
+        </div>
       </div>
-    </div>
+    )}
 
-    <div class="body-grid">
+    <div class:list={['body-grid', !ADS_LIVE && 'no-ads']}>
       <div class="col">
         <section>
           <div class="list-head" id="games">
@@ -232,11 +235,13 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
         </section>
       </div>
 
-      <aside class="ad-rail">
-        <div class="ad-slot ad-rail-slot" aria-hidden="true">
-          <span class="ad-label">ช่องโฆษณา</span>
-        </div>
-      </aside>
+      {ADS_LIVE && (
+        <aside class="ad-rail">
+          <div class="ad-slot ad-rail-slot" aria-hidden="true">
+            <span class="ad-label">ช่องโฆษณา</span>
+          </div>
+        </aside>
+      )}
     </div>
   </main>
   </PageChrome>
@@ -435,6 +440,13 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
     align-items: start;
     padding-block-end: 48px;
     box-sizing: content-box;
+  }
+
+  /* ADR-0081: with no ads the rail column goes and the list takes the whole 1280px row, so both its
+     edges stay in line with the header. The top padding is the ad band's own, which set this gap. */
+  .body-grid.no-ads {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 40px;
   }
 
   .col {
@@ -712,6 +724,7 @@ const { category, meta, otherCategories, games } = Astro.props as Props;
     .lineup { display: none; }
     .jump { align-self: stretch; }
     [data-group] .ad-band { padding-block: 20px; }
+    [data-group] .body-grid.no-ads { padding-block-start: 20px; }
     [data-group] .game-card {
       display: grid;
       grid-template-columns: clamp(84px, 27vw, 130px) minmax(0, 1fr);

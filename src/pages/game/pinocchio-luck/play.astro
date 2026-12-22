@@ -1,8 +1,7 @@
 ---
 // The full-screen play route: the pinocchio-luck mockup itself, served through this site so it gets a
 // real URL, a real <head>, and a bundler that turns its inline <script> into an external module the
-// CSP admits. `/game/pinocchio-luck/` keeps the crawlable page — how-to-play prose, JSON-LD, the ad
-// slot — and links here; this page is the app view and carries no chrome of its own.
+// CSP admits. It carries no chrome, and since ADR-0050 ruling 2 it is the game's only URL.
 //
 // ONE FILE PER GAME, not a [id] route. Each mockup's stylesheet styles bare `body` and generic class
 // names of its own, so a dynamic route would load every game's sheet on every play page and let them
@@ -11,8 +10,7 @@
 //
 // INDEXABLE, deliberately: src/pages/noindex.test.mjs allows noindex on 404.astro alone, because on a
 // site whose business model is organic search a page that deindexes itself is the worst available
-// outcome. The two URLs are differentiated by title instead — this one is the app view,
-// `/game/pinocchio-luck/` is the landing page that explains the game.
+// outcome.
 import Base from '../../../layouts/Base.astro';
 // gh#144 — the shared exit X, page chrome outside the mockup root. One component for every play
 // route; it brings its own style and its own arm gate.
@@ -27,13 +25,10 @@ import '../../../play/pinocchio-luck/overrides.css';
 // the manifest only decides which modules get a landing URL.
 import game from '../../../games/pinocchio-luck';
 
-// `names.th`, not `title`: the module has no `title` field, and reading one puts the literal string
-// "undefined" at the front of the built <title>.
-const title = `${game.names.th} — เล่นเต็มจอ`;
 const description = game.seo.description;
 ---
 
-<Base title={title} description={description} ogImage={`/og/${game.og}`} chrome>
+<Base title={game.seo.title} description={description} ogImage={`/og/${game.og}`} chrome>
   <PlayExit />
   <Fragment set:html={markup} />
   <PlayerScreen poster={game.cardArt} />

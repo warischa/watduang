@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AdMarker from '../../components/AdMarker.astro';
+import { ADS_LIVE } from '../../ads';
 import ToolNameEntry from '../../components/ToolNameEntry.astro';
 import GameNav from '../../components/GameNav.astro';
 import PageChrome from '../../components/PageChrome.astro';
@@ -59,7 +61,7 @@ import ToolHeader from '../../components/ToolHeader.astro';
 
       {/* Ad always sits below the tool (ADR-0004) · the inline min-height reserves space so content does
            not jump on load; the one label is shared by every tool page. */}
-      <div class="ad-slot" aria-hidden="true" style="min-height: 250px;">ช่องโฆษณา</div>
+      {ADS_LIVE ? <div class="ad-slot" aria-hidden="true" style="min-height: 250px;">ช่องโฆษณา</div> : <AdMarker />}
 
       <section id="how-to-use">
         <h2>วิธีใช้</h2>
