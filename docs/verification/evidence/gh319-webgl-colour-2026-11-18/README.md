@@ -39,6 +39,10 @@ fixes and the measurement the rows were re-admitted from.
   little in-band — a fireworks fade changed >1000 px total yet only ~700 gold). So the sampler collects
   **6 moving pairs** (`windowPairs`) and keeps the one with the highest **in-band** changed count, scored
   with the row's own band via the exported `inBandCount`. Both reads of every scored pair are mid-motion.
+  **Changed 2026-12-22:** six pairs end the window only when the best of them reaches the row's
+  `minPixels`; otherwise the sampler keeps looking until one does or the 20 s cap runs out, which is the
+  contract "Not covered" already stated. CI run 50992895096 read six pairs across fading bursts (best 1152
+  of 1500) on a prize-fireworks page identical to the live one. No bound moved.
 - **Sample ages:** a driven reveal ages from its press stamp (`window.__revealPressAt`, set by
   `clickWhenArmed`); a screen route has no press and is sampled in live post-handover play (ages null).
   The ages below are the strongest pair's, per run. The window waits through idle/lulls, so intermittent

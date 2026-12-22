@@ -641,19 +641,25 @@ const READBACK = (stubDraw) => `
 // the bright family, reading a healthy reveal as painting little. So the sampler collects windowPairs
 // pairs with substantial motion (changedTotal >= motionFloor), skips static idle/lull pairs, and keeps
 // the one whose IN-BAND changed count is highest: the bright family at its strongest moving moment.
+// Six moving pairs is where a STRONG window ends, not a weak one. When none of them reached the row's
+// minPixels the sampler keeps looking until one does or the cap runs out: "never reaches minPixels within
+// the cap" is the contract the seeding evidence states, and stopping at six broke it. CI run 50992895096
+// (2026-12-22) read six pairs across fading bursts, best 1152 of the 1500 prize-fireworks needs, and
+// failed a page whose files matched the live site's byte for byte. A reveal that paints too little still
+// FAILs -- it now takes the whole cap to say so.
 // Stationary chrome/HUD (identical across a pair) contributes nothing to any pair. A driven reveal ages
 // from its press stamp (window.__revealPressAt, set by clickWhenArmed); a screen route has no press and is
 // already in live post-handover play (ages null). Each read is inside an animation frame (the drawing
 // buffer is cleared once presented, as READBACK documents). litHueBin / changedHistogram / inBand /
 // inBandCount are stringified from the exported pure functions: the page runs the same text the tests pin.
-export const COLOUR_DIFF = ({ hue = null, band = 60, motionFloor = MOTION_FLOOR, windowPairs = 6, gapMs = DIFF_GAP_MS, capMs = 20000, retryMs = 250, waitForMotion = true } = {}) => `/* colour-diff */
+export const COLOUR_DIFF = ({ hue = null, band = 60, minPixels = null, motionFloor = MOTION_FLOOR, windowPairs = 6, gapMs = DIFF_GAP_MS, capMs = 20000, retryMs = 250, waitForMotion = true } = {}) => `/* colour-diff */
   const HUE_BINS = ${HUE_BINS}; const BIN_DEG = ${BIN_DEG};
   const litHueBin = ${litHueBin.toString()};
   const changedHistogram = ${changedHistogram.toString()};
   const inBand = ${inBand.toString()};
   const inBandCount = ${inBandCount.toString()};
   const resolveGLContext = ${resolveGLContext.toString()};
-  const HUE = ${hue == null ? 'null' : hue}; const BAND = ${band};
+  const HUE = ${hue == null ? 'null' : hue}; const BAND = ${band}; const ENOUGH = ${minPixels == null ? 0 : minPixels};
   const deadline = performance.now() + ${capMs};
   const canvases = [...document.querySelectorAll('canvas')];
   let c = null, gl = null;
@@ -682,7 +688,8 @@ export const COLOUR_DIFF = ({ hue = null, band = 60, motionFloor = MOTION_FLOOR,
     while (B.t - A.t < ${gapMs} && B.t <= deadline) B = await readFrame();
     return { A, B };
   };
-  // Collect up to windowPairs pairs with SUBSTANTIAL motion (changedTotal >= motionFloor) and keep the one
+  // Collect windowPairs pairs with SUBSTANTIAL motion (changedTotal >= motionFloor), more while the best is
+  // still under ENOUGH (the row's minPixels), and keep the one
   // whose IN-BAND changed count is highest -- the bright family at its strongest moving moment, not a lull
   // or a weak fade (a fireworks round can change >1000 px total while only ~700 are gold; a single pair
   // would read that as painting little). A static idle/intro (changedTotal < motionFloor) is skipped, so
@@ -699,7 +706,7 @@ export const COLOUR_DIFF = ({ hue = null, band = 60, motionFloor = MOTION_FLOOR,
       movingPairs += 1;
       const score = HUE == null ? d.changedTotal : inBandCount(d.changedHist, HUE, BAND);
       if (score > bestScore) { bestScore = score; best = { pair, d }; }
-      if (movingPairs >= ${windowPairs}) break;
+      if (movingPairs >= ${windowPairs} && bestScore >= ENOUGH) break;
     } else {
       motionRetries += 1;
       await new Promise((r) => setTimeout(r, ${retryMs}));
@@ -1002,7 +1009,7 @@ export async function measureRoute(params) {
     // stub leg does not burn the cap per route. A non-blank reveal samples the strongest moving pair in
     // its row's band (no row yet -> score by total motion, so a seeding run still records a sample).
     const row = colourRows[route] ?? null;
-    const diff = await evaluate(COLOUR_DIFF({ hue: row ? row.hue : null, band: row ? row.band : 60, waitForMotion: measured.nonBlank !== false }));
+    const diff = await evaluate(COLOUR_DIFF({ hue: row ? row.hue : null, band: row ? row.band : 60, minPixels: row ? row.minPixels : null, waitForMotion: measured.nonBlank !== false }));
     colourSample = diff.error ? null : (diff.value ?? null);
   }
   // 5. The FINAL snapshot, taken after the readback and the colour sample: a draw while held, a policy

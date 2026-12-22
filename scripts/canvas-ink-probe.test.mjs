@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { classify, judge, RECORDED_IDLE, INK_COLOUR_FLOOR } from './canvas-ink-probe.mjs';
+import { classify, judge, pressBody, walkRoute, RECORDED_IDLE, INK_COLOUR_FLOOR, UNLOCK_CAP_MS } from './canvas-ink-probe.mjs';
 
 const drewRow = (id) => ({ id, verdict: 'DREW', reason: 'x', clearCalls: 9 });
 const blankRow = (id) => ({ id, verdict: 'BLANK', reason: 'x', clearCalls: 9 });
@@ -101,4 +101,78 @@ test('a derived route nobody walked reds, and a subset run cannot claim the set'
   const derivedIds = derivedWith('a', 'b');
   assert.match(judge([drewRow('a'), ...idleRows()], { stubbed: false, derivedIds }).join('\n'), /b: derived .* never walked/);
   assert.deepEqual(judge([drewRow('a')], { stubbed: false, derivedIds, full: false }), []);
+});
+
+// ---- the walk, over a scripted page ---------------------------------------------------------------
+// The press body is RUN against these fakes rather than matched as text, so what is pinned is the
+// button it clicks. Time is the script's own clock: `at` is when a screen unlocks or changes.
+const URL_UNDER_TEST = 'http://x/game/r/play/';
+const READ_INK = { canvasSeen: true, paintCalls: 9, coverage: 1, colours: 40 };
+/** screens: [{ text, unlocksAfter, opens }] -- one button each. `opens` is the screen a press leads to,
+ *  after `lag` ms. `ink(screenIndex)` is what window.__ink holds while that screen is up. */
+function scriptedPage(screens, ink = () => null) {
+  let t = 0;
+  let at = 0;
+  let since = 0;
+  const pending = [];
+  const presses = [];
+  const settleTo = () => { while (pending.length && pending[0].t <= t) { const n = pending.shift(); at = n.to; since = n.t; } };
+  const evaluate = async (body) => {
+    settleTo();
+    if (body === 'return location.pathname;') return { value: '/game/r/play/' };
+    if (body.startsWith('return window.__ink')) return { value: ink(at) };
+    const screen = screens[at];
+    const button = {
+      textContent: screen.text, disabled: t - since < (screen.unlocksAfter ?? 0), closest: () => null,
+      getBoundingClientRect: () => ({ width: 200, height: 60, top: 10 }),
+      click: () => { presses.push(at); if (screen.opens !== undefined) pending.push({ t: t + (screen.lag ?? 0), to: screen.opens }); },
+    };
+    const root = { innerText: screen.text, querySelectorAll: () => [button] };
+    const run = new Function('document', 'getComputedStyle', body);
+    return { value: run({ querySelector: () => root, body: root }, () => ({ visibility: 'visible', display: 'block' })) };
+  };
+  return { presses, clock: () => t, walk: () => walkRoute({ evaluate, url: URL_UNDER_TEST, sleep: async (ms) => { t += ms; }, now: () => t }) };
+}
+
+test('a button that unlocks late is waited for and pressed, not read as the end of the walk', async () => {
+  const onGame = (at) => (at === 2 ? READ_INK : { canvasSeen: false });
+  const prompt = scriptedPage([{ text: 'setup', opens: 1 }, { text: 'hand over', unlocksAfter: 400, opens: 2 }, { text: 'game' }], onGame);
+  await prompt.walk();
+  assert.deepEqual(prompt.presses.slice(0, 3), [0, 1, 2], 'POSITIVE CONTROL: a page that unlocks on time reaches its game screen');
+  const late = scriptedPage([{ text: 'setup', opens: 1 }, { text: 'hand over', unlocksAfter: 1600, opens: 2 }, { text: 'game' }], onGame);
+  await late.walk();
+  assert.deepEqual(late.presses.slice(0, 3), [0, 1, 2], 'the walk quit on a hand-over button that was only locked');
+});
+
+test('a screen that changes after the settle is not stepped past: its first button is still the one pressed', async () => {
+  const page = scriptedPage([{ text: 'setup', opens: 1, lag: 1300, unlocksAfter: 0 }, { text: 'game' }], (at) => (at === 1 ? READ_INK : { canvasSeen: false }));
+  await page.walk();
+  assert.deepEqual(page.presses, [0, 1], 'the late screen kept the old screen\'s step count, and its only button was skipped');
+});
+
+test('a button that never unlocks still ends the walk unread, within the cap and saying what was locked', async () => {
+  const page = scriptedPage([{ text: 'setup', opens: 1 }, { text: 'hand over', unlocksAfter: Infinity }], () => ({ canvasSeen: false }));
+  const end = await page.walk();
+  assert.deepEqual(page.presses, [0]);
+  assert.match(end.walkEnd, /no button to press within 5000ms after 1 press\(es\), 1 still locked/);
+  assert.ok(page.clock() >= UNLOCK_CAP_MS && page.clock() < UNLOCK_CAP_MS + 2000, `the walk ran ${page.clock()}ms`);
+  assert.equal(classify({ canvasSeen: false }).verdict, 'UNMEASURED', 'and the row is still a red, never a pass');
+});
+
+test('a route already read does not spend the wait: nothing to press ends its walk at once', async () => {
+  const page = scriptedPage([{ text: 'game' }], () => READ_INK);
+  assert.deepEqual(await page.walk(), { walkError: null, walkEnd: 'nothing left to press' });
+  assert.ok(page.clock() < 1000, `a read route waited ${page.clock()}ms for a button it does not need`);
+});
+
+test('the walk reds by throwing when the location cannot be read, and stops when a press leaves the route', async () => {
+  const answers = (location) => async (body) => {
+    if (body === 'return location.pathname;') return location;
+    if (body.includes('/* ink-press */')) return { value: { found: true, signature: 's', skip: 0 } };
+    return { value: null };
+  };
+  const go = (location) => walkRoute({ evaluate: answers(location), url: URL_UNDER_TEST, sleep: async () => {} });
+  await assert.rejects(go({ error: 'Target closed' }), /Target closed/);
+  assert.deepEqual(await go({ value: '/' }), { walkError: 'a press navigated to /', walkEnd: null });
+  assert.ok(pressBody(null, 0).startsWith('/* ink-press */'), 'the scripted page above recognises the body by this mark');
 });
