@@ -26,6 +26,8 @@ Pure logic lives at `src/tools/<slug>.ts` with a test alongside; the page is a `
 
 Tool pages **carry ads, placed below the tool** — matching #8, which names the hub and setup/rules/post-game as real inventory. Space is reserved with `min-height`, and injection above content is forbidden.
 
+Narrowed 2026-12-22: nothing is reserved while ads are off ([ADR-0081](0081-ad-slots-render-only-while-ads-are-live.md)).
+
 Honest admission: spinning the wheel has the same reveal beat as a game screen. The argument that "a tool is used solo, so there's no phone-passing beat" isn't 100% clean.
 
 ## Consequences

@@ -18,6 +18,8 @@
 // Not shell-rendered: getStaticPaths in src/pages/game/[id].astro builds no /game/<id>/ page for a game
 // with a playRoute, so this file is the only page at this URL.
 import Base from '../../../layouts/Base.astro';
+import AdMarker from '../../../components/AdMarker.astro';
+import { ADS_LIVE } from '../../../ads';
 import PageChrome from '../../../components/PageChrome.astro';
 import GameNav from '../../../components/GameNav.astro';
 import { byId } from '../../../games/manifest';
@@ -55,7 +57,7 @@ const howToJsonLd = {
         <h1 class="h1">{game.names.th}</h1>
         <p class="lead">คัดออกทีละรอบจนเหลือ 5 คนสุดท้าย แล้วชิงรางวัลบนจอใหญ่ ทุกคนมีโอกาสเท่ากันทุกรอบ</p>
       </div>
-      {game.ads && <div class="ad-slot" aria-hidden="true">ช่องโฆษณา</div>}
+      {game.ads && (ADS_LIVE ? <div class="ad-slot" aria-hidden="true">ช่องโฆษณา</div> : <AdMarker />)}
 
       <form id="pd-setup" novalidate data-play={game.playRoute}>
         <section class="step" aria-labelledby="pd-h1">

@@ -65,6 +65,8 @@ In English: on one real phone, play `timebomb` for real — start → pass it ar
 
 ⚠ **Do not paste Google's activation snippet into a page.** AdSense gives you an inline `<script>` block. This site's CSP sets no `'unsafe-inline'` in `script-src` by design, and CI has a gate that fails the build on any inline page script ([ADR-0005](adr/0005-page-js-must-never-inline.md); the gate is the "CSP inline-script gate (dist artifact)" step in `.github/workflows/ci.yml`). The ad tag has to be integrated as an **external, self-hosted script file** served under `'self'`, exactly like the site's own `_astro/*.js` bundles. Pasting the snippet inline will fail CI, and loosening the CSP to make it pass is the one fix that is not allowed.
 
+⚠ **The ad boxes are switched off until this section is done.** The commit that adds the ad code also sets `ADS_LIVE` to `true` in `src/ads.ts`; every page then reserves its slot again ([ADR-0081](adr/0081-ad-slots-render-only-while-ads-are-live.md)).
+
 ⚠ **Pages that carry `ads: false` keep it.** That flag is a deliberate content-policy decision, not an oversight — see [#5](https://github.com/warischa/watduang/issues/5). Enabling ads there is a separate decision with legal and policy weight, never a side effect of switching AdSense on.
 
 **How you know it worked:** the AdSense dashboard shows your site as **Ready** (not "Getting ready" or "Needs attention"), and you have a `ca-pub-` publisher ID in hand. Nothing on the live site changes yet at that point — wiring the ID into the site is the implementation step this section unblocks, not part of this section.

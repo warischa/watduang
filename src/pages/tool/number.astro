@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AdMarker from '../../components/AdMarker.astro';
+import { ADS_LIVE } from '../../ads';
 import GameNav from '../../components/GameNav.astro';
 import PageChrome from '../../components/PageChrome.astro';
 import ToolHeader from '../../components/ToolHeader.astro';
@@ -52,7 +54,7 @@ import ToolHeader from '../../components/ToolHeader.astro';
          and nothing may be injected above content
          Clearance vs a controls-driven layout shift here is verified by hand only, not in CI.
          See scripts/ad-slot-grid-probe.mjs. */}
-    <div class="ad-slot" aria-hidden="true" style="min-height: 250px;">ช่องโฆษณา</div>
+    {ADS_LIVE ? <div class="ad-slot" aria-hidden="true" style="min-height: 250px;">ช่องโฆษณา</div> : <AdMarker />}
 
     <section id="how-to-use">
       <h2>วิธีใช้</h2>

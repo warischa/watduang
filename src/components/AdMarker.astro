@@ -1,0 +1,7 @@
+---
+// Where an ad slot goes while ADS_LIVE is off (ADR-0081). It carries no style on purpose: a page's
+// scoped .ad-slot rules do not reach a child component, so this is an empty zero-height box in flow.
+// It stays in the page because the reflow and live-region probes measure from the .ad-slot element.
+---
+
+<div class="ad-slot" aria-hidden="true"></div>

@@ -23,7 +23,11 @@
 //   3. AD HEIGHTS — the billboard slot and the rail slot reserve their height at 1440px (the
 //      artboard's own width; the rail only exists there), and below the 1100px the artboard names
 //      the rail is not rendered at all (absent, not merely unstuck) while the billboard keeps its
-//      height at phone widths.
+//      height at phone widths. While ADS_LIVE is off (ADR-0081) neither slot nor the rail is
+//      rendered at any width, and across the desktop band the list column fills the row the rail
+//      left, so no empty column stays beside it.
+import { ADS_LIVE } from '../src/ads.ts';
+
 const BASE = process.env.BASE || 'http://localhost:4321';
 const PAGES = ['fortune', 'party'];
 
@@ -168,8 +172,13 @@ export default async function (session) {
       noSidewaysScrollDesktopBand: band.length === PAGES.length * DESKTOP_BAND.length &&
         band.every((b) => b.innerWidth === b.width && noScroll(b)),
       railAbsentBelow1100: narrow.every((n) => !n.r.railRendered || n.r.railDisplay === 'none'),
-      billboardReservesHeightAt1440: heightVerdict.every((h) => h.billboardHeight >= 250),
-      railReservesHeightAt1440: heightVerdict.every((h) => h.railRenderedAt1440 && h.railSlotHeight >= 250),
+      billboardMatchesAdSwitch: ADS_LIVE
+        ? heightVerdict.every((h) => h.billboardHeight >= 250)
+        : [...rows, ...band].every((r) => r.slots.length === 0),
+      railMatchesAdSwitch: ADS_LIVE
+        ? heightVerdict.every((h) => h.railRenderedAt1440 && h.railSlotHeight >= 250)
+        : [...rows, ...band].every((r) => !r.railRendered) && band.every((b) =>
+          b.align.colWidth > 0 && Math.abs(b.align.colWidth - (b.align.body.right - b.align.body.left)) <= 0.5),
       accent: accentVerdict,
       overflowDetectorCalibration: calibrationClean ? 'red-then-clean on every width and page' : 'CALIBRATION FAILED',
     },
