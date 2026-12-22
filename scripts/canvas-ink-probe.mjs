@@ -261,31 +261,85 @@ const HELPERS = `
 // The press loop carries NO per-route knowledge, the same shape scripts/play-screen-fit-probe.mjs
 // walks with: press the largest visible non-header button, and when a press changes nothing step to
 // the next-largest instead of pressing the same toggle forever.
-const clickTransition = (skip) => `
+//
+// Whether the last press changed the screen is decided HERE, in the same task as the click, and not by
+// a read taken a fixed time after it: a page short of CPU can change its screen after that read, and
+// stepping past the only button of the new screen then ends the walk.
+export const pressBody = (pressedOn, stepped) => `/* ink-press */
   ${HELPERS}
   const root = document.querySelector(ROOT_SEL) || document.body;
-  const cands = [...root.querySelectorAll('button:not([disabled])')].filter((b) => {
+  const signature = (root.innerText || '').replace(/[0-9]+/g, '').replace(/\\s+/g, ' ').trim().slice(0, 400);
+  const skip = signature === ${JSON.stringify(pressedOn)} ? ${JSON.stringify(stepped)} : 0;
+  const shown = [...root.querySelectorAll('button')].filter((b) => {
     const r = b.getBoundingClientRect();
     return r.width > 60 && r.height > 30 && r.top >= 0 && !b.closest('header') && visible(b);
-  }).sort((a, z) => {
+  });
+  const cands = shown.filter((b) => !b.disabled).sort((a, z) => {
     const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect();
     return rz.width * rz.height - ra.width * ra.height;
   });
-  const btn = cands[${JSON.stringify(skip)}];
-  if (!btn) return { found: false };
+  const btn = cands[skip];
+  if (!btn) return { found: false, locked: shown.length - cands.length };
   btn.click();
-  return { found: true, label: (btn.textContent || '').trim().slice(0, 40) };
+  return { found: true, signature, skip, label: (btn.textContent || '').trim().slice(0, 40) };
 `;
 const READ = 'return window.__ink ?? null;';
-const SIGNATURE = `
-  ${HELPERS}
-  const root = document.querySelector(ROOT_SEL) || document.body;
-  return (root.innerText || '').replace(/[0-9]+/g, '').replace(/\\s+/g, ' ').trim().slice(0, 400);
-`;
 
 const PRESS_CAP = 8;
 const VP = { w: 390, h: 844 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** How long the walk waits for a button it can press before it calls the walk over. Every play screen
+ *  arrives with its buttons locked (ARM_DELAY_MS, the ghost-tap gate) and a page timer unlocks them, so
+ *  "no button" right after a press can mean "not yet". 2026-12-22: twice in one day cannon-flag's page
+ *  was given 5% and 40% of its usual frames, its unlock came later than the fixed wait after a press,
+ *  the walk stopped on the hand-over screen and the leg reported a route with no canvas. */
+export const UNLOCK_CAP_MS = 5000;
+const UNLOCK_POLL_MS = 100;
+
+/** Walk one loaded route: press on until PRESS_CAP, until the route leaves its page, or until nothing is
+ *  left to press. Returns { walkError, walkEnd } -- why it stopped, printed with the row, so a red names
+ *  the screen it was stuck on. Throws when the location cannot be read.
+ *
+ *  THE WAIT IS SPENT ONLY ON A ROUTE NOT READ YET. Once the canvas has given a DREW or a BLANK, "nothing
+ *  to press" ends the walk at once, as it always did. A route whose buttons never unlock still ends
+ *  UNMEASURED and still reds: the wait buys the page time, never a verdict. Exported so the order is
+ *  pinned without a browser. */
+export async function walkRoute({ evaluate, url, sleep: wait = sleep, now = Date.now, capMs = UNLOCK_CAP_MS }) {
+  let pressedOn = null;
+  let stepped = 0;
+  for (let press = 0; press < PRESS_CAP; press += 1) {
+    let click = null;
+    for (const deadline = now() + capMs; ;) {
+      click = await evaluate(pressBody(pressedOn, stepped));
+      if (click.error) return { walkError: `press failed: ${click.error}`, walkEnd: null };
+      if (click.value?.found) break;
+      const ink = await evaluate(READ);
+      if (ink.value && classify(ink.value).verdict !== 'UNMEASURED') return { walkError: null, walkEnd: 'nothing left to press' };
+      if (now() >= deadline) {
+        return { walkError: null, walkEnd: `no button to press within ${capMs}ms after ${press} press(es), ${click.value?.locked ?? 'an unknown number of'} still locked` };
+      }
+      await wait(UNLOCK_POLL_MS);
+    }
+    pressedOn = click.value.signature;
+    stepped = click.value.skip + 1;
+    await wait(900);
+    const here = await evaluate('return location.pathname;');
+    // Fail the whole run rather than the row: with the location unknown, every later sample this
+    // route records could belong to another page, and a row that still reports DREW would be
+    // attributing another route's ink. judge() reads verdicts, not walkError, so only a throw is
+    // loud here.
+    const unreadable = locationReadFailure(here);
+    if (unreadable) throw new Error(unreadable);
+    // The whole path, never a suffix: every route's URL ends with the home page's '/'.
+    if (here.value !== new URL(url).pathname) {
+      // The press left the route. Every later sample would belong to another page, so stop here
+      // and keep what this route's own screens recorded.
+      return { walkError: `a press navigated to ${here.value}`, walkEnd: null };
+    }
+  }
+  return { walkError: null, walkEnd: `the ${PRESS_CAP}-press cap` };
+}
 
 export default async function (session) {
   const BASE = process.env.PROBE_BASE ?? process.env.BASE ?? 'http://localhost:4322';
@@ -344,29 +398,14 @@ export default async function (session) {
     if (unsettled) throw new Error(`${id}: ${unsettled}`);
     await sleep(1500); // main.js is an external module -- give it a beat to build the first screen
 
-    let skip = 0;
     let walkError = null;
-    for (let press = 0; !noPress && press < PRESS_CAP; press += 1) {
-      const before = await session.evaluate(SIGNATURE);
-      const click = await session.evaluate(clickTransition(skip));
-      if (click.error) { walkError = `press failed: ${click.error}`; break; }
-      if (!click.value?.found) break; // nothing left to press -- fewer screens, not an error
-      await sleep(900);
-      const here = await session.evaluate('return location.pathname;');
-      // Fail the whole run rather than the row: with the location unknown, every later sample this
-      // route records could belong to another page, and a row that still reports DREW would be
-      // attributing another route's ink. judge() reads verdicts, not walkError, so only a throw is
-      // loud here.
-      const unreadable = locationReadFailure(here);
-      if (unreadable) throw new Error(`${id}: ${unreadable}`);
-      if (!url.endsWith(here.value)) {
-        // The press left the route. Every later sample would belong to another page, so stop here
-        // and keep what this route's own screens recorded.
-        walkError = `a press navigated to ${here.value}`;
-        break;
-      }
-      const after = await session.evaluate(SIGNATURE);
-      skip = after.value === before.value ? skip + 1 : 0;
+    let walkEnd = null;
+    if (!noPress) {
+      // A recorded idle route is expected unread, so waiting on it buys nothing and could walk it further
+      // than the walk its record was written against.
+      const capMs = RECORDED_IDLE.has(id) ? 0 : UNLOCK_CAP_MS;
+      ({ walkError, walkEnd } = await walkRoute({ evaluate: (body) => session.evaluate(body), url, capMs })
+        .catch((err) => { throw new Error(`${id}: ${err.message}`); }));
     }
     if (noPress) await sleep(2000); // the no-press leg burns the same clock, it does not just skip work
 
@@ -374,9 +413,12 @@ export default async function (session) {
     const raw = ink.error || !ink.value
       ? { canvasSeen: false, readbackError: ink.error ?? 'window.__ink was never installed' }
       : ink.value;
-    const { verdict, reason } = classify(raw);
+    const read = classify(raw);
+    const { verdict } = read;
+    // An unread route's reason carries where the walk stopped: that is the first thing its reader needs.
+    const reason = verdict === 'UNMEASURED' && walkEnd ? `${read.reason} (the walk ended: ${walkEnd})` : read.reason;
     rows.push({
-      id, url, verdict, reason, walkError,
+      id, url, verdict, reason, walkError, walkEnd,
       samples: raw.samples ?? 0, paintCalls: raw.paintCalls ?? 0, clearCalls: raw.clearCalls ?? 0,
       coverage: raw.coverage ?? null, colours: raw.colours ?? null,
     });

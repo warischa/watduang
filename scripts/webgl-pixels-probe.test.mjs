@@ -1112,3 +1112,74 @@ test('gh#319: every adapter route the lane reads back has a measured colour row,
     assert.equal(classifyColour({ route: id, row, sample: motionSample({}) }).verdict, 'FAIL', `${id}'s colour row is out of domain`);
   }
 });
+
+// ---- the colour sampler, RUN over a scripted canvas (2026-12-22) ----------------------------------
+// The page body itself runs here, against a fake context and a fake clock. Each reveal is a function of
+// time that paints one 64x64 frame: `gold` changing in-band pixels and `other` changing pixels outside it.
+const SIDE = 64;
+const GOLD = rgbForHue(40);
+const BLUE = rgbForHue(220);
+async function runSampler(paint, options) {
+  let t = 0;
+  let read = 0;
+  const gl = {
+    drawingBufferWidth: SIDE, drawingBufferHeight: SIDE,
+    getParameter: () => null, bindFramebuffer: () => {},
+    readPixels: (x, y, w, h, format, type, buf) => {
+      read += 1;
+      const { gold = 0, other = 0 } = paint(t);
+      // Lit on every other read, so both families CHANGE between the two reads of a pair.
+      for (let i = 0; i < SIDE * SIDE; i += 1) {
+        const lit = read % 2 === 0 && i < gold + other;
+        buf.set(lit ? (i < gold ? GOLD : BLUE) : NIGHT, i * 4);
+      }
+    },
+  };
+  const canvas = { getContext: (kind) => (kind === 'webgl' ? gl : null) };
+  const page = new Function(
+    'document', 'window', 'performance', 'requestAnimationFrame', 'setTimeout',
+    `return (async () => { ${COLOUR_DIFF(options)} })()`,
+  );
+  const sample = await page(
+    { querySelectorAll: () => [canvas] }, { __revealPressAt: 0 }, { now: () => t },
+    (cb) => { t += 210; queueMicrotask(cb); }, (cb, ms) => { t += ms; queueMicrotask(cb); },
+  );
+  return { sample, ran: t };
+}
+const FIREWORKS = COLOUR_ROWS['prize-fireworks'];
+const forRow = (row) => ({ hue: row.hue, band: row.band, minPixels: row.minPixels });
+const judged = (sample) => classifyColour({ route: 'prize-fireworks', row: FIREWORKS, sample });
+
+test('six weak pairs do not end the sampling: a burst that comes later is the one judged (CI run 50992895096)', async () => {
+  // The red run's own numbers: best 1152 in band of 3118 changed, then the strong part of the reveal.
+  const reveal = (t) => (t < 9000 ? { gold: 1152, other: 1966 } : { gold: 3200, other: 400 });
+  const { sample, ran } = await runSampler(reveal, forRow(FIREWORKS));
+  assert.ok(sample.movingPairs > 6, `the sampler stopped at ${sample.movingPairs} weak pairs`);
+  assert.equal(judged(sample).verdict, 'PASS', judged(sample).reason);
+  assert.ok(ran < 12000, `it kept sampling for ${ran}ms after the strong burst`);
+});
+
+test('MUST-RED: a reveal that stays weak for the whole cap still FAILS on its best pair, bound unchanged', async () => {
+  assert.equal(FIREWORKS.minPixels, 1500, 'the bound this row was admitted with moved');
+  const { sample, ran } = await runSampler(() => ({ gold: 1152, other: 1966 }), forRow(FIREWORKS));
+  const r = judged(sample);
+  assert.equal(r.verdict, 'FAIL');
+  assert.equal(r.count, 1152);
+  assert.ok(ran >= 20000 && ran < 22000, `the sampler ran ${ran}ms, the cap is 20000`);
+});
+
+test('a strong reveal is sampled exactly as before: six moving pairs and stop', async () => {
+  const strong = await runSampler(() => ({ gold: 3200, other: 400 }), forRow(FIREWORKS));
+  assert.equal(strong.sample.movingPairs, 6);
+  assert.equal(judged(strong.sample).verdict, 'PASS');
+  const noRow = await runSampler(() => ({ gold: 0, other: 1200 }), {});
+  assert.equal(noRow.sample.movingPairs, 6, 'a seeding run has no bound to wait for');
+});
+
+test('measureRoute hands the sampler its row\'s own bound', async () => {
+  const page = scriptedRoute({ rec: settledRec() });
+  const bodies = [];
+  await measure({ ...page, evaluate: async (body) => { bodies.push(body); return page.evaluate(body); } });
+  const body = bodies.find((b) => b.includes(COLOUR_MARK));
+  assert.ok(body.includes(`const ENOUGH = ${R_ROW.minPixels};`), 'the sampler was not told how much is enough');
+});
