@@ -236,12 +236,17 @@
   .pass-card .privacy-note { margin: 2px 0 8px; }
   .result .support { margin-bottom: 6px; }
   .no-webgl .css-puppet { transform: translate(-50%, -50%) scale(.68); }
+  /* A wrapped question leaves the stage 193px at 320x568; centred, the hat feather lost 8px off the top. */
+  .no-webgl:has(.answers) .css-puppet { top: 54%; }
 }
 
-/* Reserve space for all three answers. The stage uses the remaining height. */
-#app:not(.no-webgl):has(.answers) { grid-template-rows: auto minmax(154px, 1fr) auto; }
+/* Reserve space for all three answers. The stage uses the remaining height, on both render paths: when
+   only the WebGL path had this row, a question that wrapped made the fallback screen scroll by 23px. */
+#app:has(.answers) { grid-template-rows: auto minmax(154px, 1fr) auto; }
+/* The fallback puppet does not resize with its stage, so its row keeps the floor style.css gives it. */
+#app.no-webgl:has(.answers) { grid-template-rows: auto minmax(190px, 1fr) auto; }
 #app:has(.answers) #stageFrame { min-height: 0; }
-#app:not(.no-webgl):has(.answers) #gameCanvas { position: absolute; inset: 0; }
+#app:has(.answers) #gameCanvas { position: absolute; inset: 0; }
 .stage-spotlight {
   background: radial-gradient(ellipse at 46% 24%, #ffe0a254, #ffbf4f16 53%, transparent 78%);
 }
