@@ -1,0 +1,196 @@
+n	id	word	column	draft_verdict	draft_new_value	confidence	check_first	reason
+1	th-general-005	ประวัติศาสตร์	ambiguous	keep		high		the bank already holds syllables=null for the two readings; no change
+2	th-general-039	ประตู	safety	keep		high		everyone reads a door; the betting sense needs the game around it
+3	th-general-080	เขียว	safety	keep		high		a plain colour; the cannabis slang is niche
+4	th-general-081	ขาว	safety	retire		medium	yes	skin-colour label beside a name; both reviewers already retired ดำ for this
+5	th-general-091	ครู	syllables	keep		high		the bank already holds null here (fixed after the review; the stored column shows the old value); no change
+6	th-general-091	ครู	liveDead	keep		high		the bank already holds null here (fixed after the review; the stored column shows the old value); no change
+7	th-general-091	ครู	ambiguous	keep		high		the bank already holds null here (fixed after the review; the stored column shows the old value); no change
+8	th-general-094	ตา	safety	retire		medium	yes	can read as calling the person an old man; ยาย and ปู่ are already retired for this. Keep it if you hear only the eye
+9	th-general-104	ขา	safety	keep		high		everyone reads a leg; the gambling sense needs its phrase
+10	th-general-112	กิน	safety	keep		high		an everyday verb; the other senses need a phrase
+11	th-general-120	เล็ก	safety	retire		medium		size label beside a name; ใหญ่ and จิ๋ว are already retired
+12	th-food-002	ขนม	safety	keep		high		an everyday snack word; the slang is niche
+13	th-food-016	โจ๊ก	safety	keep		medium	yes	a food first; the joker sense is friendly. Retire it if you hear an insult
+14	th-food-022	เกลือ	safety	retire		medium	yes	slang for a losing pull, so in a prize draw it reads as a result beside the name
+15	th-food-037	แอปเปิล	safety	retire		medium	yes	the English apple is already retired as a brand name; this is the same word in Thai
+16	th-food-059	ชาบู	safety	keep		high		a dish first; the slang is harmless
+17	th-food-064	เนื้อ	safety	keep		high		a food first; the cannabis slang is niche
+18	th-food-070	ถั่ว	safety	keep		high		a food first; the gambling sense needs its phrase
+19	th-food-099	ขิง	safety	retire		medium	yes	common slang for showing off, so it labels the person; ลำไย is already retired for slang of this kind
+20	th-food-100	ข่า	safety	keep		high		a herb first; the ethnic sense is rarely heard
+21	th-animal-002	ไก่	safety	keep		medium	yes	the dictionary lists a sex-worker slang sense, but it is also the word for the first letter of the alphabet
+22	th-animal-005	เป็ด	safety	keep		high		the jack-of-all-trades sense is mild and often self-applied
+23	th-animal-008	ม้า	safety	keep		high		an animal first; the drug sense needs its phrase
+24	th-animal-012	เสือ	safety	keep		high		reads as strong or bold at least as often as anything unkind
+25	th-animal-022	ห่าน	safety	retire		high		ไอ้ห่าน is a softened swear word, and the word sits next to a name
+26	th-animal-023	นกแก้ว	safety	keep		high		the parrot comparison is mild
+27	th-animal-056	ชีตาห์	spelling	keep		medium		Wiktionary uses this spelling; the Royal Institute spelling was not confirmed. Players see the word, so the letter rules still work
+28	th-general-127	ง่าย	safety	retire		high		beside a name it can read as sexually easy; the English easy is already retired
+29	th-food-011	ไข่ดาว	safety	retire		high		slang for a flat chest
+30	th-animal-060	กอริลลา	safety	retire		high		ape insult; ลิง and the English gorilla are already retired
+31	th-general-111	นอน	safety	keep		medium	yes	a plain verb and the lazy tease is mild. But the English sleepy and lazy are already retired
+32	th-food-050	ซาลาเปา	safety	retire		medium	yes	used to tease chubby cheeks or a chest
+33	th-food-090	ส้มโอ	safety	keep		medium	yes	a fruit first, and the slang is less known. Same call as melon (row 137); change both together
+34	th-animal-024	ผีเสื้อ	safety	keep		high		an insect first; the night-worker sense needs its phrase
+35	th-animal-032	ปลาวาฬ	safety	retire		medium		body-size tease; ช้าง and ฮิปโปโปเตมัส are already retired
+36	th-animal-071	พะยูน	safety	retire		high		body-size tease; ช้าง and ฮิปโปโปเตมัส are already retired
+37	th-animal-047	ปลาทอง	safety	keep		high		the short-memory joke is mild
+38	th-animal-061	ชิมแปนซี	safety	retire		high		ape insult; ลิง and the English chimpanzee are already retired
+39	th-food-081	สลัด	safety	retire		medium	yes	ไอ้สลัด is a softened swear word. Same reason as ห่าน, but the food sense is stronger here
+40	en-general-004	eat	safety	keep		high		an everyday verb; the vulgar sense needs a phrase
+41	en-general-009	funny	safety	keep		high		reads as a compliment first
+42	en-general-012	proud	safety	keep		high		reads as positive first
+43	en-general-015	tall	safety	keep		medium		neutral or positive; the Thai สูง was passed by both reviewers
+44	en-general-018	friendly	ambiguous	keep		high		the noun is a sports term; the adjective is what people read
+45	en-general-019	easy	ambiguous	retire		high		already retired in the bank; no change
+46	en-general-020	heavy	ambiguous	retire		high		already retired in the bank; no change
+47	en-general-037	cute	safety	keep		medium		light and friendly in most offices, though it is still a comment on looks
+48	en-general-043	big	ambiguous	retire		high		already retired in the bank; no change
+49	en-general-049	beautiful	safety	keep		medium		a compliment, though it is still a comment on looks
+50	en-general-056	sing	safety	keep		high		an everyday verb; the informer slang is niche
+51	en-general-066	carry	ambiguous	keep		high		the verb is what people read; the second word type is uncommon
+52	en-general-069	join	ambiguous	keep		high		the verb is what people read; the second word type is uncommon
+53	en-general-083	collect	ambiguous	keep		high		the verb is what people read; the second word type is uncommon
+54	en-general-086	follow	ambiguous	keep		high		the verb is what people read; the second word type is uncommon
+55	en-general-095	tell	safety	keep		high		an everyday verb; the poker sense is niche
+56	en-general-095	tell	ambiguous	keep		high		the verb is what people read; the poker noun is uncommon
+57	en-general-106	ladder	ambiguous	keep		high		the noun is what people read; the verb is British and about tights
+58	en-general-108	river	safety	keep		high		everyone reads water; the poker sense is niche
+59	en-general-108	river	ambiguous	keep		high		the noun is what people read; the poker verb is rare
+60	en-general-113	sunshine	safety	keep		high		warm in tone; the annoyed use is rare
+61	en-general-115	bicycle	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+62	en-general-118	evening	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+63	en-general-142	lightning	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+64	en-general-143	sunset	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+65	en-office-003	stapler	ambiguous	fix	syllables=null	medium		the reviewer cites a dictionary with both 2 and 3
+66	en-office-012	calendar	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+67	en-office-013	meeting	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+68	en-office-029	whiteboard	ambiguous	keep		high		the noun is what people read; the second word type is uncommon
+69	en-office-068	strict	safety	keep		medium		a mild trait, often said of a careful person
+70	en-office-069	neat	safety	keep		high		reads as tidy; the drink sense needs a bar
+71	en-office-070	tough	safety	keep		high		reads as resilient first
+72	en-office-070	tough	ambiguous	keep		high		the adjective is what people read; the noun is uncommon
+73	en-office-081	cancel	safety	keep		high		reads as a calendar action in an office pool
+74	en-office-109	technical	ambiguous	keep		high		the adjective is what people read; the finance noun is niche
+75	en-food-006	cheese	safety	keep		high		a food first; the slang is niche
+76	en-food-007	noodle	safety	keep		high		a food first; the slang is mild
+77	en-food-007	noodle	ambiguous	keep		high		the noun is what people read; the music verb is niche
+78	en-food-009	potato	safety	keep		medium		a food first; the offensive senses are niche slang
+79	en-food-014	cabbage	safety	keep		medium		a food first; the offensive sense is British
+80	en-food-017	pumpkin	safety	keep		high		a food first; the pet name is kind
+81	en-food-019	lemon	ambiguous	retire		high		already retired in the bank; no change
+82	en-food-021	cherry	ambiguous	retire		high		already retired in the bank; no change
+83	en-food-027	watermelon	safety	retire		medium	yes	tied to a racist stereotype; banana and coconut are already retired for racial senses
+84	en-food-028	kiwi	safety	keep		high		a fruit first, and a friendly nickname for New Zealanders
+85	en-food-036	cookie	safety	keep		high		a food first; the slang is harmless
+86	en-food-037	biscuit	safety	keep		high		a food first; the slang is harmless
+87	en-food-038	pancake	ambiguous	keep		high		the noun is what people read; the verb is uncommon
+88	en-food-040	donut	safety	keep		high		a food first; the fool sense is mild
+89	en-food-041	cupcake	safety	keep		medium		a food first; the slang can sound condescending
+90	en-food-044	sauce	ambiguous	retire		high		already retired in the bank; no change
+91	en-food-047	tuna	safety	keep		medium	yes	a food first, and the slang is niche. But taco is already retired for the same kind of slang
+92	en-food-062	caramel	ambiguous	fix	syllables=null	high		the reviewer cites a dictionary with both 2 and 3; the bank holds 3
+93	en-food-064	peanut	safety	keep		high		a food first; the slang is mild
+94	en-food-070	delicious	safety	retire		high		describes the person as food; yummy, tasty and juicy are already retired
+95	en-food-072	crunchy	safety	keep		high		a texture first; the lifestyle label is niche
+96	en-food-083	edible	ambiguous	retire		high		already retired in the bank; no change
+97	en-food-086	chew	ambiguous	keep		high		the verb is what people read; the noun is uncommon
+98	en-food-087	pour	ambiguous	keep		high		the verb is what people read; the noun is uncommon
+99	en-food-088	simmer	ambiguous	keep		high		the verb is what people read; the noun is uncommon
+100	en-food-090	gobble	safety	keep		medium		a mild tease about eating fast
+101	en-food-090	gobble	ambiguous	keep		high		the verb is what people read; the turkey-call noun is rare
+102	en-food-091	devour	safety	keep		medium		a mild tease about eating fast
+103	en-food-092	bake	ambiguous	keep		high		the verb is what people read; the noun is uncommon
+104	en-food-094	melt	ambiguous	keep		high		the verb is what people read; the noun is a sandwich name
+105	en-animal-011	goat	safety	retire		medium	yes	a Thai room hears แพะ, the scapegoat, which is already retired. The online sense, greatest of all time, is a compliment
+106	en-animal-012	sheep	safety	keep		medium		an animal first; the easily-led sense is mild, and the Thai แกะ was passed by both reviewers
+107	en-animal-013	goose	safety	keep		high		an animal first; the silly sense is mild
+108	en-animal-013	goose	ambiguous	keep		high		the noun is what people read; the verb is rare
+109	en-animal-025	frog	safety	keep		medium	yes	an animal first; the slur is aimed only at French people. Retire it to match the stricter call on banana
+110	en-animal-027	butterfly	safety	keep		high		an insect first; the disapproving sense is mild
+111	en-animal-027	butterfly	ambiguous	keep		high		the noun is what people read; the cooking verb is rare
+112	en-animal-032	firefly	ambiguous	fix	syllables=null	high		the reviewer cites dictionaries with 2 and 3
+113	en-animal-035	snail	safety	retire		medium	yes	slow-person tease; เต่า is already retired for this
+114	en-animal-050	pigeon	safety	keep		high		a bird first; the easy-target slang is niche
+115	en-animal-056	hen	safety	keep		high		a bird first; the form of address is regional
+116	en-animal-059	moose	safety	keep		medium		an animal first; the slang is niche
+117	en-animal-060	furry	ambiguous	retire		high		already retired in the bank; no change
+118	en-animal-061	scaly	safety	retire		medium		reads as a comment on skin; slimy, hairy and spotted are already retired
+119	en-animal-063	fierce	safety	keep		high		reads as strong or as praise
+120	en-animal-066	striped	ambiguous	fix	syllables=null	high		the reviewer cites a dictionary with 1 and 2
+121	en-animal-071	feathery	ambiguous	fix	syllables=null	high		the reviewer cites a dictionary with 2 and 3
+122	en-animal-072	fuzzy	safety	keep		medium		a texture first; the confused sense is mild
+123	en-general-028	tasty	pool	retire		high		already retired in the bank; no change
+124	en-general-040	fluffy	safety	retire		medium	yes	a euphemism for overweight; cuddly is already retired for this
+125	en-general-052	ordinary	ambiguous	retire		high		already retired in the bank; no change
+126	en-general-103	admire	ambiguous	fix	syllables=null	high		tired and retire already hold null for the same ending
+127	en-general-121	bedroom	safety	retire		high		innuendo beside a colleague's name
+128	en-office-039	salary	ambiguous	fix	syllables=null	medium		3 in careful speech, 2 in common speech; annual was set to null for this
+129	en-office-039	salary	safety	keep		medium		an ordinary office word; it reveals nobody's pay
+130	en-office-063	door	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+131	en-office-068	strict	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+132	en-office-069	neat	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+133	en-office-093	punctual	ambiguous	fix	syllables=null	high		same ending as annual, which already holds null
+134	en-office-100	temporary	safety	retire		medium	yes	reads as a job about to end; retire and resign are already retired
+135	en-office-103	optional	safety	retire		medium	yes	reads as someone the team could do without
+136	en-office-111	overdue	safety	retire		medium	yes	reads as late work, or as pregnancy; obsolete is already retired
+137	en-food-020	melon	safety	keep		medium	yes	the slang is mainly plural. Same call as ส้มโอ (row 33); change both together
+138	en-food-039	muffin	safety	keep		high		the teasing phrase is muffin top, not muffin
+139	en-food-040	donut	spelling	keep		high		an accepted US spelling, and players see the word itself
+140	en-food-042	pudding	safety	keep		high		a food first; the insult is British
+141	en-food-054	meatball	safety	keep		high		a food first; the insult is mild
+142	en-food-073	creamy	safety	retire		medium		innuendo; juicy and spicy are already retired
+143	en-animal-009	owl	ambiguous	fix	syllables=null	medium		1 or 2 depending on accent, like tired, which already holds null
+144	en-animal-032	firefly	syllables	fix	syllables=null	high		two readings, as in row 112, so null rather than 2
+145	en-animal-069	timid	pool	retire		high		already retired in the bank; no change
+146	en-animal-074	playful	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+147	en-animal-075	sly	pool	retire		high		already retired in the bank; no change
+148	th-office-080	ตั๋ว	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+149	th-office-081	กระเป๋า	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+150	th-office-082	ตั๋วเครื่องบิน	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+151	en-office-059	toolbox	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+152	en-office-070	tough	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+153	en-office-071	brisk	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+154	en-office-115	possible	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+155	en-animal-067	speedy	pool	keep		high		the theme is off but harmless; a move is blocked because the bank refuses the same text twice
+156	th-food-054	ผัดกะเพรา	all judged cells	keep		high		cells re-read, no error found
+157	th-general-190	ปั๊มน้ำมัน	all judged cells	keep		high		cells re-read, no error found
+158	th-office-068	สัมมนา	all judged cells	keep		high		cells re-read, no error found
+159	th-animal-084	แมลงปีกแข็ง	all judged cells	keep		high		cells re-read, no error found
+160	th-food-009	แกงเขียวหวาน	all judged cells	keep		high		cells re-read, no error found
+161	th-general-149	ความสุข	all judged cells	keep		high		cells re-read, no error found
+162	th-food-111	แกงเขียวหวานไก่	all judged cells	keep		high		cells re-read, no error found
+163	th-general-192	สนามบิน	all judged cells	keep		high		cells re-read, no error found
+164	th-animal-068	ปลาดาว	all judged cells	keep		high		cells re-read, no error found
+165	th-office-053	บริษัท	all judged cells	keep		high		cells re-read, no error found
+166	th-general-135	ขวา	all judged cells	keep		high		cells re-read, no error found
+167	th-general-065	โรงเรียน	all judged cells	keep		high		cells re-read, no error found
+168	th-animal-064	ไส้เดือน	all judged cells	keep		medium	yes	cells re-read, no error found. หนอน is already retired; retire this too if you hear an insult
+169	th-food-008	ต้มยำ	all judged cells	keep		high		cells re-read, no error found
+170	th-general-102	ผม	all judged cells	keep		high		cells re-read, no error found
+171	th-food-088	บัวลอย	all judged cells	keep		high		cells re-read, no error found
+172	th-food-026	มะนาว	all judged cells	keep		high		cells re-read, no error found
+173	th-office-033	จอ	all judged cells	keep		high		cells re-read, no error found
+174	th-general-108	ร้องเพลง	all judged cells	keep		high		cells re-read, no error found
+175	th-office-020	งาน	all judged cells	keep		high		cells re-read, no error found
+176	en-office-092	efficient	all judged cells	keep		high		cells re-read, no error found
+177	en-animal-033	bee	all judged cells	keep		high		cells re-read, no error found
+178	en-general-146	toothbrush	all judged cells	keep		high		cells re-read, no error found
+179	en-animal-007	lion	all judged cells	keep		high		cells re-read, no error found
+180	en-food-051	cereal	all judged cells	keep		high		cells re-read, no error found
+181	en-general-137	painter	all judged cells	keep		high		cells re-read, no error found
+182	en-general-051	mysterious	all judged cells	keep		high		cells re-read, no error found
+183	en-office-019	deadline	all judged cells	keep		high		cells re-read, no error found
+184	en-office-047	mailbox	all judged cells	keep		high		cells re-read, no error found
+185	en-general-078	speak	all judged cells	keep		high		cells re-read, no error found
+186	en-general-087	observe	all judged cells	keep		high		cells re-read, no error found
+187	en-food-016	spinach	all judged cells	keep		high		cells re-read, no error found
+188	en-animal-078	hibernate	all judged cells	keep		high		cells re-read, no error found
+189	en-food-080	buttery	all judged cells	keep		medium	yes	cells re-read, no error found, but feathery (row 121) has the same ending and two counts; buttery was not looked up
+190	en-office-105	diligent	all judged cells	keep		high		cells re-read, no error found
+191	en-office-054	developer	all judged cells	keep		high		cells re-read, no error found
+192	en-office-075	organize	all judged cells	keep		high		cells re-read, no error found
+193	en-office-038	website	all judged cells	keep		high		cells re-read, no error found
+194	en-animal-047	pelican	all judged cells	keep		high		cells re-read, no error found
+195	en-general-093	suggest	all judged cells	keep		high		cells re-read, no error found

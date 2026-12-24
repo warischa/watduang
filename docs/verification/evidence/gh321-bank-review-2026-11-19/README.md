@@ -44,3 +44,32 @@ Raw reviewer output: `panel-gpt-th.tsv`, `panel-gpt-en.tsv`, `panel-claude-th.ts
 - Rows 156–195: the random sample, 20 words per language, drawn from unretired words not on the list, seed 20261121 (mulberry32). Half come from a two-reading risk stratum, half from the rest. The strata are a heuristic, not a dictionary test: Thai = 3+ syllables, or 2+ syllables starting with two consonants (implicit vowel or cluster), 125 of 407 words; English = a vowel pair, or an ending such as -ire, -ower, -our, -ia, -ual or -ism, 72 of 274 words.
 - `verdict` takes `keep`, `fix` or `retire`. With `fix`, write the corrected value in `new_value` (for a sample row, name the cell, e.g. `syllables=3`). A blank verdict means not reviewed.
 - Hand-back: save the sheet and say so. The agent posts the verdict counts on #321 and applies them in the single bank-revision commit; the HITL box stays the owner's to tick.
+
+## Draft verdicts for the owner — 2026-12-24
+
+`owner-review-draft.tsv` (195 rows, keyed by the sheet's `n`) is an agent's proposal for every row of
+`owner-review-sheet.tsv`: a verdict, a new value where the verdict is `fix`, a confidence and a reason. The
+owner chose this on 2026-12-24 so the review starts from an answer instead of a blank column. **It decides
+nothing.** The sheet itself is untouched, its `verdict` column is still empty, and #321's HITL box stays the
+owner's to tick.
+
+- Totals: 147 keep, 38 retire (12 of them already retired in the bank), 10 fix. All ten fixes set `syllables`
+  to `null`, on nine words.
+- `check_first` marks the 23 rows where the call is closest. Those need the owner's ear most.
+- The draft can pull a reader toward agreeing with it. That matters most for the safety rows, where the
+  question is how a word sounds next to a colleague's name.
+
+Rules used, so a disagreement can be with the rule instead of the row:
+
+1. A word of the same kind as one both reviewers already retired is retired too (ช้าง is retired, so พะยูน is).
+2. A risky sense that needs a phrase, or that a Thai office would rarely hear, does not retire a word.
+3. A word with two dictionary syllable counts gets `null` and stays in the bank.
+4. A rare second word type does not retire a word. A common one already did, on 2026-11-19.
+5. A word in the wrong theme stays where it is. The oracle refuses the same text twice, so it cannot be moved.
+
+Checked: with the draft applied to a copy of the bank in memory and every word treated as reviewed,
+`feasibilityReport` still finds a feasible pair in all 88 of its setups, 8 of them with fewer pairs than
+before. Not checked: the scripted games 2 to 4, and any dictionary beyond the citations the two reviewers gave.
+
+Hand-back: name the rows you disagree with. The agent then fills the sheet's `verdict` column and shows it to
+the owner before anything reaches the bank.
