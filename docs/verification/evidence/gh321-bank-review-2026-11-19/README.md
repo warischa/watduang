@@ -83,3 +83,10 @@ The owner answered the draft with "Draft stands" and named no row to change. The
 - The answer covers the draft as a whole. It does not say which rows the owner read one by one, including the
   23 marked `check_first`. #321's HITL box stays the owner's to tick.
 - Do not rerun `owner-review-sheet.mjs`: it writes the two columns blank and would erase these verdicts.
+
+### Real-bank sweep — 2026-12-24
+
+`real-bank-sweep.mjs`, output in `real-bank-sweep.txt`, on bank revision 2 at commit f89cbb1: 8,712 word rounds and
+1,188 scripted rounds over all 396 half-cut configurations for 9 to 300 people, 0 mismatches. The `script-red` line
+is the control: the phone holds a reordered pool there, and the checker reports it. The word checker has no such
+control in this run.

@@ -1,0 +1,7 @@
+script 0/3 setups 18 configs 132 rounds 396 identities 17430 {"2":176,"3":44,"4":176} bad {"cut":0,"phone":0,"step":0,"suspense":0,"cross":0,"script":0,"gap":0}
+script 1/3 setups 18 configs 132 rounds 396 identities 17340 {"2":176,"3":44,"4":176} bad {"cut":0,"phone":0,"step":0,"suspense":0,"cross":0,"script":0,"gap":0}
+script 2/3 setups 18 configs 132 rounds 396 identities 17670 {"2":176,"3":44,"4":176} bad {"cut":0,"phone":0,"step":0,"suspense":0,"cross":0,"script":0,"gap":0}
+script-red 0/3 setups 18 configs 132 rounds 18 identities 360 {"2":6,"3":6,"4":6} bad {"cut":0,"phone":233,"step":64,"suspense":0,"cross":0,"script":0,"gap":0}
+word 0/3 setups 88 configs 132 rounds 2904 identities 127820  bad {"cut":0,"phone":0,"suspense":0,"unplayable":0,"hand":0}
+word 1/3 setups 88 configs 132 rounds 2904 identities 127160  bad {"cut":0,"phone":0,"suspense":0,"unplayable":0,"hand":0}
+word 2/3 setups 88 configs 132 rounds 2904 identities 129580  bad {"cut":0,"phone":0,"suspense":0,"unplayable":0,"hand":0}
