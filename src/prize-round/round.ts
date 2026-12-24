@@ -119,7 +119,7 @@ export const CODE_FORMAT = 0;
  * (a composer, a fixed table, bank content) appends entry DEAL_REVISION + 1 to deal-revisions.json and sets it
  * here. A reverted change appends too, never decrements: a revision number, once published, names one deal.
  */
-export const DEAL_REVISION = 2;
+export const DEAL_REVISION = 3;
 
 /**
  * Null when `codeFormat` is the format digit deal revision `dealRevision` must be minted under; the reason otherwise.

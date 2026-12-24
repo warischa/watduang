@@ -15,7 +15,7 @@ export type Lang = 'th' | 'en';
  * bumps it by one and appends that revision's hash to revisions.json. Codes do not carry it: they carry the
  * deal revision (DEAL_REVISION in src/prize-round/round.ts), which every change to the registered content hash also moves.
  */
-export const BANK_REVISION = 1;
+export const BANK_REVISION = 2;
 
 /** A bank: one append-only array per pool. A word's position in its array never changes. */
 export type Bank<W> = Readonly<Record<Pool, readonly W[]>>;

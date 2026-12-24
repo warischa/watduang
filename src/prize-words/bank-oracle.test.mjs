@@ -364,8 +364,8 @@ test('must-red codepoints: a decomposed SARA AM is named, and its vowel cannot b
   assert.deepEqual(keys(r), [`${id}:codepoints`, `${id}:vowels`], r.findings.map(show).join('\n'));
 });
 
-// Correct vowel cells on words the bank does not hold, planted with every spelling cell consistent, so
-// only the vowel check can object. The cluster word with SARA UEA and a later open SARA UE guards a
+// Correct vowel cells, planted with every spelling cell consistent, so only the vowel check can object. A
+// word the bank already holds is planted on itself: on another word it would be the same text twice. The cluster word with SARA UEA and a later open SARA UE guards a
 // leading-vowel rule that looks too far back; the word with SARA E, three consonants and O ANG guards
 // the same rule across a syllable break.
 const acceptVowels = [
@@ -385,7 +385,8 @@ const acceptVowels = [
 
 for (const [text, vowels] of acceptVowels) {
   test(`accept th vowels: ${JSON.stringify(vowels)} on ${JSON.stringify(text)} passes`, () => {
-    const r = checkBank('th', plant(BANK_TH, 'หมา', consistent('th', text, { vowels })));
+    const host = idOf(BANK_TH, text) ? text : 'หมา';
+    const r = checkBank('th', plant(BANK_TH, host, consistent('th', text, { vowels })));
     assert.deepEqual(r.findings.map(show), []);
   });
 }

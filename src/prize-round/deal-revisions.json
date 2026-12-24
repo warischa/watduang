@@ -10,5 +10,11 @@
     "hash": "b57fa9869da9e4d6c419cc12cb238dc5e6d0fd57f295bae37a709de9538e1872",
     "date": "2026-11-21",
     "note": "Game 3 barred letter sets widened: one more Thai set and two English sets (owner ruling 2026-11-21; follows the gh#328 barred-set guard). Game-3 deals move in both languages; bank revision unchanged at 1."
+  },
+  "3": {
+    "revision": 3,
+    "hash": "0b334642d9c5b1ce2bcb056115bfb0d11ac0fa52ddcec56729fec264c77fd4b4",
+    "date": "2026-12-24",
+    "note": "Bank revision 2: the owner's verdicts on the gh#321 sheet. 783 words become reviewed, so the real bank deals for the first time; 26 words are retired, 9 English words lose their syllable count, and 4 pending Thai words are appended. No composer changed."
   }
 }
