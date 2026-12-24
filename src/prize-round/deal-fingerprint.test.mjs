@@ -130,7 +130,7 @@ function feed(hash, banks) {
             row = [d, TAPS.map((tap) => phoneScriptTrace(key, id, round, code, tap, banks))];
             if (!('refused' in d) && id === IDENTITIES[s % IDENTITIES.length]) {
               // The step API read one step at a time, up to one past the end (null there). Each step call rebuilds
-              // the round, so it runs for one identity per code, rotating, to keep this file near 5 s.
+              // the round, so it runs for one identity per code, rotating, to limit this file's run time.
               const steps = row[1][0].length;
               row.push(TAPS.map((tap) => Array.from({ length: steps + 1 }, (_, k) => phoneScriptStep(key, id, round, code, tap, k, banks))));
             }

@@ -1,7 +1,7 @@
 # Word bank contract (gh#311, phase 3)
 
 The one frozen contract the bank-authoring ticket and the engine ticket build against. Code:
-`src/prize-words/schema.ts` (types and closed vocabularies), `bank-th.ts` and `bank-en.ts` (seed
+`src/prize-words/schema.ts` (types and closed vocabularies), `bank-th.ts` and `bank-en.ts` (the
 banks), `bank-oracle.test.mjs` (the oracle). Where this file and a code comment differ, this file wins.
 
 ## Principles
@@ -108,7 +108,7 @@ Known false reject: เทมือ as เ- plus -ือ, read as one cluster un
 **Review** (owner ruling 2026-11-19): judged cells are reviewed by a cross-lineage model panel with
 dictionary citations; the owner reviews the disagreement list plus a sample. `review` is `pending`
 until then, and only `reviewed` words may reach players. `note` holds the citation or an exclusion
-reason. **Every seed word is `pending`:** the seed judgements are unreviewed.
+reason. A new word starts `pending`; a retired word stays `pending`. Verdicts applied 2026-12-24 (#321).
 
 ## Condition families and eligibility
 
@@ -140,9 +140,9 @@ A-not-B or B-not-A, and is dealt a hand of 3 distinct words from that group. So 
 **feasible for a pool only if each of those two quadrants holds at least 3 words eligible for both
 families**. More is better: 100 holders sharing one 3-word quadrant all see the same hand.
 
-The engine ticket computes feasible pairs from the bank; nobody keeps a hand-written pair list. **The
-seed bank is contract shape only and does not meet this requirement** (4–6 words per pool); bank size
-targets come from the engine ticket's feasibility count.
+The engine computes feasible pairs from the bank; nobody keeps a hand-written pair list.
+`src/prize-round/real-bank-floor.test.mjs` pins that the reviewed bank deals every word and scripted setup in
+every pool, so a retirement that empties one reds by name.
 
 ## Adding a word
 
