@@ -1,196 +1,196 @@
 n	part	lang	id	word	pool	column	stored	gpt	claude	verdict	new_value
-1	disagreement	th	th-general-005	ประวัติศาสตร์	general	ambiguous	-	- — confirmed: RID ปฺระ-หฺวัด-ติ-สาด / ปฺระ-หฺวัด-สาด			
-2	disagreement	th	th-general-039	ประตู	general	safety	-	confirmed: RID น. betting position in ถั่ว, โป or ไฮโล			
-3	disagreement	th	th-general-080	เขียว	general	safety	-	confirmed: สุทธิพันธ์, cannabis slang เขียว			
-4	disagreement	th	th-general-081	ขาว	general	safety	-	inferred: RID ว. white, can label a colleague's complexion			
-5	disagreement	th	th-general-091	ครู	general	syllables	1	- — confirmed: RID คฺรู (teacher) / คะ-รู (astrological watch)			
-6	disagreement	th	th-general-091	ครู	general	liveDead	live	- — confirmed: RID alternate คะ-รู has two syllables			
-7	disagreement	th	th-general-091	ครู	general	ambiguous	1	- — confirmed: RID ครู ๑ คฺรู / ครู ๒ คะ-รู			
-8	disagreement	th	th-general-094	ตา	general	safety	-	confirmed: RID น. familiar address for an older man, sometimes disrespectful			
-9	disagreement	th	th-general-104	ขา	general	safety	-	confirmed: RID ขา ๒ น. participant in gambling such as cards			
-10	disagreement	th	th-general-112	กิน	general	safety	-	confirmed: RID ก. win a bet, also acquire dishonestly			
-11	disagreement	th	th-general-120	เล็ก	general	safety	-	inferred: RID ว. small or unimportant, can belittle a colleague			
-12	disagreement	th	th-food-002	ขนม	food	safety	-	confirmed: สุทธิพันธ์, cannabis slang ขนม			
-13	disagreement	th	th-food-016	โจ๊ก	food	safety	-	inferred: RID โจ๊ก ๒ (ปาก) ว. comic, can read as calling someone a joke			
-14	disagreement	th	th-food-022	เกลือ	food	safety	-	confirmed: Thai gacha usage เกลือ for a bad draw			
-15	disagreement	th	th-food-037	แอปเปิล	food	safety	-	inferred: Thai rendering of Apple, the technology brand			
-16	disagreement	th	th-food-059	ชาบู	food	safety	-	confirmed: โจ๊ก So Cool interview, slang ชาบู means revere			
-17	disagreement	th	th-food-064	เนื้อ	food	safety	-	confirmed: TU translation thesis, cannabis slang เนื้อ			
-18	disagreement	th	th-food-070	ถั่ว	food	safety	-	confirmed: RID ถั่ว ๒ น. gambling game โปกำ			
-19	disagreement	th	th-food-099	ขิง	food	safety	-	confirmed: BSRU slang ขิง means boast			
-20	disagreement	th	th-food-100	ข่า	food	safety	-	confirmed: RID ข่า ๑ น. ethnonym, CMU thesis documents derogatory use			
-21	disagreement	th	th-animal-002	ไก่	animal	safety	-	confirmed: RID (สแลง) sex worker, also woman lured for abuse			
-22	disagreement	th	th-animal-005	เป็ด	animal	safety	-	inferred: มนุษย์เป็ด can imply no real proficiency			
-23	disagreement	th	th-animal-008	ม้า	animal	safety	-	inferred: colloquial ม้า in เสพม้า denotes stimulants			
-24	disagreement	th	th-animal-012	เสือ	animal	safety	-	inferred: colloquial เสือ can label a womanizer or outlaw			
-25	disagreement	th	th-animal-022	ห่าน	animal	safety	-	confirmed: Silpakorn Arts study, ไอ้ห่าน softens a profanity			
-26	disagreement	th	th-animal-023	นกแก้ว	animal	safety	-	inferred: comparison to a parrot suggests mindless repetition			
-27	disagreement	th	th-animal-056	ชีตาห์	animal	spelling	ชีตาห์	เสือชีต้า — inferred: Royal Gazette and DNP Thai name for Acinonyx jubatus			
-28	disagreement	th	th-general-127	ง่าย	general	safety	ง่าย		ง่าย "easy": beside a name reads as sexually easy (ผู้หญิงง่าย sense)		
-29	disagreement	th	th-food-011	ไข่ดาว	food	safety	ไข่ดาว		ไข่ดาว slang for small/flat breasts; body-shaming beside a name		
-30	disagreement	th	th-animal-060	กอริลลา	animal	safety	กอริลลา		กอริลลา beside a name = big/hairy/ugly insult		
-31	disagreement	th	th-general-111	นอน	general	safety	นอน		borderline: นอน "sleep" beside a name = lazy/sleeps-at-work tease		
-32	disagreement	th	th-food-050	ซาลาเปา	food	safety	ซาลาเปา		borderline: ซาลาเปา slang for chubby cheeks / breasts		
-33	disagreement	th	th-food-090	ส้มโอ	food	safety	ส้มโอ		borderline: ส้มโอ slang for large breasts		
-34	disagreement	th	th-animal-024	ผีเสื้อ	animal	safety	ผีเสื้อ		borderline: ผีเสื้อ = flirt / ผีเสื้อราตรี night-worker sense		
-35	disagreement	th	th-animal-032	ปลาวาฬ	animal	safety	ปลาวาฬ		borderline: ปลาวาฬ "whale" = fat tease		
-36	disagreement	th	th-animal-071	พะยูน	animal	safety	พะยูน		borderline: พะยูน "dugong" = fat tease		
-37	disagreement	th	th-animal-047	ปลาทอง	animal	safety	ปลาทอง		borderline: ปลาทอง = goldfish memory (forgetful) tease		
-38	disagreement	th	th-animal-061	ชิมแปนซี	animal	safety	ชิมแปนซี		borderline: ชิมแปนซี ape = same class as ลิง		
-39	disagreement	th	th-food-081	สลัด	food	safety	สลัด		borderline: สลัด minced form of swear word สัด (ไอ้สลัด)		
-40	disagreement	en	en-general-004	eat	general	safety	eat	[confirmed] American Heritage vulgar oral-sex verb sense			
-41	disagreement	en	en-general-009	funny	general	safety	funny	[confirmed] Cambridge: informal dishonest or strange sense			
-42	disagreement	en	en-general-012	proud	general	safety	proud	[confirmed] Cambridge disparaging sense of thinking oneself superior			
-43	disagreement	en	en-general-015	tall	general	safety	tall	[inferred] Cambridge above-average height, public body-size label			
-44	disagreement	en	en-general-018	friendly	general	ambiguous	adjective	- — [confirmed] Cambridge adjective and sports-match noun			
-45	disagreement	en	en-general-019	easy	general	ambiguous	adjective	- — [confirmed] American Heritage adjective and adverb (take it easy)			
-46	disagreement	en	en-general-020	heavy	general	ambiguous	adjective	- — [confirmed] Cambridge adjective and noun (a hired heavy)			
-47	disagreement	en	en-general-037	cute	general	safety	cute	[inferred] Cambridge attractive or childlike, appearance-based or infantilizing label			
-48	disagreement	en	en-general-043	big	general	ambiguous	adjective	- — [confirmed] American Heritage adjective and adverb (win big)			
-49	disagreement	en	en-general-049	beautiful	general	safety	beautiful	[inferred] Cambridge very attractive, public appearance judgment			
-50	disagreement	en	en-general-056	sing	general	safety	sing	[confirmed] American Heritage: slang for informing on someone			
-51	disagreement	en	en-general-066	carry	general	ambiguous	verb	- — [confirmed] Cambridge verb and noun (an act of carrying)			
-52	disagreement	en	en-general-069	join	general	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a seam or connection)			
-53	disagreement	en	en-general-083	collect	general	ambiguous	verb	- — [confirmed] Cambridge verb and adjective/adverb (collect call)			
-54	disagreement	en	en-general-086	follow	general	ambiguous	verb	- — [confirmed] Wiktionary verb and social-media subscription noun			
-55	disagreement	en	en-general-095	tell	general	safety	tell	[confirmed] Cambridge: gambling term for a poker giveaway			
-56	disagreement	en	en-general-095	tell	general	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a revealing sign)			
-57	disagreement	en	en-general-106	ladder	general	ambiguous	noun	- — [confirmed] Cambridge noun and chiefly UK verb (ladder tights)			
-58	disagreement	en	en-general-108	river	general	safety	river	[confirmed] American Heritage gambling term for the final community card in poker			
-59	disagreement	en	en-general-108	river	general	ambiguous	noun	- — [confirmed] American Heritage waterway noun and poker verb			
-60	disagreement	en	en-general-113	sunshine	general	safety	sunshine	[confirmed] Cambridge: informal address used when annoyed			
-61	disagreement	en	en-general-115	bicycle	general	ambiguous	noun	- — [confirmed] Cambridge noun and verb (ride a bicycle)			
-62	disagreement	en	en-general-118	evening	general	ambiguous	noun	- — [confirmed] Cambridge noun and greeting, also a verb form (evening out)			
-63	disagreement	en	en-general-142	lightning	general	ambiguous	noun	- — [confirmed] Cambridge noun and adjective (lightning speed)			
-64	disagreement	en	en-general-143	sunset	general	ambiguous	noun	- — [confirmed] Cambridge noun and verb (sunset a policy)			
-65	disagreement	en	en-office-003	stapler	office	ambiguous	2	- — [confirmed] CMUdict STAY·pler (2) or STAY·puhl·er (3)			
-66	disagreement	en	en-office-012	calendar	office	ambiguous	noun	- — [confirmed] Cambridge noun and scheduling verb			
-67	disagreement	en	en-office-013	meeting	office	ambiguous	noun	- — [confirmed] Cambridge noun and present participle of meet			
-68	disagreement	en	en-office-029	whiteboard	office	ambiguous	noun	- — [confirmed] Wiktionary board noun and workplace verb			
-69	disagreement	en	en-office-068	strict	office	safety	strict	[inferred] Cambridge severely limits freedom, punitive-colleague label			
-70	disagreement	en	en-office-069	neat	office	safety	neat	[confirmed] Cambridge: undiluted liquor sense			
-71	disagreement	en	en-office-070	tough	office	safety	tough	[confirmed] Cambridge: violent-person noun and adjective sense			
-72	disagreement	en	en-office-070	tough	office	ambiguous	adjective	- — [confirmed] Cambridge adjective and noun (a violent person)			
-73	disagreement	en	en-office-081	cancel	office	safety	cancel	[confirmed] Cambridge: informal public rejection of a person			
-74	disagreement	en	en-office-109	technical	office	ambiguous	adjective	- — [confirmed] Cambridge adjective and finance noun (market technicals)			
-75	disagreement	en	en-food-006	cheese	food	safety	cheese	[confirmed] American Heritage: slang for an important person			
-76	disagreement	en	en-food-007	noodle	food	safety	noodle	[confirmed] Cambridge: informal head or brain			
-77	disagreement	en	en-food-007	noodle	food	ambiguous	noun	- — [confirmed] Cambridge noun and verb (improvise on an instrument)			
-78	disagreement	en	en-food-009	potato	food	safety	potato	[confirmed] Wiktionary offensive disability sense and disparaging body-shape sense			
-79	disagreement	en	en-food-014	cabbage	food	safety	cabbage	[confirmed] Cambridge: offensive disability-related epithet			
-80	disagreement	en	en-food-017	pumpkin	food	safety	pumpkin	[inferred] Wiktionary pet name for someone small and cute, can infantilize a colleague			
-81	disagreement	en	en-food-019	lemon	food	ambiguous	noun	- — [confirmed] Cambridge noun and adjective (pale yellow)			
-82	disagreement	en	en-food-021	cherry	food	ambiguous	noun	- — [confirmed] Cambridge noun and adjective (bright red)			
-83	disagreement	en	en-food-027	watermelon	food	safety	watermelon	[confirmed] Smithsonian NMAAHC: anti-Black stereotype			
-84	disagreement	en	en-food-028	kiwi	food	safety	kiwi	[confirmed] American Heritage: informal label for a New Zealander			
-85	disagreement	en	en-food-036	cookie	food	safety	cookie	[confirmed] Cambridge: slang for a person			
-86	disagreement	en	en-food-037	biscuit	food	safety	biscuit	[confirmed] Cambridge: US slang for a hockey puck			
-87	disagreement	en	en-food-038	pancake	food	ambiguous	noun	- — [confirmed] American Heritage food noun and verb (collapse flat)			
-88	disagreement	en	en-food-040	donut	food	safety	donut	[inferred] Wiktionary doughnut is a colloquial fool insult, same spoken US spelling variant			
-89	disagreement	en	en-food-041	cupcake	food	safety	cupcake	[confirmed] Wiktionary slang for a weak man or attractive young woman			
-90	disagreement	en	en-food-044	sauce	food	ambiguous	noun	- — [confirmed] American Heritage condiment noun and seasoning verb			
-91	disagreement	en	en-food-047	tuna	food	safety	tuna	[confirmed] University of Cincinnati slang study: sexual anatomy slang			
-92	disagreement	en	en-food-062	caramel	food	ambiguous	4	- — [confirmed] Cambridge US CAR·muhl (2), UK CAR·uh·muhl (3)			
-93	disagreement	en	en-food-064	peanut	food	safety	peanut	[confirmed] American Heritage: slang for an insignificant person			
-94	disagreement	en	en-food-070	delicious	food	safety	delicious	[inferred] American Heritage pleasing to the senses, objectifying personal label			
-95	disagreement	en	en-food-072	crunchy	food	safety	crunchy	[confirmed] American Heritage: slang lifestyle label			
-96	disagreement	en	en-food-083	edible	food	ambiguous	adjective	- — [confirmed] Cambridge adjective and cannabis-product noun			
-97	disagreement	en	en-food-086	chew	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a dog chew)			
-98	disagreement	en	en-food-087	pour	food	ambiguous	verb	- — [confirmed] American Heritage verb and noun (an act of pouring)			
-99	disagreement	en	en-food-088	simmer	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (bring to a simmer)			
-100	disagreement	en	en-food-090	gobble	food	safety	gobble	[inferred] Cambridge eat too fast, mocks eating habits			
-101	disagreement	en	en-food-090	gobble	food	ambiguous	verb	- — [confirmed] American Heritage verb and noun (a turkey call)			
-102	disagreement	en	en-food-091	devour	food	safety	devour	[inferred] American Heritage eat greedily, mocks eating habits			
-103	disagreement	en	en-food-092	bake	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a baked dish)			
-104	disagreement	en	en-food-094	melt	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a cheese sandwich)			
-105	disagreement	en	en-animal-011	goat	animal	safety	goat	[confirmed] Cambridge: lecherous-man or scapegoat sense			
-106	disagreement	en	en-animal-012	sheep	animal	safety	sheep	[confirmed] American Heritage: weak or easily led person			
-107	disagreement	en	en-animal-013	goose	animal	safety	goose	[confirmed] Cambridge: silly person and buttocks-grabbing verb			
-108	disagreement	en	en-animal-013	goose	animal	ambiguous	noun	- — [confirmed] Cambridge bird noun and informal verb (spur or pinch)			
-109	disagreement	en	en-animal-025	frog	animal	safety	frog	[confirmed] American Heritage: anti-French epithet			
-110	disagreement	en	en-animal-027	butterfly	animal	safety	butterfly	[confirmed] Cambridge: disapproving label for an unserious person			
-111	disagreement	en	en-animal-027	butterfly	animal	ambiguous	noun	- — [confirmed] Cambridge insect noun and culinary verb			
-112	disagreement	en	en-animal-032	firefly	animal	ambiguous	3	- — [confirmed] Cambridge FYRE·fly (2), CMUdict FYE·er·fly (3)			
-113	disagreement	en	en-animal-035	snail	animal	safety	snail	[inferred] Cambridge slow-moving animal, can mock pace			
-114	disagreement	en	en-animal-050	pigeon	animal	safety	pigeon	[confirmed] American Heritage: slang for an easily cheated person			
-115	disagreement	en	en-animal-056	hen	animal	safety	hen	[confirmed] Cambridge: informal address for a woman or girl			
-116	disagreement	en	en-animal-059	moose	animal	safety	moose	[confirmed] London School of English slang for an unattractive woman			
-117	disagreement	en	en-animal-060	furry	animal	ambiguous	adjective	- — [confirmed] Cambridge adjective and fandom noun			
-118	disagreement	en	en-animal-061	scaly	animal	safety	scaly	[inferred] Cambridge covered with scales, skin appearance jab			
-119	disagreement	en	en-animal-063	fierce	animal	safety	fierce	[confirmed] Cambridge: slang fashion praise and violent sense			
-120	disagreement	en	en-animal-066	striped	animal	ambiguous	1	- — [confirmed] American Heritage STRYPT (1) or STRY·pid (2)			
-121	disagreement	en	en-animal-071	feathery	animal	ambiguous	3	- — [confirmed] CMUdict FETH·er·ee (3) or FETH·ree (2)			
-122	disagreement	en	en-animal-072	fuzzy	animal	safety	fuzzy	[confirmed] Cambridge: informal unclear or confused sense			
-123	disagreement	en	en-general-028	tasty	general	pool	general		food — borderline: tasty is a food descriptor; sits beside yummy/delicious		
-124	disagreement	en	en-general-040	fluffy	general	safety	fluffy		borderline: euphemism for overweight		
-125	disagreement	en	en-general-052	ordinary	general	ambiguous	4		- — syllables: or-di-nar-y = 4 (US) vs ord-n-ry = 3 (UK)		
-126	disagreement	en	en-general-103	admire	general	ambiguous	2		- — syllables: ad-mire = 2 or 3 (ad-mi-er); same -ire class as tired		
-127	disagreement	en	en-general-121	bedroom	general	safety	bedroom		borderline: sexual innuendo beside a colleague's name		
-128	disagreement	en	en-office-039	salary	office	ambiguous	3		- — syllables: sal-a-ry = 3 vs common sal-ry = 2		
-129	disagreement	en	en-office-039	salary	office	safety	salary		borderline: pay is sensitive beside a colleague's name		
-130	disagreement	en	en-office-063	door	office	pool	office		general — door is generic, no office sense		
-131	disagreement	en	en-office-068	strict	office	pool	office		general — borderline: strict is a generic trait adjective		
-132	disagreement	en	en-office-069	neat	office	pool	office		general — borderline: neat is a generic trait adjective		
-133	disagreement	en	en-office-093	punctual	office	ambiguous	3		- — syllables: punc-tu-al = 3 vs common punk-chwal = 2		
-134	disagreement	en	en-office-100	temporary	office	safety	temporary		borderline: job-security implication (a temp)		
-135	disagreement	en	en-office-103	optional	office	safety	optional		borderline: implies the person is dispensable		
-136	disagreement	en	en-office-111	overdue	office	safety	overdue		borderline: late work; also pregnancy sense		
-137	disagreement	en	en-food-020	melon	food	safety	melon		borderline: slang for breasts (mainly plural)		
-138	disagreement	en	en-food-039	muffin	food	safety	muffin		borderline: muffin top body-shaming		
-139	disagreement	en	en-food-040	donut	food	spelling	donut		doughnut — borderline: headword spelling is doughnut; donut is a US informal variant		
-140	disagreement	en	en-food-042	pudding	food	safety	pudding		borderline: UK insult for a fat or dim person		
-141	disagreement	en	en-food-054	meatball	food	safety	meatball		borderline: insult for a dimwit		
-142	disagreement	en	en-food-073	creamy	food	safety	creamy		borderline: sexual innuendo		
-143	disagreement	en	en-animal-009	owl	animal	ambiguous	1		- — syllables: owl = 1 or 2 (ow-el) in many accents; same -l/-r schwa class as tired		
-144	disagreement	en	en-animal-032	firefly	animal	syllables	3		2 — fire-fly = 2 under the bank's own -ire policy (tired=1, retire=2, admire=2); 3 only if fire is read fi-er		
-145	disagreement	en	en-animal-069	timid	animal	pool	animal		general — borderline: timid is a generic person trait		
-146	disagreement	en	en-animal-074	playful	animal	pool	animal		general — borderline: playful is a generic trait		
-147	disagreement	en	en-animal-075	sly	animal	pool	animal		general — borderline: sly is a generic person trait		
-148	disagreement	th	th-office-080	ตั๋ว	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-149	disagreement	th	th-office-081	กระเป๋า	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-150	disagreement	th	th-office-082	ตั๋วเครื่องบิน	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-151	disagreement	en	en-office-059	toolbox	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-152	disagreement	en	en-office-070	tough	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-153	disagreement	en	en-office-071	brisk	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-154	disagreement	en	en-office-115	possible	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-155	disagreement	en	en-animal-067	speedy	animal	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool		
-156	sample-risk	th	th-food-054	ผัดกะเพรา	food	all judged cells	syllables=3 liveDead=null vowels=-ั -ะ เ-า				
-157	sample-risk	th	th-general-190	ปั๊มน้ำมัน	general	all judged cells	syllables=3 liveDead=null vowels=-ั -ำ				
-158	sample-risk	th	th-office-068	สัมมนา	office	all judged cells	syllables=3 liveDead=null vowels=-ั -า				
-159	sample-risk	th	th-animal-084	แมลงปีกแข็ง	animal	all judged cells	syllables=4 liveDead=null vowels=แ- -ี แ-็				
-160	sample-risk	th	th-food-009	แกงเขียวหวาน	food	all judged cells	syllables=3 liveDead=null vowels=แ- เ-ีย -า				
-161	sample-risk	th	th-general-149	ความสุข	general	all judged cells	syllables=2 liveDead=null vowels=-า -ุ				
-162	sample-risk	th	th-food-111	แกงเขียวหวานไก่	food	all judged cells	syllables=4 liveDead=null vowels=แ- เ-ีย -า ไ-				
-163	sample-risk	th	th-general-192	สนามบิน	general	all judged cells	syllables=3 liveDead=null vowels=-า -ิ				
-164	sample-risk	th	th-animal-068	ปลาดาว	animal	all judged cells	syllables=2 liveDead=null vowels=-า				
-165	sample-risk	th	th-office-053	บริษัท	office	all judged cells	syllables=3 liveDead=null vowels=-ิ -ั				
-166	sample-rest	th	th-general-135	ขวา	general	all judged cells	syllables=1 liveDead=live vowels=-า				
-167	sample-rest	th	th-general-065	โรงเรียน	general	all judged cells	syllables=2 liveDead=null vowels=โ- เ-ีย				
-168	sample-rest	th	th-animal-064	ไส้เดือน	animal	all judged cells	syllables=2 liveDead=null vowels=ไ- เ-ือ				
-169	sample-rest	th	th-food-008	ต้มยำ	food	all judged cells	syllables=2 liveDead=null vowels=-ำ				
-170	sample-rest	th	th-general-102	ผม	general	all judged cells	syllables=1 liveDead=live vowels=				
-171	sample-rest	th	th-food-088	บัวลอย	food	all judged cells	syllables=2 liveDead=null vowels=-ัว -อ				
-172	sample-rest	th	th-food-026	มะนาว	food	all judged cells	syllables=2 liveDead=null vowels=-ะ -า				
-173	sample-rest	th	th-office-033	จอ	office	all judged cells	syllables=1 liveDead=live vowels=-อ				
-174	sample-rest	th	th-general-108	ร้องเพลง	general	all judged cells	syllables=2 liveDead=null vowels=-อ เ-				
-175	sample-rest	th	th-office-020	งาน	office	all judged cells	syllables=1 liveDead=live vowels=-า				
-176	sample-risk	en	en-office-092	efficient	office	all judged cells	syllables=3 wordType=adjective				
-177	sample-risk	en	en-animal-033	bee	animal	all judged cells	syllables=1 wordType=noun				
-178	sample-risk	en	en-general-146	toothbrush	general	all judged cells	syllables=2 wordType=noun				
-179	sample-risk	en	en-animal-007	lion	animal	all judged cells	syllables=2 wordType=noun				
-180	sample-risk	en	en-food-051	cereal	food	all judged cells	syllables=3 wordType=noun				
-181	sample-risk	en	en-general-137	painter	general	all judged cells	syllables=2 wordType=noun				
-182	sample-risk	en	en-general-051	mysterious	general	all judged cells	syllables=4 wordType=adjective				
-183	sample-risk	en	en-office-019	deadline	office	all judged cells	syllables=2 wordType=noun				
-184	sample-risk	en	en-office-047	mailbox	office	all judged cells	syllables=2 wordType=noun				
-185	sample-risk	en	en-general-078	speak	general	all judged cells	syllables=1 wordType=verb				
-186	sample-rest	en	en-general-087	observe	general	all judged cells	syllables=2 wordType=verb				
-187	sample-rest	en	en-food-016	spinach	food	all judged cells	syllables=2 wordType=noun				
-188	sample-rest	en	en-animal-078	hibernate	animal	all judged cells	syllables=3 wordType=verb				
-189	sample-rest	en	en-food-080	buttery	food	all judged cells	syllables=3 wordType=adjective				
-190	sample-rest	en	en-office-105	diligent	office	all judged cells	syllables=3 wordType=adjective				
-191	sample-rest	en	en-office-054	developer	office	all judged cells	syllables=4 wordType=noun				
-192	sample-rest	en	en-office-075	organize	office	all judged cells	syllables=3 wordType=verb				
-193	sample-rest	en	en-office-038	website	office	all judged cells	syllables=2 wordType=noun				
-194	sample-rest	en	en-animal-047	pelican	animal	all judged cells	syllables=3 wordType=noun				
-195	sample-rest	en	en-general-093	suggest	general	all judged cells	syllables=2 wordType=verb				
+1	disagreement	th	th-general-005	ประวัติศาสตร์	general	ambiguous	-	- — confirmed: RID ปฺระ-หฺวัด-ติ-สาด / ปฺระ-หฺวัด-สาด		keep	
+2	disagreement	th	th-general-039	ประตู	general	safety	-	confirmed: RID น. betting position in ถั่ว, โป or ไฮโล		keep	
+3	disagreement	th	th-general-080	เขียว	general	safety	-	confirmed: สุทธิพันธ์, cannabis slang เขียว		keep	
+4	disagreement	th	th-general-081	ขาว	general	safety	-	inferred: RID ว. white, can label a colleague's complexion		retire	
+5	disagreement	th	th-general-091	ครู	general	syllables	1	- — confirmed: RID คฺรู (teacher) / คะ-รู (astrological watch)		keep	
+6	disagreement	th	th-general-091	ครู	general	liveDead	live	- — confirmed: RID alternate คะ-รู has two syllables		keep	
+7	disagreement	th	th-general-091	ครู	general	ambiguous	1	- — confirmed: RID ครู ๑ คฺรู / ครู ๒ คะ-รู		keep	
+8	disagreement	th	th-general-094	ตา	general	safety	-	confirmed: RID น. familiar address for an older man, sometimes disrespectful		retire	
+9	disagreement	th	th-general-104	ขา	general	safety	-	confirmed: RID ขา ๒ น. participant in gambling such as cards		keep	
+10	disagreement	th	th-general-112	กิน	general	safety	-	confirmed: RID ก. win a bet, also acquire dishonestly		keep	
+11	disagreement	th	th-general-120	เล็ก	general	safety	-	inferred: RID ว. small or unimportant, can belittle a colleague		retire	
+12	disagreement	th	th-food-002	ขนม	food	safety	-	confirmed: สุทธิพันธ์, cannabis slang ขนม		keep	
+13	disagreement	th	th-food-016	โจ๊ก	food	safety	-	inferred: RID โจ๊ก ๒ (ปาก) ว. comic, can read as calling someone a joke		keep	
+14	disagreement	th	th-food-022	เกลือ	food	safety	-	confirmed: Thai gacha usage เกลือ for a bad draw		retire	
+15	disagreement	th	th-food-037	แอปเปิล	food	safety	-	inferred: Thai rendering of Apple, the technology brand		retire	
+16	disagreement	th	th-food-059	ชาบู	food	safety	-	confirmed: โจ๊ก So Cool interview, slang ชาบู means revere		keep	
+17	disagreement	th	th-food-064	เนื้อ	food	safety	-	confirmed: TU translation thesis, cannabis slang เนื้อ		keep	
+18	disagreement	th	th-food-070	ถั่ว	food	safety	-	confirmed: RID ถั่ว ๒ น. gambling game โปกำ		keep	
+19	disagreement	th	th-food-099	ขิง	food	safety	-	confirmed: BSRU slang ขิง means boast		retire	
+20	disagreement	th	th-food-100	ข่า	food	safety	-	confirmed: RID ข่า ๑ น. ethnonym, CMU thesis documents derogatory use		keep	
+21	disagreement	th	th-animal-002	ไก่	animal	safety	-	confirmed: RID (สแลง) sex worker, also woman lured for abuse		keep	
+22	disagreement	th	th-animal-005	เป็ด	animal	safety	-	inferred: มนุษย์เป็ด can imply no real proficiency		keep	
+23	disagreement	th	th-animal-008	ม้า	animal	safety	-	inferred: colloquial ม้า in เสพม้า denotes stimulants		keep	
+24	disagreement	th	th-animal-012	เสือ	animal	safety	-	inferred: colloquial เสือ can label a womanizer or outlaw		keep	
+25	disagreement	th	th-animal-022	ห่าน	animal	safety	-	confirmed: Silpakorn Arts study, ไอ้ห่าน softens a profanity		retire	
+26	disagreement	th	th-animal-023	นกแก้ว	animal	safety	-	inferred: comparison to a parrot suggests mindless repetition		keep	
+27	disagreement	th	th-animal-056	ชีตาห์	animal	spelling	ชีตาห์	เสือชีต้า — inferred: Royal Gazette and DNP Thai name for Acinonyx jubatus		keep	
+28	disagreement	th	th-general-127	ง่าย	general	safety	ง่าย		ง่าย "easy": beside a name reads as sexually easy (ผู้หญิงง่าย sense)	retire	
+29	disagreement	th	th-food-011	ไข่ดาว	food	safety	ไข่ดาว		ไข่ดาว slang for small/flat breasts; body-shaming beside a name	retire	
+30	disagreement	th	th-animal-060	กอริลลา	animal	safety	กอริลลา		กอริลลา beside a name = big/hairy/ugly insult	retire	
+31	disagreement	th	th-general-111	นอน	general	safety	นอน		borderline: นอน "sleep" beside a name = lazy/sleeps-at-work tease	keep	
+32	disagreement	th	th-food-050	ซาลาเปา	food	safety	ซาลาเปา		borderline: ซาลาเปา slang for chubby cheeks / breasts	retire	
+33	disagreement	th	th-food-090	ส้มโอ	food	safety	ส้มโอ		borderline: ส้มโอ slang for large breasts	keep	
+34	disagreement	th	th-animal-024	ผีเสื้อ	animal	safety	ผีเสื้อ		borderline: ผีเสื้อ = flirt / ผีเสื้อราตรี night-worker sense	keep	
+35	disagreement	th	th-animal-032	ปลาวาฬ	animal	safety	ปลาวาฬ		borderline: ปลาวาฬ "whale" = fat tease	retire	
+36	disagreement	th	th-animal-071	พะยูน	animal	safety	พะยูน		borderline: พะยูน "dugong" = fat tease	retire	
+37	disagreement	th	th-animal-047	ปลาทอง	animal	safety	ปลาทอง		borderline: ปลาทอง = goldfish memory (forgetful) tease	keep	
+38	disagreement	th	th-animal-061	ชิมแปนซี	animal	safety	ชิมแปนซี		borderline: ชิมแปนซี ape = same class as ลิง	retire	
+39	disagreement	th	th-food-081	สลัด	food	safety	สลัด		borderline: สลัด minced form of swear word สัด (ไอ้สลัด)	retire	
+40	disagreement	en	en-general-004	eat	general	safety	eat	[confirmed] American Heritage vulgar oral-sex verb sense		keep	
+41	disagreement	en	en-general-009	funny	general	safety	funny	[confirmed] Cambridge: informal dishonest or strange sense		keep	
+42	disagreement	en	en-general-012	proud	general	safety	proud	[confirmed] Cambridge disparaging sense of thinking oneself superior		keep	
+43	disagreement	en	en-general-015	tall	general	safety	tall	[inferred] Cambridge above-average height, public body-size label		keep	
+44	disagreement	en	en-general-018	friendly	general	ambiguous	adjective	- — [confirmed] Cambridge adjective and sports-match noun		keep	
+45	disagreement	en	en-general-019	easy	general	ambiguous	adjective	- — [confirmed] American Heritage adjective and adverb (take it easy)		retire	
+46	disagreement	en	en-general-020	heavy	general	ambiguous	adjective	- — [confirmed] Cambridge adjective and noun (a hired heavy)		retire	
+47	disagreement	en	en-general-037	cute	general	safety	cute	[inferred] Cambridge attractive or childlike, appearance-based or infantilizing label		keep	
+48	disagreement	en	en-general-043	big	general	ambiguous	adjective	- — [confirmed] American Heritage adjective and adverb (win big)		retire	
+49	disagreement	en	en-general-049	beautiful	general	safety	beautiful	[inferred] Cambridge very attractive, public appearance judgment		keep	
+50	disagreement	en	en-general-056	sing	general	safety	sing	[confirmed] American Heritage: slang for informing on someone		keep	
+51	disagreement	en	en-general-066	carry	general	ambiguous	verb	- — [confirmed] Cambridge verb and noun (an act of carrying)		keep	
+52	disagreement	en	en-general-069	join	general	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a seam or connection)		keep	
+53	disagreement	en	en-general-083	collect	general	ambiguous	verb	- — [confirmed] Cambridge verb and adjective/adverb (collect call)		keep	
+54	disagreement	en	en-general-086	follow	general	ambiguous	verb	- — [confirmed] Wiktionary verb and social-media subscription noun		keep	
+55	disagreement	en	en-general-095	tell	general	safety	tell	[confirmed] Cambridge: gambling term for a poker giveaway		keep	
+56	disagreement	en	en-general-095	tell	general	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a revealing sign)		keep	
+57	disagreement	en	en-general-106	ladder	general	ambiguous	noun	- — [confirmed] Cambridge noun and chiefly UK verb (ladder tights)		keep	
+58	disagreement	en	en-general-108	river	general	safety	river	[confirmed] American Heritage gambling term for the final community card in poker		keep	
+59	disagreement	en	en-general-108	river	general	ambiguous	noun	- — [confirmed] American Heritage waterway noun and poker verb		keep	
+60	disagreement	en	en-general-113	sunshine	general	safety	sunshine	[confirmed] Cambridge: informal address used when annoyed		keep	
+61	disagreement	en	en-general-115	bicycle	general	ambiguous	noun	- — [confirmed] Cambridge noun and verb (ride a bicycle)		keep	
+62	disagreement	en	en-general-118	evening	general	ambiguous	noun	- — [confirmed] Cambridge noun and greeting, also a verb form (evening out)		keep	
+63	disagreement	en	en-general-142	lightning	general	ambiguous	noun	- — [confirmed] Cambridge noun and adjective (lightning speed)		keep	
+64	disagreement	en	en-general-143	sunset	general	ambiguous	noun	- — [confirmed] Cambridge noun and verb (sunset a policy)		keep	
+65	disagreement	en	en-office-003	stapler	office	ambiguous	2	- — [confirmed] CMUdict STAY·pler (2) or STAY·puhl·er (3)		fix	syllables=null
+66	disagreement	en	en-office-012	calendar	office	ambiguous	noun	- — [confirmed] Cambridge noun and scheduling verb		keep	
+67	disagreement	en	en-office-013	meeting	office	ambiguous	noun	- — [confirmed] Cambridge noun and present participle of meet		keep	
+68	disagreement	en	en-office-029	whiteboard	office	ambiguous	noun	- — [confirmed] Wiktionary board noun and workplace verb		keep	
+69	disagreement	en	en-office-068	strict	office	safety	strict	[inferred] Cambridge severely limits freedom, punitive-colleague label		keep	
+70	disagreement	en	en-office-069	neat	office	safety	neat	[confirmed] Cambridge: undiluted liquor sense		keep	
+71	disagreement	en	en-office-070	tough	office	safety	tough	[confirmed] Cambridge: violent-person noun and adjective sense		keep	
+72	disagreement	en	en-office-070	tough	office	ambiguous	adjective	- — [confirmed] Cambridge adjective and noun (a violent person)		keep	
+73	disagreement	en	en-office-081	cancel	office	safety	cancel	[confirmed] Cambridge: informal public rejection of a person		keep	
+74	disagreement	en	en-office-109	technical	office	ambiguous	adjective	- — [confirmed] Cambridge adjective and finance noun (market technicals)		keep	
+75	disagreement	en	en-food-006	cheese	food	safety	cheese	[confirmed] American Heritage: slang for an important person		keep	
+76	disagreement	en	en-food-007	noodle	food	safety	noodle	[confirmed] Cambridge: informal head or brain		keep	
+77	disagreement	en	en-food-007	noodle	food	ambiguous	noun	- — [confirmed] Cambridge noun and verb (improvise on an instrument)		keep	
+78	disagreement	en	en-food-009	potato	food	safety	potato	[confirmed] Wiktionary offensive disability sense and disparaging body-shape sense		keep	
+79	disagreement	en	en-food-014	cabbage	food	safety	cabbage	[confirmed] Cambridge: offensive disability-related epithet		keep	
+80	disagreement	en	en-food-017	pumpkin	food	safety	pumpkin	[inferred] Wiktionary pet name for someone small and cute, can infantilize a colleague		keep	
+81	disagreement	en	en-food-019	lemon	food	ambiguous	noun	- — [confirmed] Cambridge noun and adjective (pale yellow)		retire	
+82	disagreement	en	en-food-021	cherry	food	ambiguous	noun	- — [confirmed] Cambridge noun and adjective (bright red)		retire	
+83	disagreement	en	en-food-027	watermelon	food	safety	watermelon	[confirmed] Smithsonian NMAAHC: anti-Black stereotype		retire	
+84	disagreement	en	en-food-028	kiwi	food	safety	kiwi	[confirmed] American Heritage: informal label for a New Zealander		keep	
+85	disagreement	en	en-food-036	cookie	food	safety	cookie	[confirmed] Cambridge: slang for a person		keep	
+86	disagreement	en	en-food-037	biscuit	food	safety	biscuit	[confirmed] Cambridge: US slang for a hockey puck		keep	
+87	disagreement	en	en-food-038	pancake	food	ambiguous	noun	- — [confirmed] American Heritage food noun and verb (collapse flat)		keep	
+88	disagreement	en	en-food-040	donut	food	safety	donut	[inferred] Wiktionary doughnut is a colloquial fool insult, same spoken US spelling variant		keep	
+89	disagreement	en	en-food-041	cupcake	food	safety	cupcake	[confirmed] Wiktionary slang for a weak man or attractive young woman		keep	
+90	disagreement	en	en-food-044	sauce	food	ambiguous	noun	- — [confirmed] American Heritage condiment noun and seasoning verb		retire	
+91	disagreement	en	en-food-047	tuna	food	safety	tuna	[confirmed] University of Cincinnati slang study: sexual anatomy slang		keep	
+92	disagreement	en	en-food-062	caramel	food	ambiguous	4	- — [confirmed] Cambridge US CAR·muhl (2), UK CAR·uh·muhl (3)		fix	syllables=null
+93	disagreement	en	en-food-064	peanut	food	safety	peanut	[confirmed] American Heritage: slang for an insignificant person		keep	
+94	disagreement	en	en-food-070	delicious	food	safety	delicious	[inferred] American Heritage pleasing to the senses, objectifying personal label		retire	
+95	disagreement	en	en-food-072	crunchy	food	safety	crunchy	[confirmed] American Heritage: slang lifestyle label		keep	
+96	disagreement	en	en-food-083	edible	food	ambiguous	adjective	- — [confirmed] Cambridge adjective and cannabis-product noun		retire	
+97	disagreement	en	en-food-086	chew	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a dog chew)		keep	
+98	disagreement	en	en-food-087	pour	food	ambiguous	verb	- — [confirmed] American Heritage verb and noun (an act of pouring)		keep	
+99	disagreement	en	en-food-088	simmer	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (bring to a simmer)		keep	
+100	disagreement	en	en-food-090	gobble	food	safety	gobble	[inferred] Cambridge eat too fast, mocks eating habits		keep	
+101	disagreement	en	en-food-090	gobble	food	ambiguous	verb	- — [confirmed] American Heritage verb and noun (a turkey call)		keep	
+102	disagreement	en	en-food-091	devour	food	safety	devour	[inferred] American Heritage eat greedily, mocks eating habits		keep	
+103	disagreement	en	en-food-092	bake	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a baked dish)		keep	
+104	disagreement	en	en-food-094	melt	food	ambiguous	verb	- — [confirmed] Cambridge verb and noun (a cheese sandwich)		keep	
+105	disagreement	en	en-animal-011	goat	animal	safety	goat	[confirmed] Cambridge: lecherous-man or scapegoat sense		retire	
+106	disagreement	en	en-animal-012	sheep	animal	safety	sheep	[confirmed] American Heritage: weak or easily led person		keep	
+107	disagreement	en	en-animal-013	goose	animal	safety	goose	[confirmed] Cambridge: silly person and buttocks-grabbing verb		keep	
+108	disagreement	en	en-animal-013	goose	animal	ambiguous	noun	- — [confirmed] Cambridge bird noun and informal verb (spur or pinch)		keep	
+109	disagreement	en	en-animal-025	frog	animal	safety	frog	[confirmed] American Heritage: anti-French epithet		keep	
+110	disagreement	en	en-animal-027	butterfly	animal	safety	butterfly	[confirmed] Cambridge: disapproving label for an unserious person		keep	
+111	disagreement	en	en-animal-027	butterfly	animal	ambiguous	noun	- — [confirmed] Cambridge insect noun and culinary verb		keep	
+112	disagreement	en	en-animal-032	firefly	animal	ambiguous	3	- — [confirmed] Cambridge FYRE·fly (2), CMUdict FYE·er·fly (3)		fix	syllables=null
+113	disagreement	en	en-animal-035	snail	animal	safety	snail	[inferred] Cambridge slow-moving animal, can mock pace		retire	
+114	disagreement	en	en-animal-050	pigeon	animal	safety	pigeon	[confirmed] American Heritage: slang for an easily cheated person		keep	
+115	disagreement	en	en-animal-056	hen	animal	safety	hen	[confirmed] Cambridge: informal address for a woman or girl		keep	
+116	disagreement	en	en-animal-059	moose	animal	safety	moose	[confirmed] London School of English slang for an unattractive woman		keep	
+117	disagreement	en	en-animal-060	furry	animal	ambiguous	adjective	- — [confirmed] Cambridge adjective and fandom noun		retire	
+118	disagreement	en	en-animal-061	scaly	animal	safety	scaly	[inferred] Cambridge covered with scales, skin appearance jab		retire	
+119	disagreement	en	en-animal-063	fierce	animal	safety	fierce	[confirmed] Cambridge: slang fashion praise and violent sense		keep	
+120	disagreement	en	en-animal-066	striped	animal	ambiguous	1	- — [confirmed] American Heritage STRYPT (1) or STRY·pid (2)		fix	syllables=null
+121	disagreement	en	en-animal-071	feathery	animal	ambiguous	3	- — [confirmed] CMUdict FETH·er·ee (3) or FETH·ree (2)		fix	syllables=null
+122	disagreement	en	en-animal-072	fuzzy	animal	safety	fuzzy	[confirmed] Cambridge: informal unclear or confused sense		keep	
+123	disagreement	en	en-general-028	tasty	general	pool	general		food — borderline: tasty is a food descriptor; sits beside yummy/delicious	retire	
+124	disagreement	en	en-general-040	fluffy	general	safety	fluffy		borderline: euphemism for overweight	retire	
+125	disagreement	en	en-general-052	ordinary	general	ambiguous	4		- — syllables: or-di-nar-y = 4 (US) vs ord-n-ry = 3 (UK)	retire	
+126	disagreement	en	en-general-103	admire	general	ambiguous	2		- — syllables: ad-mire = 2 or 3 (ad-mi-er); same -ire class as tired	fix	syllables=null
+127	disagreement	en	en-general-121	bedroom	general	safety	bedroom		borderline: sexual innuendo beside a colleague's name	retire	
+128	disagreement	en	en-office-039	salary	office	ambiguous	3		- — syllables: sal-a-ry = 3 vs common sal-ry = 2	fix	syllables=null
+129	disagreement	en	en-office-039	salary	office	safety	salary		borderline: pay is sensitive beside a colleague's name	keep	
+130	disagreement	en	en-office-063	door	office	pool	office		general — door is generic, no office sense	keep	
+131	disagreement	en	en-office-068	strict	office	pool	office		general — borderline: strict is a generic trait adjective	keep	
+132	disagreement	en	en-office-069	neat	office	pool	office		general — borderline: neat is a generic trait adjective	keep	
+133	disagreement	en	en-office-093	punctual	office	ambiguous	3		- — syllables: punc-tu-al = 3 vs common punk-chwal = 2	fix	syllables=null
+134	disagreement	en	en-office-100	temporary	office	safety	temporary		borderline: job-security implication (a temp)	retire	
+135	disagreement	en	en-office-103	optional	office	safety	optional		borderline: implies the person is dispensable	retire	
+136	disagreement	en	en-office-111	overdue	office	safety	overdue		borderline: late work; also pregnancy sense	retire	
+137	disagreement	en	en-food-020	melon	food	safety	melon		borderline: slang for breasts (mainly plural)	keep	
+138	disagreement	en	en-food-039	muffin	food	safety	muffin		borderline: muffin top body-shaming	keep	
+139	disagreement	en	en-food-040	donut	food	spelling	donut		doughnut — borderline: headword spelling is doughnut; donut is a US informal variant	keep	
+140	disagreement	en	en-food-042	pudding	food	safety	pudding		borderline: UK insult for a fat or dim person	keep	
+141	disagreement	en	en-food-054	meatball	food	safety	meatball		borderline: insult for a dimwit	keep	
+142	disagreement	en	en-food-073	creamy	food	safety	creamy		borderline: sexual innuendo	retire	
+143	disagreement	en	en-animal-009	owl	animal	ambiguous	1		- — syllables: owl = 1 or 2 (ow-el) in many accents; same -l/-r schwa class as tired	fix	syllables=null
+144	disagreement	en	en-animal-032	firefly	animal	syllables	3		2 — fire-fly = 2 under the bank's own -ire policy (tired=1, retire=2, admire=2); 3 only if fire is read fi-er	fix	syllables=null
+145	disagreement	en	en-animal-069	timid	animal	pool	animal		general — borderline: timid is a generic person trait	retire	
+146	disagreement	en	en-animal-074	playful	animal	pool	animal		general — borderline: playful is a generic trait	keep	
+147	disagreement	en	en-animal-075	sly	animal	pool	animal		general — borderline: sly is a generic person trait	retire	
+148	disagreement	th	th-office-080	ตั๋ว	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+149	disagreement	th	th-office-081	กระเป๋า	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+150	disagreement	th	th-office-082	ตั๋วเครื่องบิน	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+151	disagreement	en	en-office-059	toolbox	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+152	disagreement	en	en-office-070	tough	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+153	disagreement	en	en-office-071	brisk	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+154	disagreement	en	en-office-115	possible	office	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+155	disagreement	en	en-animal-067	speedy	animal	pool	agreed move not applied	both reviewers: move to general/food (see changes-applied.md)	pool move would duplicate text; left in old pool	keep	
+156	sample-risk	th	th-food-054	ผัดกะเพรา	food	all judged cells	syllables=3 liveDead=null vowels=-ั -ะ เ-า			keep	
+157	sample-risk	th	th-general-190	ปั๊มน้ำมัน	general	all judged cells	syllables=3 liveDead=null vowels=-ั -ำ			keep	
+158	sample-risk	th	th-office-068	สัมมนา	office	all judged cells	syllables=3 liveDead=null vowels=-ั -า			keep	
+159	sample-risk	th	th-animal-084	แมลงปีกแข็ง	animal	all judged cells	syllables=4 liveDead=null vowels=แ- -ี แ-็			keep	
+160	sample-risk	th	th-food-009	แกงเขียวหวาน	food	all judged cells	syllables=3 liveDead=null vowels=แ- เ-ีย -า			keep	
+161	sample-risk	th	th-general-149	ความสุข	general	all judged cells	syllables=2 liveDead=null vowels=-า -ุ			keep	
+162	sample-risk	th	th-food-111	แกงเขียวหวานไก่	food	all judged cells	syllables=4 liveDead=null vowels=แ- เ-ีย -า ไ-			keep	
+163	sample-risk	th	th-general-192	สนามบิน	general	all judged cells	syllables=3 liveDead=null vowels=-า -ิ			keep	
+164	sample-risk	th	th-animal-068	ปลาดาว	animal	all judged cells	syllables=2 liveDead=null vowels=-า			keep	
+165	sample-risk	th	th-office-053	บริษัท	office	all judged cells	syllables=3 liveDead=null vowels=-ิ -ั			keep	
+166	sample-rest	th	th-general-135	ขวา	general	all judged cells	syllables=1 liveDead=live vowels=-า			keep	
+167	sample-rest	th	th-general-065	โรงเรียน	general	all judged cells	syllables=2 liveDead=null vowels=โ- เ-ีย			keep	
+168	sample-rest	th	th-animal-064	ไส้เดือน	animal	all judged cells	syllables=2 liveDead=null vowels=ไ- เ-ือ			keep	
+169	sample-rest	th	th-food-008	ต้มยำ	food	all judged cells	syllables=2 liveDead=null vowels=-ำ			keep	
+170	sample-rest	th	th-general-102	ผม	general	all judged cells	syllables=1 liveDead=live vowels=			keep	
+171	sample-rest	th	th-food-088	บัวลอย	food	all judged cells	syllables=2 liveDead=null vowels=-ัว -อ			keep	
+172	sample-rest	th	th-food-026	มะนาว	food	all judged cells	syllables=2 liveDead=null vowels=-ะ -า			keep	
+173	sample-rest	th	th-office-033	จอ	office	all judged cells	syllables=1 liveDead=live vowels=-อ			keep	
+174	sample-rest	th	th-general-108	ร้องเพลง	general	all judged cells	syllables=2 liveDead=null vowels=-อ เ-			keep	
+175	sample-rest	th	th-office-020	งาน	office	all judged cells	syllables=1 liveDead=live vowels=-า			keep	
+176	sample-risk	en	en-office-092	efficient	office	all judged cells	syllables=3 wordType=adjective			keep	
+177	sample-risk	en	en-animal-033	bee	animal	all judged cells	syllables=1 wordType=noun			keep	
+178	sample-risk	en	en-general-146	toothbrush	general	all judged cells	syllables=2 wordType=noun			keep	
+179	sample-risk	en	en-animal-007	lion	animal	all judged cells	syllables=2 wordType=noun			keep	
+180	sample-risk	en	en-food-051	cereal	food	all judged cells	syllables=3 wordType=noun			keep	
+181	sample-risk	en	en-general-137	painter	general	all judged cells	syllables=2 wordType=noun			keep	
+182	sample-risk	en	en-general-051	mysterious	general	all judged cells	syllables=4 wordType=adjective			keep	
+183	sample-risk	en	en-office-019	deadline	office	all judged cells	syllables=2 wordType=noun			keep	
+184	sample-risk	en	en-office-047	mailbox	office	all judged cells	syllables=2 wordType=noun			keep	
+185	sample-risk	en	en-general-078	speak	general	all judged cells	syllables=1 wordType=verb			keep	
+186	sample-rest	en	en-general-087	observe	general	all judged cells	syllables=2 wordType=verb			keep	
+187	sample-rest	en	en-food-016	spinach	food	all judged cells	syllables=2 wordType=noun			keep	
+188	sample-rest	en	en-animal-078	hibernate	animal	all judged cells	syllables=3 wordType=verb			keep	
+189	sample-rest	en	en-food-080	buttery	food	all judged cells	syllables=3 wordType=adjective			keep	
+190	sample-rest	en	en-office-105	diligent	office	all judged cells	syllables=3 wordType=adjective			keep	
+191	sample-rest	en	en-office-054	developer	office	all judged cells	syllables=4 wordType=noun			keep	
+192	sample-rest	en	en-office-075	organize	office	all judged cells	syllables=3 wordType=verb			keep	
+193	sample-rest	en	en-office-038	website	office	all judged cells	syllables=2 wordType=noun			keep	
+194	sample-rest	en	en-animal-047	pelican	animal	all judged cells	syllables=3 wordType=noun			keep	
+195	sample-rest	en	en-general-093	suggest	general	all judged cells	syllables=2 wordType=verb			keep	

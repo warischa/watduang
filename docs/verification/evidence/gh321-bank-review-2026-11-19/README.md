@@ -49,9 +49,8 @@ Raw reviewer output: `panel-gpt-th.tsv`, `panel-gpt-en.tsv`, `panel-claude-th.ts
 
 `owner-review-draft.tsv` (195 rows, keyed by the sheet's `n`) is an agent's proposal for every row of
 `owner-review-sheet.tsv`: a verdict, a new value where the verdict is `fix`, a confidence and a reason. The
-owner chose this on 2026-12-24 so the review starts from an answer instead of a blank column. **It decides
-nothing.** The sheet itself is untouched, its `verdict` column is still empty, and #321's HITL box stays the
-owner's to tick.
+owner chose this on 2026-12-24 so the review starts from an answer instead of a blank column. The draft itself
+decides nothing; the owner's answer to it is the next section.
 
 - Totals: 147 keep, 38 retire (12 of them already retired in the bank), 10 fix. All ten fixes set `syllables`
   to `null`, on nine words.
@@ -73,3 +72,14 @@ before. Not checked: the scripted games 2 to 4, and any dictionary beyond the ci
 
 Hand-back: name the rows you disagree with. The agent then fills the sheet's `verdict` column and shows it to
 the owner before anything reaches the bank.
+
+## Owner verdicts — 2026-12-24
+
+The owner answered the draft with "Draft stands" and named no row to change. The sheet's `verdict` and
+`new_value` columns now hold the draft's values, copied by script; the other ten columns are unchanged.
+
+- Rows: 147 keep, 38 retire, 10 fix. Words: a word with any `retire` row is retired, a word with a `fix` row
+  gets that value, and every other word passes.
+- The answer covers the draft as a whole. It does not say which rows the owner read one by one, including the
+  23 marked `check_first`. #321's HITL box stays the owner's to tick.
+- Do not rerun `owner-review-sheet.mjs`: it writes the two columns blank and would erase these verdicts.
