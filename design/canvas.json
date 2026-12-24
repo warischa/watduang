@@ -63,6 +63,10 @@
     {
       "id": "page-16",
       "name": "gh#325 · prize draw phase-3 letter and word games · kit + seven proposal boards (DRAWN TO THE PICKS 2026-11-21)"
+    },
+    {
+      "id": "page-17",
+      "name": "Toy Shelf · mobile party games"
     }
   ],
   "artboards": [
@@ -677,6 +681,15 @@
       "y": 0,
       "w": 1990,
       "h": 24303
+    },
+    {
+      "file": "PartyShelf.dc.html",
+      "title": "Party cover, game list and setup details",
+      "page": "page-17",
+      "x": 0,
+      "y": 0,
+      "w": 1298,
+      "h": 740
     }
   ],
   "annotations": [
