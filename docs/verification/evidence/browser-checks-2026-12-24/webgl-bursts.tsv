@@ -1,0 +1,41 @@
+run	build	route	verdict	gold_px	burst_px	burst_bound
+peak-1	real	prize-draw	seeding	26522	13232	none
+peak-1	real	prize-fireworks	seeding	63655	5567	none
+peak-2	real	prize-draw	seeding	26001	13956	none
+peak-2	real	prize-fireworks	seeding	67989	5739	none
+peak-2	bursts off	prize-draw	seeding	5462	229	none
+peak-2	bursts off	prize-fireworks	seeding	61962	116	none
+peak-3	real	prize-draw	seeding	4828	0	none
+peak-3	real	prize-fireworks	seeding	64580	5562	none
+peak-3	bursts off	prize-draw	seeding	5947	228	none
+peak-3	bursts off	prize-fireworks	seeding	54565	117	none
+r1-1	real	prize-draw	PASS	4810	2803	1800
+r1-1	real	prize-fireworks	PASS	50529	2122	1800
+r1-1	bursts off	prize-draw	FAIL	5772	231	1800
+r1-1	bursts off	prize-fireworks	FAIL	61988	116	1800
+r1-2	real	prize-draw	PASS	6529	2120	1800
+r1-2	real	prize-fireworks	PASS	57148	2105	1800
+r1-2	bursts off	prize-draw	FAIL	5765	231	1800
+r1-2	bursts off	prize-fireworks	FAIL	59666	117	1800
+r1-3	real	prize-draw	PASS	4807	3797	1800
+r1-3	real	prize-fireworks	PASS	58409	3101	1800
+r2-1	real	prize-draw	PASS	10437	4540	1800
+r2-1	real	prize-fireworks	PASS	50526	2108	1800
+r2-1	bursts off	prize-draw	FAIL	8285	231	1800
+r2-1	bursts off	prize-fireworks	FAIL	61899	117	1800
+r2-2	real	prize-draw	PASS	6807	2589	1800
+r2-2	real	prize-fireworks	PASS	51935	2044	1800
+r2-2	bursts off	prize-draw	FAIL	6272	232	1800
+r2-2	bursts off	prize-fireworks	FAIL	58025	116	1800
+r2-3	real	prize-draw	PASS	4645	3734	1800
+r2-3	real	prize-fireworks	PASS	60362	2133	1800
+r3-2	real	prize-draw	PASS	6983	2597	1800
+r3-2	real	prize-fireworks	PASS	50529	2037	1800
+r3-1	real	prize-draw	PASS	14650	5622	1800
+r3-1	real	prize-fireworks	PASS	56633	2103	1800
+r3-1	bursts off	prize-draw	FAIL	6062	230	1800
+r3-1	bursts off	prize-fireworks	FAIL	55119	116	1800
+r3-3	real	prize-draw	PASS	6783	2330	1800
+r3-3	real	prize-fireworks	PASS	50530	2119	1800
+r3-2	bursts off	prize-draw	FAIL	5514	230	1800
+r3-2	bursts off	prize-fireworks	FAIL	59328	116	1800

@@ -47,6 +47,12 @@ import {
   fmtRowReport,
   emitRowReports,
   fmtFold,
+  fmtWalkNotes,
+  pressNext,
+  walkPass,
+  SIGNATURE,
+  MEASURE_NAMED,
+  UNLOCK_CAP_MS,
   foldVisiblePx,
   FOLD_SELECTORS,
   FOLD_VP_W,
@@ -2190,4 +2196,167 @@ test('MUST-RED 2026-11-18: the demo result scroll is granted at 320x568 and nowh
       assert.ok(red.errors.some((l) => l.includes('no longer fits VERTICALLY') && l.includes(vp)), `${other}: red for the wrong reason: ${red.errors.join(' | ')}`);
     }
   }
+});
+
+// ---- the walk's press, over a scripted page (2026-12-24) -------------------------------------------
+// The press body is RUN against these fakes rather than matched as text, so what is pinned is the button it
+// clicks. Time is the script's own clock: a screen unlocks `unlocksAfter` ms after it came up, and a press
+// opens `opens` after `lag` ms. `buttons` may name more than one per screen, largest first.
+function walkedPage(screens) {
+  let t = 0;
+  let at = 0;
+  let since = 0;
+  const pending = [];
+  const presses = [];
+  const settle = () => { while (pending.length && pending[0].t <= t) { const n = pending.shift(); at = n.to; since = n.t; } };
+  const evaluate = async (body) => {
+    settle();
+    const screen = screens[at];
+    const buttons = Array.from({ length: screen.buttons ?? 1 }, (_, i) => ({
+      textContent: `${screen.text} ${'abc'[i]}`, children: [], disabled: t - since < (screen.unlocksAfter ?? 0), closest: () => null,
+      getBoundingClientRect: () => ({ width: 200 - i * 20, height: 60, top: 10 }),
+      click: () => { presses.push(`${screen.text}:${i}`); if (screen.opens !== undefined) pending.push({ t: t + (screen.lag ?? 0), to: screen.opens }); },
+    }));
+    const root = { querySelectorAll: () => buttons };
+    const run = new Function('document', 'getComputedStyle', body);
+    return { value: run({ querySelector: () => root }, () => ({ visibility: 'visible', display: 'block' })) };
+  };
+  let pressedOn = null;
+  let stepped = 0;
+  return {
+    presses, evaluate, clock: () => t, spend: (ms) => { t += ms; }, text: () => { settle(); return Array.from({ length: screens[at].buttons ?? 1 }, (_, i) => `${screens[at].text} ${'abc'[i]}`).join(' '); }, goTo: (to, afterMs) => pending.push({ t: t + afterMs, to }),
+    press: async (settleMs = 700, measured = null) => {
+      const r = await pressNext({ evaluate, pressedOn, stepped, measured, sleep: async (ms) => { t += ms; }, now: () => t });
+      if (r.found) { pressedOn = r.signature; stepped = r.skip + 1; t += settleMs; }
+      return r;
+    },
+  };
+}
+
+test('a button that is only locked is waited for and pressed, not read as the end of the walk', async () => {
+  const page = walkedPage([{ text: 'setup', opens: 1 }, { text: 'handover', unlocksAfter: 1600, opens: 2 }, { text: 'game' }]);
+  for (let i = 0; i < 3; i += 1) assert.equal((await page.press()).found, true, `the walk quit at press ${i}`);
+  assert.deepEqual(page.presses, ['setup:0', 'handover:0', 'game:0']);
+});
+
+test('a screen that came up late keeps its own first button: it is not stepped past', async () => {
+  // The change lands at the moment of the next press, after any read taken when the beat ended.
+  const page = walkedPage([{ text: 'setup', opens: 1, lag: 701 }, { text: 'game' }]);
+  await page.press(701);
+  assert.equal((await page.press()).found, true, 'the late screen kept the old screen\'s step count, and its only button was skipped');
+  assert.deepEqual(page.presses, ['setup:0', 'game:0']);
+});
+
+test('POSITIVE CONTROL: a press that changes nothing still steps to the next-largest button', async () => {
+  const page = walkedPage([{ text: 'toggles', buttons: 3 }]);
+  await page.press(); await page.press(); await page.press();
+  assert.deepEqual(page.presses, ['toggles:0', 'toggles:1', 'toggles:2']);
+  const t0 = page.clock();
+  assert.deepEqual([(await page.press()).found, page.clock() - t0], [false, 0], 'nothing locked and nothing left: the walk ends at once');
+});
+
+test('a button that never unlocks ends the walk within the cap, and the row says so', async () => {
+  const page = walkedPage([{ text: 'setup', unlocksAfter: Infinity, buttons: 2 }]);
+  const end = await page.press();
+  assert.deepEqual([end.found, end.locked, page.presses.length], [false, 2, 0]);
+  assert.ok(page.clock() >= UNLOCK_CAP_MS && page.clock() < UNLOCK_CAP_MS + 500, `waited ${page.clock()}ms`);
+  assert.match(fmtWalkNotes({ lockedEnd: { press: 0, locked: 2 } })[0], /2 button\(s\) still locked after 5000ms/);
+  assert.deepEqual(fmtWalkNotes({ screens: [] }), []);
+  const seen = [];
+  const row = { route: 'r', vp: '320x568', url: '/game/r/play/', error: null, screens: [] };
+  const plain = emitRowReports([row], () => {});
+  assert.equal(emitRowReports([{ ...row, lockedEnd: { press: 0, locked: 2 } }], (l) => seen.push(l)), plain + 1, 'the locked end never reached the log');
+  assert.match(seen.at(-1), /still locked/);
+});
+
+test('a screen that comes up while the old one is locked is handed back unpressed, so it is measured first', async () => {
+  const page = walkedPage([{ text: 'reveal', unlocksAfter: Infinity }, { text: 'result' }]);
+  page.goTo(1, 900);
+  const r = await page.press();
+  assert.deepEqual([r.found, r.moved, page.presses.length], [false, true, 0], 'the walk pressed a screen it had never measured');
+  assert.equal((await page.press()).found, true);
+});
+
+test('a screen that replaced the measured one before the first look is handed back too, locked or not', async () => {
+  for (const unlocksAfter of [0, 400]) {
+    const page = walkedPage([{ text: 'waiting' }, { text: 'play', unlocksAfter }]);
+    page.goTo(1, 0);
+    const r = await page.press(700, 'waiting a');
+    assert.deepEqual([r.moved, page.presses.length], [true, 0], 'the walk pressed a screen it had never measured');
+    assert.equal((await page.press(700, 'play a')).found, true, 'the same screen, once measured, was not pressed');
+  }
+});
+
+// The whole walk, so the calls between the reads are pinned and not only the press. `stallMs` is how long the
+// page's main thread is busy after each press: a timer set in the page waits for it, a beat slept out here
+// does not, so a walk that times its beat out here reads this page before the page has moved.
+async function walkOf(screens, stallMs = 0, betweenReads = () => {}) {
+  const page = walkedPage(screens);
+  const url = '/game/bangkok-drift/play/';
+  const vp = { w: 390, h: 844 };
+  const evaluate = async (body) => {
+    if (body === SIGNATURE) { const sig = page.text(); betweenReads(page, sig); return { value: { ok: true, sig } }; }
+    if (body === MEASURE_NAMED) { const sig = page.text(); betweenReads(page, `measured ${sig}`); return { value: { ok: true, overflowPx: 0, widthFillPct: 100, was: sig, sig } }; }
+    if (body.includes('fit-press')) return page.evaluate(body);
+    if (body.includes('setTimeout(r, 700)')) { page.spend(stallMs + 700); return { value: true }; }
+    if (body === 'return innerWidth;') return { value: vp.w };
+    if (body === 'return location.pathname;') return { value: url };
+    return { value: { mounted: true, pending: false, path: url, final: 'closed', samples: 1, declarationFaults: [] } };
+  };
+  const row = { route: 'bangkok-drift', url, vp: '390x844', error: null, screens: [] };
+  const session = { evaluate, nav: async () => {}, setWidth: async () => {}, wipe: async () => {} };
+  await walkPass(session, 'bangkok-drift', `http://localhost${url}`, vp, row, { value: { sig: 'fresh' } }, null);
+  return { row, presses: page.presses };
+}
+
+test('the walk measures the same screens on a page that stalls after every press, and records a locked ending', async () => {
+  const screens = [{ text: 'setup', opens: 1, lag: 900 }, { text: 'game', opens: 2, lag: 900 }, { text: 'end', buttons: 0 }];
+  const [stalled, kept] = await Promise.all([walkOf(screens, 1000), walkOf(screens.map((s) => ({ ...s, lag: 0 })))]);
+  assert.deepEqual([kept.row.error, kept.row.screens.length], [null, 3], 'POSITIVE CONTROL: the page that keeps up gives three screens');
+  assert.deepEqual([stalled.row.error, stalled.row.screens.length], [null, 3], 'the stalled page was read before it had moved');
+  assert.deepEqual(stalled.presses, kept.presses);
+  assert.equal(kept.row.lockedEnd, undefined, 'a walk that ran out of buttons was recorded as locked');
+});
+
+test('a screen that opens between the walk\'s reads is measured under its own name, and before it is pressed', async () => {
+  const names = (row) => row.screens.map((s) => s.was);
+  const swap = (when, to) => { let done = false; return (page, at) => { if (at === when && !done) { done = true; page.goTo(to, 0); } }; };
+  // Between the name and the box: `game` is named, `notice` is up by the time the box is read.
+  const split = await walkOf([{ text: 'setup', opens: 1 }, { text: 'game', opens: 3 }, { text: 'notice', opens: 1 }, { text: 'end', buttons: 0 }], 0, swap('game a', 2));
+  assert.deepEqual([split.row.error, names(split.row)], [null, ['setup a', 'notice a', 'game a', '']], 'a screen was measured under another one\'s name');
+  // Between the box and the press.
+  const late = await walkOf([{ text: 'setup', opens: 1 }, { text: 'waiting' }, { text: 'game', opens: 3 }, { text: 'end', buttons: 0 }], 0, swap('measured waiting a', 2));
+  assert.deepEqual([late.row.error, names(late.row), late.row.unmeasured], [null, ['setup a', 'waiting a', 'game a', ''], undefined], 'a screen was pressed before it was measured');
+});
+
+test('a screen that never holds still is pressed anyway, and the row says it was not measured', async () => {
+  const flicker = (page, at) => { if (at.startsWith('measured spin')) page.goTo(at.includes('one') ? 2 : at.includes('two') ? 3 : at.includes('six') ? 5 : at.includes('ten') ? 6 : 4, 0); };
+  const { row, presses } = await walkOf([{ text: 'setup', opens: 1 }, { text: 'spin one' }, { text: 'spin two' }, { text: 'spin six' }, { text: 'spin end' }, { text: 'spin ten' }, { text: 'last', opens: 7 }, { text: 'done', buttons: 0 }], 0, flicker);
+  assert.deepEqual([row.error, presses[1] !== undefined, row.unmeasured], [null, true, 1]);
+  assert.match(fmtWalkNotes(row).join('\n'), /pressed 1 screen\(s\) it had not measured/);
+});
+
+test('one stuck row does not hide another walk\'s locked ending', () => {
+  const rows = playRoutes().flatMap((route) => VIEWPORTS.map((vp) => ({ route, url: `/game/${route}/play/`, vp: `${vp.w}x${vp.h}`, error: null, freshSigLen: 5, screens: [{ press: 1, overflowPx: 0, widthFillPct: 100 }], composition: {} })));
+  rows[0].screens = [];
+  rows[1].lockedEnd = { press: 1, locked: 2 };
+  const said = [];
+  const [exit, error] = [process.exit, console.error];
+  process.exit = (c) => { throw new Error(`PROCESS_EXIT_${c}`); };
+  console.error = (l) => said.push(l);
+  try {
+    assert.throws(() => main({ acquireMeasurements: () => ({ rows }), emit: (l) => said.push(l), log: () => {} }), /PROCESS_EXIT_1/);
+  } finally { process.exit = exit; console.error = error; }
+  assert.ok(said.some((l) => l.includes(`${rows[1].url} at ${rows[1].vp}`) && l.includes('2 button(s) still locked')), said.join('\n'));
+});
+
+test('a walk that ends on a button that never unlocks records it on the row', async () => {
+  const { row } = await walkOf([{ text: 'setup', opens: 1 }, { text: 'stuck', unlocksAfter: Infinity }]);
+  assert.deepEqual([row.error, row.lockedEnd], [null, { press: 1, locked: 1 }]);
+});
+
+test('a press that cannot be read is an error, never the end of a walk', async () => {
+  const go = (reply) => pressNext({ evaluate: async () => reply, pressedOn: null, stepped: 0, sleep: async () => {}, now: () => 0 });
+  assert.match((await go({ error: 'Target closed' })).error, /Target closed/);
+  assert.match((await go({ value: null })).error, /returned nothing/);
 });

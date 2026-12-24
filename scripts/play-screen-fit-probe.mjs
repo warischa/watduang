@@ -896,7 +896,7 @@ const HELPERS = `
 // The screen signature. Digits out (clocks and scores move on their own), case folded, whitespace
 // collapsed. Read off the mockup root only: page chrome above the play surface is the same on every
 // screen and would dilute the difference this signature exists to detect.
-const SIGNATURE = `
+export const SIGNATURE = `
   ${HELPERS}
   const root = document.querySelector(ROOT_SEL);
   if (!root) return { ok: false, why: 'no mockup root (#app / #app-container / #appRoot)' };
@@ -971,7 +971,7 @@ export const FONT_SNAPSHOT = `{
   }
 }`;
 
-const MEASURE = `
+export const MEASURE = `
   ${HELPERS}
   const de = document.documentElement;
   const root = document.querySelector(ROOT_SEL);
@@ -1287,25 +1287,76 @@ const COMPOSITION = `
 `;
 
 // The transition trigger, lifted from scripts/control-floor-probe.mjs's CLICK_PLAY_TRANSITION (same
-// roots, same size floor, same header exclusion), with one addition: SKIP, so the caller can step
-// past a candidate whose press changed nothing. That is the whole dice-loser fix, and it needs no
-// per-route selector.
-const clickTransition = (skip) => `
+// roots, same size floor, same header exclusion), with one addition: a candidate whose press changed
+// nothing is stepped past. That is the whole dice-loser fix, and it needs no per-route selector.
+//
+// WHETHER THE LAST PRESS CHANGED THE SCREEN IS DECIDED HERE, in the same task as the click, the shape
+// scripts/canvas-ink-probe.mjs's press body already has. Read a fixed time after the press instead, a page
+// short of CPU changes its screen after that read, the new screen keeps the old screen's step count, and
+// stepping past its only button ends the walk with fewer screens measured and nothing red.
+// `measured` is the screen the walk last read: once another one is up the body presses nothing, so the walk
+// measures that screen before it presses on it.
+export const pressBody = (pressedOn, stepped, measured = null) => `/* fit-press */
+  const at = (() => { ${SIGNATURE} })();
+  if (!at.ok) return { found: false, locked: 0, why: at.why };
+  const signature = at.sig;
+  const measured = ${JSON.stringify(measured)};
+  if (measured !== null && signature !== measured) return { found: false, moved: true, locked: 0, signature };
   ${HELPERS}
-  const root = document.querySelector(ROOT_SEL);
-  if (!root) return { found: false, why: 'no mockup root' };
-  const cands = [...root.querySelectorAll('button:not([disabled])')].filter((b) => {
+  const skip = signature === ${JSON.stringify(pressedOn)} ? ${JSON.stringify(stepped)} : 0;
+  const shown = [...document.querySelector(ROOT_SEL).querySelectorAll('button')].filter((b) => {
     const r = b.getBoundingClientRect();
     return r.width > 60 && r.height > 30 && r.top >= 0 && !b.closest('header') && visible(b);
-  }).sort((a, z) => {
+  });
+  const cands = shown.filter((b) => !b.disabled).sort((a, z) => {
     const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect();
     return rz.width * rz.height - ra.width * ra.height;
   });
-  const btn = cands[${JSON.stringify(skip)}];
-  if (!btn) return { found: false, why: 'no non-header button over 60x30 left to press at rank ${skip}' };
+  const btn = cands[skip];
+  if (!btn) return { found: false, locked: shown.length - cands.length, signature, why: 'no non-header button over 60x30 left to press at rank ' + skip };
   btn.click();
-  return { found: true, label: (btn.textContent || '').trim().slice(0, 40) };
+  return { found: true, signature, skip, label: (btn.textContent || '').trim().slice(0, 40) };
 `;
+
+/** How long the walk waits for a button that is on screen but LOCKED. Every play screen arrives with its
+ *  buttons locked (ARM_DELAY_MS, the ghost-tap gate) and a page timer unlocks them, so "nothing to press"
+ *  right after a press can mean "not yet": scripts/canvas-ink-probe.mjs's UNLOCK_CAP_MS, same value and
+ *  same reason. A screen with no locked button ends the walk at once, as it always did. */
+export const UNLOCK_CAP_MS = 5000;
+const UNLOCK_POLL_MS = 100;
+
+/** One press of the walk: { found: true, signature, skip, label } once a button was pressed, { moved: true }
+ *  when the screen is no longer the one that was `measured`, { found: false, locked } when there is nothing
+ *  to press, or { error }. Exported so the order is pinned without a browser. */
+export async function pressNext({ evaluate, pressedOn, stepped, measured = null, sleep: wait = sleep, now = Date.now, capMs = UNLOCK_CAP_MS }) {
+  let on = measured;
+  for (const deadline = now() + capMs; ;) {
+    const r = await evaluate(pressBody(pressedOn, stepped, on));
+    if (r.error || !r.value) return { error: r.error ?? 'the press body returned nothing' };
+    if (r.value.found || r.value.moved || !r.value.locked || now() >= deadline) return r.value;
+    on = r.value.signature;
+    await wait(UNLOCK_POLL_MS);
+  }
+}
+
+/** How many times the walk may go back to measure a screen that changed under it, per press, before it presses
+ *  whatever is up. Bounded because a screen whose text never holds still would otherwise never be pressed; a
+ *  press that lands on a screen never measured is counted on the row (fmtWalkNotes). */
+const REMEASURE_CAP = 3;
+
+/** MEASURE and the signature of the screen it measured, read in one task: read apart, a screen that opens
+ *  between them is measured under the other one's name, and the other one is then never measured. */
+export const MEASURE_NAMED = `
+  const at = (() => {${SIGNATURE}})();
+  if (!at.ok) return at;
+  const m = (() => {${MEASURE}})();
+  return m.ok ? { ...m, sig: at.sig } : m;
+`;
+
+/** The beat after a press, on the PAGE's clock. A beat slept out here runs on while the page's main thread
+ *  is stalled, so the next read lands before timers the page already owes; in the page it is queued behind
+ *  them. Same length either way on a page that keeps up. */
+const SETTLE_AFTER_PRESS = 'await new Promise((r) => setTimeout(r, 700)); return true;';
 
 const SEED = `
   localStorage.setItem('watduang:roster', ${JSON.stringify(JSON.stringify(NAMES))});
@@ -2142,7 +2193,7 @@ function noWebglMain(out, log) {
  * with nothing varied except the forced draw, it is the same walk pressing the same controls, which
  * is exactly the comparison "measure the worst draw" asks for.
  */
-async function walkPass(session, id, url, vp, row, fresh, draw) {
+export async function walkPass(session, id, url, vp, row, fresh, draw) {
   // NO_SEED skips the seeding, so the walk is left on the fresh screen and every screen it
   // reaches must still carry the fresh signature. That is this probe's calibration, and it also
   // proves the signature is stable over the same elapsed time rather than drifting on its own.
@@ -2170,19 +2221,27 @@ async function walkPass(session, id, url, vp, row, fresh, draw) {
     return { sigs };
   }
 
-  let skip = 0;
+  let pressedOn = null;
+  let stepped = 0;
+  let remeasured = 0;
+  let pressed = 0;
+  let moves = 0; // since the last press
   const seen = new Set([fresh.value.sig]);
   const measured = [];
-  for (let press = 0; press <= PRESS_CAP; press += 1) {
+  for (let press = 0; press <= PRESS_CAP + remeasured; press += 1) {
     const sig = await session.evaluate(SIGNATURE);
     if (sig.error || !sig.value?.ok) { row.error = `signature unreadable: ${sig.error ?? sig.value?.why}`; break; }
-    const left = sig.value.sig !== fresh.value.sig;
-    if (left && !seen.has(sig.value.sig)) {
-      seen.add(sig.value.sig);
-      sigs.push(sig.value.sig);
-      const m = await session.evaluate(MEASURE);
+    let on = sig.value.sig;
+    let named = null;
+    if (!seen.has(on)) {
+      const m = await session.evaluate(MEASURE_NAMED);
       if (m.error || !m.value?.ok) { row.error = `measure failed: ${m.error ?? m.value?.why}`; break; }
-      measured.push({ press, draw, ...m.value });
+      ({ sig: on, ...named } = m.value);
+    }
+    if (named && !seen.has(on)) {
+      seen.add(on);
+      sigs.push(on);
+      measured.push({ press, draw, ...named });
       const foldSel = vp.w === FOLD_VP_W ? FOLD_SELECTORS[id] : undefined;
       if (foldSel) {
         // Report-only; a failed read leaves the screen record without fold fields and emits nothing.
@@ -2216,24 +2275,37 @@ async function walkPass(session, id, url, vp, row, fresh, draw) {
         fontByRoute.get(id).push({ vp: row.vp, screen: last });
       }
     }
-    if (press === PRESS_CAP) break;
-    const before = sig.value.sig;
+    if (press === PRESS_CAP + remeasured) break;
     // NO_PRESS still burns the same wall clock: the control has to prove the signature is stable
     // over the walk's own elapsed time, not just that nothing was clicked.
     if (NO_PRESS) { await sleep(700); continue; }
-    const click = await session.evaluate(clickTransition(skip));
+    const click = await pressNext({
+      evaluate: (body) => session.evaluate(body), pressedOn, stepped, measured: moves < REMEASURE_CAP ? on : null,
+    });
     if (click.error) { row.error = `press failed: ${click.error}`; break; }
-    if (!click.value?.found) break; // nothing left to press — not an error, just fewer screens
-    await sleep(700);
-    const here = await session.evaluate('return location.pathname;');
-    if (here.value && !here.value.startsWith(row.url)) {
-      row.error = `the press (${click.value.label}) navigated to ${here.value} instead of transitioning in place — every later screen would belong to another page`;
+    if (click.moved) { // another screen came up since the read above: measure it before pressing on it
+      if (moves < REMEASURE_CAP) { moves += 1; remeasured += 1; }
+      continue;
+    }
+    if (!click.found) {
+      // Nothing left to press — not an error, just fewer screens. A walk that stopped on buttons still
+      // locked says so on the row, so a short walk is never silent about why.
+      if (click.locked) row.lockedEnd = { press: pressed, locked: click.locked };
       break;
     }
-    const after = await session.evaluate(SIGNATURE);
-    // A press that changed nothing means this candidate is not a transition (a scoring-mode card,
-    // a toggle). Step to the next-largest rather than pressing it again forever.
-    skip = after.value?.sig === before ? skip + 1 : 0;
+    // A press that changed nothing means this candidate is not a transition (a scoring-mode card, a
+    // toggle): the next press on the same screen steps to the next-largest instead of repeating it.
+    pressedOn = click.signature;
+    stepped = click.skip + 1;
+    pressed += 1;
+    moves = 0;
+    if (!seen.has(click.signature)) row.unmeasured = (row.unmeasured ?? 0) + 1;
+    await session.evaluate(SETTLE_AFTER_PRESS);
+    const here = await session.evaluate('return location.pathname;');
+    if (here.value && !here.value.startsWith(row.url)) {
+      row.error = `the press (${click.label}) navigated to ${here.value} instead of transitioning in place — every later screen would belong to another page`;
+      break;
+    }
   }
 
   // Same ranking worstOf uses, so the screen this keeps is the screen the row's own summary and the
@@ -2595,11 +2667,19 @@ export const fmtFontRoute = (route, reads) => {
   return `FONT_READ ROUTE ${route} system=${sys.size} at-risk-screens=${atRisk.join(',') || '-'}${unknown.length ? ` unknown-screens=${unknown.join(',')}` : ''}`;
 };
 
+/** What a walk could not do, so a row with fewer screens says why: it stopped on buttons still locked after
+ *  UNLOCK_CAP_MS, or it pressed a screen it had not measured. Report only: a screen can hold a button locked
+ *  until the player does something this walk does not do. Emits nothing for every other row. */
+export const fmtWalkNotes = (r) => [
+  ...(r?.lockedEnd ? [`  walk ended after ${r.lockedEnd.press} press(es): ${r.lockedEnd.locked} button(s) still locked after ${UNLOCK_CAP_MS}ms`] : []),
+  ...(r?.unmeasured ? [`  walk pressed ${r.unmeasured} screen(s) it had not measured: they kept changing under it`] : []),
+];
 export const emitRowReports = (rows, emit) => {
   let emitted = 0;
   for (const r of rows || []) {
     for (const line of fmtRowReport(r)) { emit('::notice::' + line); emitted++; }
     for (const line of fmtFold(r)) { emit('::notice::' + line); emitted++; }
+    for (const line of fmtWalkNotes(r)) { emit('::notice::' + line); emitted++; }
   }
   return emitted;
 };
@@ -2779,9 +2859,13 @@ export function main({
   }
 
   for (const r of stuck) {
-    console.error(`::error::${r.url} at ${r.vp}: every screen this walk reached still carries the signature of the screen a fresh device opens on — it never left setup, so any fit number from it would describe the setup screen. ${PRESS_CAP} presses, ${r.freshSigLen} chars of fresh copy.`);
+    console.error(`::error::${r.url} at ${r.vp}: every screen this walk reached still carries the signature of the screen a fresh device opens on — it never left setup, so any fit number from it would describe the setup screen. up to ${PRESS_CAP} presses, ${r.freshSigLen} chars of fresh copy.`);
   }
-  if (stuck.length) process.exit(1);
+  if (stuck.length) {
+    // This exit is ahead of the row reports, so every walk's own notes are printed here, not only the stuck ones'.
+    for (const r of out.rows) for (const line of fmtWalkNotes(r)) emit(`::notice::${r.url} at ${r.vp}:${line}`);
+    process.exit(1);
+  }
 
   // The inverted guard. Only the rows recorded as scroll-free are asserted; the rest are reported.
   // A narrowed run cannot judge the pins it never walked, and must not be read as if it had.

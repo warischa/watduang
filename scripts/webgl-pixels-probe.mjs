@@ -186,6 +186,10 @@ export const DIFF_GAP_MS = 200;
  *  route's measured changedTotal minimum is far above this, so it only skips idle/lull pairs; it is a
  *  SAMPLING floor, not the verdict bound (minPixels). The strongest in-band pair over the window is kept. */
 export const MOTION_FLOOR = 1000;
+/** A page that went this long without an animation frame was not sampled over that stretch: a reveal keeps
+ *  its own time by the wall clock, so whatever it would have painted then is skipped, not late. Measured
+ *  2026-12-24 on a healthy build: about 15s with no frame, and the reveal's bursts were never drawn. */
+export const FRAME_STARVED_MS = 1000;
 
 /** The lit/chromatic hue bin of one raw RGBA pixel, or -1 when it carries no usable hue: value < 0.65
  *  (dark, max channel < 166) or saturation < 0.20 (near-grey/white -- the filter that keeps RGB(200,199,200)
@@ -290,7 +294,29 @@ export function classifyColour({ route, row, sample }) {
   return { verdict: 'FAIL', count, reason: `${route}: only ${count} ${what} in its hue band (${bandDesc}), needs ${minPixels} -- the reveal's moving bright family painted nothing (PD-316-01 shape)` };
 }
 
-/** route -> { hue, band, minPixels, motion? }: the bright/lit family each adapter must paint mid-reveal,
+/** The whole row: its own family, then every family in `also`, each judged by classifyColour on its own
+ *  sample, so one family's motion can never stand in for another's. The worst verdict wins and its reason
+ *  names the family. `also` counts are returned in row order for the report line.
+ *  A family missing from a page that was starved of frames is void, not a FAIL: it carries `retry: true`, and it is
+ *  still red if the retry cannot measure either. A PASS needs no such care -- the colours were seen. */
+export function classifyColourRow({ route, row, sample }) {
+  const own = classifyColour({ route, row, sample });
+  const also = (row?.also ?? []).map((f, i) => ({
+    name: f.name, ...classifyColour({ route: `${route} [${f.name}]`, row: f, sample: sample?.also?.[i] ?? null }),
+  }));
+  const judged = aggregate([own.verdict, ...also.map((f) => f.verdict)]);
+  const cut = row && sample?.cutShort ? `${route}: no colour sample: ${sample.cutShort}` : null;
+  const verdict = cut ? 'FAIL' : judged;
+  const decided = judged === 'PASS' && cut ? { reason: cut } : own.verdict === judged ? own : also.find((f) => f.verdict === judged);
+  if (row && judged === 'FAIL' && sample?.longestFrameWaitMs >= FRAME_STARVED_MS) {
+    return { verdict: 'UNMEASURED', retry: true, count: own.count, also, reason: `${route}: the page went ${sample.longestFrameWaitMs}ms without a frame while it was sampled, so what it would have painted then was never read (${decided.reason})` };
+  }
+  return { verdict, count: own.count, reason: decided.reason, also };
+}
+
+const FIREWORK_BURSTS = { name: 'firework bursts', hue: 330, band: 60, minPixels: 1800 };
+
+/** route -> { hue, band, minPixels, motion?, also? }: the bright/lit family each adapter must paint mid-reveal,
  *  counted DIFFERENTIALLY (only pixels that moved between two reads >= DIFF_GAP_MS apart). SEEDED BY
  *  MEASUREMENT on the software lane (scripts/webgl-pixels-lane.sh), n >= 3 healthy runs, minPixels about a
  *  third of the MIN differential count over those runs -- the admit-from-measurement path the extension
@@ -308,9 +334,15 @@ export const COLOUR_ROWS = {
   'one-bomb': { hue: 40, band: 60, minPixels: 430 },          // orange-gold bomb segments, peak min 1307
   'pinocchio-luck': { hue: 40, band: 60, minPixels: 1200 },   // orange-gold face, peak min 3655
   'prize-cards': { hue: 40, band: 60, minPixels: 4500 },      // gold deal, peak min 13570
-  'prize-draw': { hue: 40, band: 60, minPixels: 1000 },       // gold fireworks burst, peak min 3268
+  // `also` is a second family the round must paint, with its own bound. The gold alone passed a build whose
+  // bursts were all switched off: the countdown numeral is gold too, and it filled the window before the first
+  // rocket. Only the bursts paint moving pink in number. Peaks over the whole window, 2026-12-24: 5562 at
+  // least here (three runs) and 13232 at least on prize-draw (two), against 232 at most (rocket fins) in eight
+  // runs with the bursts off. One bound for both, a third of the lower one. Numbers:
+  // docs/verification/evidence/browser-checks-2026-12-24/README.md
+  'prize-draw': { hue: 40, band: 60, minPixels: 1000, also: [FIREWORK_BURSTS] }, // gold in the fireworks round, peak min 3268
   'prize-envelopes': { hue: 40, band: 60, minPixels: 1400 },  // gold lifting envelopes, peak min 4491
-  'prize-fireworks': { hue: 40, band: 60, minPixels: 1500 },  // gold burst, peak min 4792
+  'prize-fireworks': { hue: 40, band: 60, minPixels: 1500, also: [FIREWORK_BURSTS] }, // gold in the round, peak min 4792
   'prize-flipcards': { hue: 40, band: 60, minPixels: 1000 },  // gold flipping cards, peak min 3123
   'prize-ladder': { hue: 40, band: 60, minPixels: 2300 },     // gold travelling light, peak min 7154
   // The RACE family, not the gold chrome: under the differential the static gold chrome contributes 0
@@ -652,7 +684,7 @@ const READBACK = (stubDraw) => `
 // already in live post-handover play (ages null). Each read is inside an animation frame (the drawing
 // buffer is cleared once presented, as READBACK documents). litHueBin / changedHistogram / inBand /
 // inBandCount are stringified from the exported pure functions: the page runs the same text the tests pin.
-export const COLOUR_DIFF = ({ hue = null, band = 60, minPixels = null, motionFloor = MOTION_FLOOR, windowPairs = 6, gapMs = DIFF_GAP_MS, capMs = 20000, retryMs = 250, waitForMotion = true } = {}) => `/* colour-diff */
+export const COLOUR_DIFF = ({ hue = null, band = 60, minPixels = null, also = [], motionFloor = MOTION_FLOOR, windowPairs = 6, gapMs = DIFF_GAP_MS, capMs = 20000, retryMs = 250, waitForMotion = true } = {}) => `/* colour-diff */
   const HUE_BINS = ${HUE_BINS}; const BIN_DEG = ${BIN_DEG};
   const litHueBin = ${litHueBin.toString()};
   const changedHistogram = ${changedHistogram.toString()};
@@ -660,6 +692,7 @@ export const COLOUR_DIFF = ({ hue = null, band = 60, minPixels = null, motionFlo
   const inBandCount = ${inBandCount.toString()};
   const resolveGLContext = ${resolveGLContext.toString()};
   const HUE = ${hue == null ? 'null' : hue}; const BAND = ${band}; const ENOUGH = ${minPixels == null ? 0 : minPixels};
+  const ALSO = ${JSON.stringify(also.map((f) => ({ hue: f.hue, band: f.band, minPixels: f.minPixels })))};
   const deadline = performance.now() + ${capMs};
   const canvases = [...document.querySelectorAll('canvas')];
   let c = null, gl = null;
@@ -671,13 +704,22 @@ export const COLOUR_DIFF = ({ hue = null, band = 60, minPixels = null, motionFlo
   }
   if (!gl) return { error: 'no live WebGL context for the colour sample' };
   const pressAt = window.__revealPressAt;
+  // The longest this sampler went from one of its frames to the next, whatever held it: a late frame, its own
+  // pause or a slow read. It counts the pause it asked for too, so it can only overstate a starved page.
+  let longestFrameWaitMs = 0, lastFrameAt = performance.now();
+  const sinceFrame = () => { longestFrameWaitMs = Math.max(longestFrameWaitMs, Math.floor(performance.now() - lastFrameAt)); };
   const readFrame = () => new Promise((resolve) => {
     requestAnimationFrame(() => {
+      sinceFrame();
+      lastFrameAt = performance.now();
       const prev = gl.getParameter(gl.FRAMEBUFFER_BINDING);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       let buf = null;
       if (w > 0 && h > 0) { buf = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf); }
+      // An all-black read is a frame nobody drew: the reveal has ended, or is held. Paired with a drawn one it
+      // would count every still pixel on the page as motion, so it is no reading at all.
+      if (buf && !buf.some((v, i) => v !== 0 && i % 4 !== 3)) buf = null;
       gl.bindFramebuffer(gl.FRAMEBUFFER, prev);
       resolve({ buf, w, h, t: performance.now() });
     });
@@ -696,30 +738,50 @@ export const COLOUR_DIFF = ({ hue = null, band = 60, minPixels = null, motionFlo
   // both reads of every scored pair are mid-motion. With no row (HUE null) score by changedTotal. Capped,
   // never a hang. waitForMotion false (a BLANK canvas: stub-control leg or real blank readback) takes the
   // first pair only -- nothing moves there, so the classifier FAILs it without a cap-long wait per route.
-  let best = null, bestScore = -1, movingPairs = 0, motionRetries = 0;
+  // Families listed under the row's also-list are scored on the same pairs, each keeping its own strongest: they need not
+  // peak together. The window ends only when every family reached its own bound, or the cap runs out.
+  const view = ({ pair, d }) => ({
+    ...d, w: pair.A.w, h: pair.A.h, tA: Math.round(pair.A.t), tB: Math.round(pair.B.t), gapMs: Math.round(pair.B.t - pair.A.t),
+    ageA: pressAt != null ? Math.round(pair.A.t - pressAt) : null, ageB: pressAt != null ? Math.round(pair.B.t - pressAt) : null,
+  });
+  const alsoBest = ALSO.map(() => ({ score: -1, sample: null }));
+  let best = null, bestScore = -1, movingPairs = 0, motionRetries = 0, cutShort = null;
   for (;;) {
     const pair = await spacedPair();
     const d = (pair.A.buf && pair.B.buf) ? changedHistogram(pair.A.buf, pair.B.buf) : null;
-    if (!d) return { error: 'a colour read got a 0x0 drawing buffer', w: pair.A.w, h: pair.A.h };
+    if (!d) {
+      // A 0x0 buffer ends the sampling and is red whatever was collected (cutShort). The collected pairs go
+      // back with it only so that a reveal that ended with a family unpainted is named for that family.
+      if (!(pair.A.w > 0 && pair.A.h > 0 && pair.B.w > 0 && pair.B.h > 0)) {
+        cutShort = 'a colour read got a 0x0 drawing buffer';
+        if (!best) return { error: cutShort, w: pair.A.w, h: pair.A.h, longestFrameWaitMs };
+        break;
+      }
+      if (!${waitForMotion ? 'true' : 'false'}) return { error: 'a colour read got an empty picture', w: pair.A.w, h: pair.A.h };
+      if (performance.now() > deadline) break;
+      motionRetries += 1;
+      await new Promise((r) => setTimeout(r, ${retryMs}));
+      continue;
+    }
     if (!${waitForMotion ? 'true' : 'false'}) { best = { pair, d }; break; }
     if (d.changedTotal >= ${motionFloor}) {
       movingPairs += 1;
       const score = HUE == null ? d.changedTotal : inBandCount(d.changedHist, HUE, BAND);
       if (score > bestScore) { bestScore = score; best = { pair, d }; }
-      if (movingPairs >= ${windowPairs} && bestScore >= ENOUGH) break;
+      ALSO.forEach((f, i) => {
+        const n = inBandCount(d.changedHist, f.hue, f.band);
+        if (n > alsoBest[i].score) alsoBest[i] = { score: n, sample: view({ pair, d }) };
+      });
+      if (movingPairs >= ${windowPairs} && bestScore >= ENOUGH && ALSO.every((f, i) => alsoBest[i].score >= f.minPixels)) break;
     } else {
       motionRetries += 1;
       await new Promise((r) => setTimeout(r, ${retryMs}));
     }
     if (performance.now() > deadline) break;
   }
-  if (!best) return { error: 'no moving colour sample within the cap', motionRetries };
-  const pair = best.pair, d = best.d;
-  return {
-    ...d, w: pair.A.w, h: pair.A.h, tA: Math.round(pair.A.t), tB: Math.round(pair.B.t),
-    gapMs: Math.round(pair.B.t - pair.A.t), motionRetries, movingPairs,
-    ageA: pressAt != null ? Math.round(pair.A.t - pressAt) : null, ageB: pressAt != null ? Math.round(pair.B.t - pressAt) : null,
-  }`;
+  sinceFrame();
+  if (!best) return { error: 'no moving colour sample within the cap', motionRetries, longestFrameWaitMs };
+  return { ...view(best), motionRetries, movingPairs, longestFrameWaitMs, cutShort, also: alsoBest.map((b) => b.sample) }`;
 
 // ---- a real hold, acquired by the probe (gh#305 REFUTE round 2) ----------------------------------
 
@@ -1009,7 +1071,7 @@ export async function measureRoute(params) {
     // stub leg does not burn the cap per route. A non-blank reveal samples the strongest moving pair in
     // its row's band (no row yet -> score by total motion, so a seeding run still records a sample).
     const row = colourRows[route] ?? null;
-    const diff = await evaluate(COLOUR_DIFF({ hue: row ? row.hue : null, band: row ? row.band : 60, minPixels: row ? row.minPixels : null, waitForMotion: measured.nonBlank !== false }));
+    const diff = await evaluate(COLOUR_DIFF({ hue: row ? row.hue : null, band: row ? row.band : 60, minPixels: row ? row.minPixels : null, also: row?.also ?? [], waitForMotion: measured.nonBlank !== false }));
     colourSample = diff.error ? null : (diff.value ?? null);
   }
   // 5. The FINAL snapshot, taken after the readback and the colour sample: a draw while held, a policy
@@ -1018,14 +1080,28 @@ export async function measureRoute(params) {
   const finalJudged = judgeHold({ route, declaration, rec: final, screenless, driven });
   const base = finalJudged ?? classify(measured);
   // A live adapter is ALWAYS colour-judged: a row with no sample FAILS by name ("no colour sample"), and
-  // an adapter with neither a row nor a sample FAILS too. A hold/policy failure outranks the pixels.
+  // an adapter with neither a row nor a sample FAILS too. A hold/policy failure outranks the pixels, and the
+  // colour's own FAIL is still named beside it: a reveal that never paints a family is sampled to its end,
+  // and its teardown asks for an extension the policy does not list, which used to be the only reason shown.
   let colour = null;
-  if (!finalJudged && isAdapter && measured.contextLive === true) {
-    colour = classifyColour({ route, row: colourRows[route] ?? null, sample: colourSample });
+  if (isAdapter && measured.contextLive === true) {
+    colour = classifyColourRow({ route, row: colourRows[route] ?? null, sample: colourSample });
   }
-  const verdict = colour ? aggregate([base.verdict, colour.verdict]) : base.verdict;
-  const reason = base.verdict === verdict ? base.reason : colour.reason;
-  const colourRow = colour ? { colour: { verdict: colour.verdict, count: colour.count ?? null, row: colourRows[route] ?? null, reason: colour.reason, sample: colourSample } } : {};
+  // Starved of frames: one more go on a NEW reveal, the exercise's own rule above. A definite failure never
+  // gets it: a blank canvas, or anything the hold and the policy refuse. The one request set aside is the
+  // context release a driven reveal makes, once, as it ends -- a round that skipped to its end makes it early.
+  const { webgl_lose_context: released, ...others } = final?.extensionRequests ?? {};
+  const asked = driven && released === 1 ? others : final?.extensionRequests;
+  const definite = () => judgeHold({ route, declaration, rec: { ...final, extensionRequests: asked }, screenless, driven });
+  if (colour?.retry && attempt === 1 && fresh && final && !definite() && classify(measured).verdict === 'PASS') {
+    await fresh();
+    const again = await measureRoute({ ...params, attempt: 2 });
+    return { ...again, retriedAfter: colour.reason };
+  }
+  const verdict = colour && !finalJudged ? aggregate([base.verdict, colour.verdict]) : base.verdict;
+  const reason = base.verdict !== verdict ? colour.reason
+    : finalJudged && colour && colour.verdict !== 'PASS' ? `${base.reason}; and ${colour.reason}` : base.reason;
+  const colourRow = colour ? { colour: { verdict: colour.verdict, count: colour.count ?? null, row: colourRows[route] ?? null, reason: colour.reason, also: colour.also, sample: colourSample } } : {};
   return { route, url, hold: holdSummary(final), ...measured, ...colourRow, verdict, reason };
 }
 
@@ -1119,7 +1195,7 @@ async function main() {
     const ext = r.hold ? Object.keys(r.hold.extensionRequests ?? {}).length : 0;
     const held = r.hold ? ` [held: ${r.hold.heldDraws} draw call(s); WebGL contexts: ${r.hold.webglContexts}; extensions requested: ${ext}; hold ${r.hold.transitions.join('>')}]` : '';
     const cs = r.colour?.sample;
-    const colour = r.colour ? ` [colour: ${r.colour.count} ${r.colour.row?.motion === false ? 'static' : 'moving'} px in band ${r.colour.row ? `${r.colour.row.hue} deg +/- ${r.colour.row.band / 2} deg` : '(no row)'}, needs ${r.colour.row?.minPixels ?? '?'}${cs ? `, gap ${cs.gapMs}ms age ${cs.ageA}/${cs.ageB}ms` : ''}]` : '';
+    const colour = r.colour ? ` [colour: ${r.colour.count} ${r.colour.row?.motion === false ? 'static' : 'moving'} px in band ${r.colour.row ? `${r.colour.row.hue} deg +/- ${r.colour.row.band / 2} deg` : '(no row)'}, needs ${r.colour.row?.minPixels ?? '?'}${cs ? `, gap ${cs.gapMs}ms age ${cs.ageA}/${cs.ageB}ms` : ''}${r.colour.also.map((f, i) => `; ${f.name}: ${f.count ?? 'no'} px, needs ${r.colour.row.also[i].minPixels}${cs?.also?.[i] ? ` age ${cs.also[i].ageA}ms` : ''}`).join('')}]` : '';
     console.log(`webgl-pixels: ${r.route} ${r.verdict} -- ${r.reason}${held}${colour}${r.retriedAfter ? ` (retried once on a new reveal after: ${r.retriedAfter})` : ''}`);
   }
   const adapters = rows.filter((r) => declarations[r.route]?.suspends === 'adapter').length;

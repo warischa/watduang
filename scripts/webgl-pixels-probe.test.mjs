@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { classify, exitCodeFor, aggregate, resolveGLContext, judgeHold, RECORDER, measureRoute, REVEAL_DRIVERS, HOLD_EXERCISE, judgeHoldExercise, viewportFor, PHONE_VIEWPORT, WIDE_VIEWPORT, runRoute, classifyColour, COLOUR_ROWS, HUE_BINS, litHueBin, changedHistogram, inBand, inBandCount, DIFF_GAP_MS, COLOUR_DIFF } from './webgl-pixels-probe.mjs';
+import { classify, exitCodeFor, aggregate, resolveGLContext, judgeHold, RECORDER, measureRoute, REVEAL_DRIVERS, HOLD_EXERCISE, judgeHoldExercise, viewportFor, PHONE_VIEWPORT, WIDE_VIEWPORT, runRoute, classifyColour, classifyColourRow, COLOUR_ROWS, HUE_BINS, litHueBin, changedHistogram, inBand, inBandCount, DIFF_GAP_MS, COLOUR_DIFF } from './webgl-pixels-probe.mjs';
 import * as hold from '../src/play/_render-hold.ts';
 import { loadDeclarations, renderPlayRoutes } from './render-suspension-check.mjs';
 import { screenlessPlayPaths } from './play-screen-fit-probe.mjs';
@@ -1119,19 +1119,23 @@ test('gh#319: every adapter route the lane reads back has a measured colour row,
 const SIDE = 64;
 const GOLD = rgbForHue(40);
 const BLUE = rgbForHue(220);
-async function runSampler(paint, options) {
+async function runSampler(paint, options, frameMs = () => 210, timerLate = () => 0) {
   let t = 0;
   let read = 0;
   const gl = {
-    drawingBufferWidth: SIDE, drawingBufferHeight: SIDE,
+    get drawingBufferWidth() { return paint(t) === 'collapsed' ? 0 : SIDE; }, get drawingBufferHeight() { return paint(t) === 'collapsed' ? 0 : SIDE; },
     getParameter: () => null, bindFramebuffer: () => {},
     readPixels: (x, y, w, h, format, type, buf) => {
       read += 1;
-      const { gold = 0, other = 0 } = paint(t);
+      const painted = paint(t);
+      if (painted === 'collapsed') return;
+      if (painted === null) return; // nobody drew this frame: the buffer reads back all zero
+      const { gold = 0, other = 0, pink = 0, slowRead = 0 } = painted;
+      t += slowRead;
       // Lit on every other read, so both families CHANGE between the two reads of a pair.
       for (let i = 0; i < SIDE * SIDE; i += 1) {
-        const lit = read % 2 === 0 && i < gold + other;
-        buf.set(lit ? (i < gold ? GOLD : BLUE) : NIGHT, i * 4);
+        const lit = (painted.still || read % 2 === 0) && i < gold + other + pink;
+        buf.set(lit ? (i < gold ? GOLD : i < gold + other ? BLUE : PUNCH) : NIGHT, i * 4);
       }
     },
   };
@@ -1142,12 +1146,16 @@ async function runSampler(paint, options) {
   );
   const sample = await page(
     { querySelectorAll: () => [canvas] }, { __revealPressAt: 0 }, { now: () => t },
-    (cb) => { t += 210; queueMicrotask(cb); }, (cb, ms) => { t += ms; queueMicrotask(cb); },
+    (cb) => { t += frameMs(t); queueMicrotask(cb); }, (cb, ms) => { t += ms + timerLate(t); queueMicrotask(cb); },
   );
   return { sample, ran: t };
 }
 const FIREWORKS = COLOUR_ROWS['prize-fireworks'];
 const forRow = (row) => ({ hue: row.hue, band: row.band, minPixels: row.minPixels });
+/** The row as the run samples it, every family included. */
+const forWholeRow = (row) => ({ ...forRow(row), also: row.also });
+const judgedRow = (sample) => classifyColourRow({ route: 'prize-fireworks', row: FIREWORKS, sample });
+const BURSTS = FIREWORKS.also[0];
 const judged = (sample) => classifyColour({ route: 'prize-fireworks', row: FIREWORKS, sample });
 
 test('six weak pairs do not end the sampling: a burst that comes later is the one judged (CI run 50992895096)', async () => {
@@ -1174,6 +1182,174 @@ test('a strong reveal is sampled exactly as before: six moving pairs and stop', 
   assert.equal(judged(strong.sample).verdict, 'PASS');
   const noRow = await runSampler(() => ({ gold: 0, other: 1200 }), {});
   assert.equal(noRow.sample.movingPairs, 6, 'a seeding run has no bound to wait for');
+});
+
+// ---- a second colour a row must also paint (2026-12-24) --------------------------------------------
+// With both burst alphas set to 0 prize-fireworks still read 4817 gold of 1500: the countdown numeral is
+// gold, it moves, and six pairs of it ended the window about eight seconds before the first rocket burst.
+test('the window stays open past a strong countdown until the bursts\' own colour has painted', async () => {
+  const reveal = (t) => (t < 9000 ? { gold: 1700 } : { gold: 1700, pink: BURSTS.minPixels + 50 });
+  const { sample, ran } = await runSampler(reveal, forWholeRow(FIREWORKS));
+  assert.equal(judgedRow(sample).verdict, 'PASS', judgedRow(sample).reason);
+  assert.ok(sample.also[0].ageA >= 9000 - 420, `the bursts were judged on a pair ${sample.also[0].ageA}ms in, before any was drawn`);
+  assert.ok(ran < 12000, `it kept sampling for ${ran}ms after both colours had painted`);
+});
+
+test('MUST-RED: a round whose bursts never paint FAILS by name while its gold passes', async () => {
+  const { sample, ran } = await runSampler(() => ({ gold: 3200, other: 400 }), forWholeRow(FIREWORKS));
+  const r = judgedRow(sample);
+  assert.equal(judged(sample).verdict, 'PASS', 'POSITIVE CONTROL: the gold family alone passes this reveal, which is the hole');
+  assert.equal(r.verdict, 'FAIL');
+  assert.match(r.reason, /prize-fireworks \[firework bursts\]: only 0 moving lit pixel/);
+  assert.ok(ran >= 20000 && ran < 22000, `the sampler ran ${ran}ms, the cap is 20000`);
+});
+
+test('MUST-RED: a reveal that ends unpainted is judged on what it showed, and its last frame is not motion', async () => {
+  // Every pixel holds still, pink included, until nobody draws any more. Pairing the last drawn frame with
+  // an empty one would read all of it as moving.
+  // 5700 falls inside a pair here, so a drawn read really is followed by an empty one.
+  const still = await runSampler((t) => (t < 5700 ? { gold: 1700, pink: 2000, still: true } : null), forWholeRow(FIREWORKS));
+  assert.match(still.sample.error, /no moving colour sample/, 'a still picture that went away was sampled as motion');
+  const ended = await runSampler((t) => (t < 12000 ? { gold: 1700 } : null), forWholeRow(FIREWORKS));
+  const r = judgedRow(ended.sample);
+  assert.equal(r.verdict, 'FAIL');
+  assert.match(r.reason, /firework bursts/, 'the readings taken before the reveal ended were thrown away');
+});
+
+test('a buffer that collapses to 0x0 is red whatever was read first, and still names an unpainted family', async () => {
+  const both = await runSampler((t) => (t < 700 ? { gold: 1700, pink: 2000 } : 'collapsed'), forWholeRow(FIREWORKS));
+  assert.equal(judged(both.sample).verdict, 'PASS', 'POSITIVE CONTROL: the one pair read before the collapse is a good one');
+  assert.equal(judgedRow(both.sample).verdict, 'FAIL', 'one good pair before the collapse passed the row');
+  assert.match(judgedRow(both.sample).reason, /0x0 drawing buffer/);
+  const goldOnly = await runSampler((t) => (t < 3000 ? { gold: 1700 } : 'collapsed'), forWholeRow(FIREWORKS));
+  assert.match(judgedRow(goldOnly.sample).reason, /firework bursts/);
+  const starvedToo = { ...both.sample, longestFrameWaitMs: 15000 };
+  assert.deepEqual([judgedRow(starvedToo).verdict, judgedRow(starvedToo).retry], ['FAIL', undefined], 'a collapse with no family missing was excused as a starved page');
+  const first = await runSampler(() => 'collapsed', forWholeRow(FIREWORKS));
+  assert.deepEqual([judgedRow(first.sample).verdict, judgedRow(first.sample).retry], ['FAIL', undefined]);
+});
+
+test('what the bursts\' own bound must refuse: the rocket fins, which move in the same pink', () => {
+  // 232 is the most any run read with every burst switched off (eight runs, 2026-12-24).
+  assert.equal(classifyColour({ route: 'prize-draw', row: BURSTS, sample: motionSample({ 33: 232 }) }).verdict, 'FAIL');
+  assert.ok(BURSTS.minPixels >= 232 * 5, `a bound of ${BURSTS.minPixels} sits too close to the 232 a build with no bursts reads`);
+});
+
+test('each family is judged on its own sample: neither can stand in for the other, and a missing one FAILS', () => {
+  const row = { hue: 40, band: 60, minPixels: 100, also: [{ name: 'second', hue: 330, band: 60, minPixels: 100 }] };
+  const judge = (own, also) => classifyColourRow({ route: 'r', row, sample: { ...own, also: [also] } });
+  const gold = motionSample({ 4: 500 });
+  const pink = motionSample({ 33: 500 });
+  assert.equal(judge(gold, pink).verdict, 'PASS');
+  assert.match(judge(gold, gold).reason, /r \[second\]: only 0/);
+  assert.match(judge(pink, pink).reason, /^r: only 0/, 'the row\'s own family still has to paint');
+  assert.match(judge(gold, null).reason, /r \[second\]: no colour sample/);
+  assert.equal(classifyColourRow({ route: 'r', row, sample: gold }).verdict, 'FAIL', 'a sampler that never looked for the second family passed it');
+  assert.equal(judge(gold, motionSample({ 33: 500 }, { gapMs: DIFF_GAP_MS - 1 })).verdict, 'UNMEASURED');
+});
+
+test('both routes that play the fireworks round must paint its bursts, on a bound the classifier accepts', () => {
+  for (const id of ['prize-fireworks', 'prize-draw']) {
+    assert.deepEqual(COLOUR_ROWS[id].also?.map((f) => f.name), ['firework bursts'], `${id} would pass with its bursts missing`);
+  }
+  for (const [id, row] of Object.entries(COLOUR_ROWS)) {
+    for (const f of row.also ?? []) {
+      assert.equal(classifyColour({ route: id, row: f, sample: motionSample({}) }).verdict, 'FAIL', `${id}'s "${f.name}" row is out of domain`);
+    }
+  }
+});
+
+test('measureRoute judges every family, and names an unpainted one beside the policy failure its teardown causes', async () => {
+  const row = { ...PINK_ROW, also: [{ name: 'second', hue: 40, band: 60, minPixels: 100 }] };
+  const bad = { ...motionSample({ 33: 500 }), also: [motionSample({})] };
+  const page = scriptedRoute({ rec: settledRec(), colourSample: bad });
+  const bodies = [];
+  const out = await measure({ ...page, evaluate: async (body) => { bodies.push(body); return page.evaluate(body); } }, { colourRows: { r: row } });
+  assert.equal(out.verdict, 'FAIL');
+  assert.match(out.reason, /r \[second\]: only 0/);
+  assert.ok(bodies.find((b) => b.includes(COLOUR_MARK)).includes('"hue":40'), 'the sampler was never told about the second family');
+  // The teardown's own request is refused by the policy. That still decides the verdict; it must not hide the cause.
+  let sampled = false;
+  const late = scriptedRoute({ rec: settledRec(), colourSample: bad });
+  const rec = { ...settledRec(), extensionRequests: { webgl_lose_context: 1 } };
+  const evaluate = async (body) => {
+    if (body.includes(COLOUR_MARK)) sampled = true;
+    return sampled && body.includes('window.__holdRec; return r ?') ? { value: rec } : late.evaluate(body);
+  };
+  const both = await measure({ ...late, evaluate }, { colourRows: { r: row } });
+  assert.equal(both.verdict, 'FAIL');
+  assert.match(both.reason, /webgl_lose_context; and r \[second\]: only 0/);
+});
+
+// The healthy run that read 0 burst pixels: about 15s passed between two frames, and the round, which runs on
+// the wall clock, came back after its bursts.
+const starvedAt = (from, ms) => (t) => (t >= from && t < from + 210 ? ms : 210);
+const round = (t) => (t > 10600 && t < 16000 ? { gold: 1700, pink: 5000 } : { gold: 1700 });
+
+test('a page starved of frames over the bursts is UNMEASURED and retryable, never a FAIL and never a pass', async () => {
+  const healthy = await runSampler(round, forWholeRow(FIREWORKS));
+  assert.equal(judgedRow(healthy.sample).verdict, 'PASS', 'POSITIVE CONTROL: the same round, given its frames, passes');
+  const { sample } = await runSampler(round, forWholeRow(FIREWORKS), starvedAt(1400, 15000));
+  const r = judgedRow(sample);
+  assert.deepEqual([r.verdict, r.retry], ['UNMEASURED', true], r.reason);
+  assert.match(r.reason, /went 15000ms without a frame .*firework bursts/);
+  const late = await runSampler(round, forWholeRow(FIREWORKS), starvedAt(1400, 3000));
+  assert.equal(judgedRow(late.sample).verdict, 'PASS', 'a stall before the bursts takes nothing away: they were seen');
+  const inTimer = await runSampler((t) => (t < 400 ? null : round(t)), forWholeRow(FIREWORKS), undefined, (t) => (t < 1000 ? 15000 : 0));
+  assert.equal(judgedRow(inTimer.sample).retry, true, 'a page that stalled inside the sampler\'s own pause was read as a definite FAIL');
+  const edge = (ms) => classifyColourRow({ route: 'prize-fireworks', row: FIREWORKS, sample: { ...motionSample({ 4: 2000 }), also: [motionSample({})], longestFrameWaitMs: ms } });
+  assert.deepEqual([edge(999).verdict, edge(1000).verdict], ['FAIL', 'UNMEASURED'], 'the starved threshold moved');
+  const inShortTimer = await runSampler((t) => (t < 400 ? null : round(t)), forWholeRow(FIREWORKS), undefined, (t) => (t < 1000 ? 750 : 0));
+  assert.ok(inShortTimer.sample.longestFrameWaitMs >= 1000, 'a second without a frame that began in the sampler\'s own pause was undercounted');
+  const inRead = await runSampler((t) => ({ ...round(t), slowRead: t > 1400 && t < 2000 ? 15000 : 0 }), forWholeRow(FIREWORKS));
+  assert.equal(judgedRow(inRead.sample).retry, true, 'a page held up by the read itself was read as a definite FAIL');
+  const ended = await runSampler((t) => (t < 14000 ? { gold: 1700 } : 'collapsed'), forWholeRow(FIREWORKS), starvedAt(0, 15000));
+  assert.deepEqual([judgedRow(ended.sample).verdict, judgedRow(ended.sample).retry], ['UNMEASURED', true], 'a starved page whose first read came after the reveal was gone');
+  const never = await runSampler(() => ({ gold: 1700 }), forWholeRow(FIREWORKS));
+  assert.equal(judgedRow(never.sample).verdict, 'FAIL', 'MUST-RED: frames all through and no bursts is a definite FAIL');
+});
+
+test('measureRoute gives a starved reveal one more go on a new one, and a blank canvas or a held draw none', async () => {
+  const row = { ...PINK_ROW, also: [{ name: 'second', hue: 40, band: 60, minPixels: 100 }] };
+  const seen = (extra = {}) => ({ ...motionSample({ 33: 500 }), also: [motionSample({ 4: 500 })], ...extra });
+  const starved = seen({ also: [motionSample({})], longestFrameWaitMs: 15000 });
+  const run = async (samples, { during = {}, readback, driven = false } = {}) => {
+    let fresh = 0;
+    let sampled = false;
+    const page = scriptedRoute({ rec: settledRec(), ...(readback ? { readback } : {}), ...(driven ? { exercise: cleanExercise('prize-reveal:1') } : {}) });
+    // `during` is what the recorder books while the first reveal is sampled; a new page starts clean.
+    const evaluate = async (body) => {
+      if (body.includes(COLOUR_MARK)) { sampled = true; return { value: samples[Math.min(fresh, samples.length - 1)] }; }
+      if (sampled && fresh === 0 && body.includes('window.__holdRec; return r ?')) return { value: { ...settledRec(), ...during } };
+      return page.evaluate(body);
+    };
+    const out = await measure({ ...page, evaluate }, {
+      colourRows: { r: row }, fresh: async () => { fresh += 1; }, ...(driven ? { screenless: true, driver: async () => null } : {}),
+    });
+    return { out, fresh };
+  };
+  const recovered = await run([starved, seen()]);
+  assert.deepEqual([recovered.out.verdict, recovered.fresh], ['PASS', 1]);
+  assert.match(recovered.out.retriedAfter, /15000ms without a frame/, 'the retry left no trace in the row');
+  const twice = await run([starved]);
+  assert.deepEqual([twice.out.verdict, twice.fresh], ['UNMEASURED', 1], 'starved twice passed, or was retried forever');
+  const missing = await run([seen({ also: [motionSample({})] })]);
+  assert.deepEqual([missing.out.verdict, missing.fresh], ['FAIL', 0], 'a definite FAIL was given a second go');
+  const blank = await run([starved], { readback: { contextLive: true, nonBlank: false } });
+  assert.deepEqual([blank.out.verdict, blank.fresh], ['FAIL', 0], 'a blank canvas was given a second go');
+  for (const [what, during] of Object.entries({
+    'a draw while held': { heldDraws: 2 }, 'a worker': { workers: 1 }, 'an unlisted extension': { extensionRequests: { webgl_draw_buffers: 1, webgl_lose_context: 1 } },
+  })) {
+    const r = await run([starved, seen()], { during });
+    assert.deepEqual([r.out.verdict, r.fresh], ['FAIL', 0], `${what} was retried away`);
+  }
+  const released = (n, driven) => run([starved, seen()], { driven, during: { extensionRequests: { webgl_lose_context: n } } });
+  const ended = await released(1, true);
+  assert.deepEqual([ended.out.verdict, ended.fresh], ['PASS', 1], `a round that skipped to its end was not given its second go: ${ended.out.reason}`);
+  for (const [n, driven] of [[2, true], [1, false]]) {
+    const r = await released(n, driven);
+    assert.deepEqual([r.out.verdict, r.fresh], ['FAIL', 0], `${n} release(s) on a ${driven ? 'driven' : 'screen'} route were retried away`);
+  }
 });
 
 test('measureRoute hands the sampler its row\'s own bound', async () => {
